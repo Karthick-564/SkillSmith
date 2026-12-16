@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillSmith</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#1c2420;--soft:#5c6861;--line:#dce0da;--brand:#17593f;--tint:#e6f0ea;--good:#176b3a;--bad:#a82a2a;--warn:#8a5a00;--badbg:#fbeaea;--warnbg:#fdf3dd;--s1:#2a78d6;--s2:#c4571f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--brand);color:#fff;padding:12px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header .sp{flex:1}header label{font-size:13px}
+nav{background:var(--card);border-bottom:1px solid var(--line);padding:0 16px;display:flex;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font:inherit;color:var(--soft);cursor:pointer;white-space:nowrap;border-radius:0}
+nav button.on{color:var(--ink);border-color:var(--brand);font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:20px 24px 70px}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:15px;margin:0 0 8px}p{margin:0 0 10px}.soft{color:var(--soft)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px;min-width:0}
+.grid{display:grid;gap:14px}.inbox{grid-template-columns:270px minmax(0,1fr) 340px}.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+button,select,textarea,input{font:inherit}
+button.b{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:6px;padding:7px 14px;cursor:pointer}
+button.b.alt{background:#fff;color:var(--brand)}button:disabled{opacity:.5;cursor:default}
+select,textarea{border:1px solid #a9b2ab;border-radius:6px;padding:7px;background:#fff;color:var(--ink)}textarea{width:100%;resize:vertical}
+:focus-visible{outline:3px solid #7fb59b;outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mail{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;cursor:pointer;color:inherit}
+.mail.on{background:var(--tint)}.mail b{display:block}.mail span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:var(--soft)}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;background:#edf0ec}
+.tag.good{background:var(--tint);color:var(--good)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;border:1px solid var(--line);border-radius:6px;padding:10px;font:13px/1.5 Consolas,monospace;margin:4px 0 10px}
+.steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}.steps li{border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px}.steps b{display:block;font-size:12px;color:var(--soft);font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--soft);font-weight:600;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}.tw{overflow-x:auto}
+.note{border-radius:6px;padding:9px 12px;margin-bottom:12px;background:var(--warnbg);color:var(--warn)}.note.err{background:var(--badbg);color:var(--bad)}.note.ok{background:var(--tint);color:var(--good)}
+.rule{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:10px 0}.add{background:#dff2e5}.del{background:#fbe3e3;text-decoration:line-through}
+#job{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:10px 18px;display:none;max-width:90vw;z-index:5}
+.big{font-size:30px;font-weight:600;line-height:1.2}.bars{display:grid;gap:12px}.bar{height:20px;background:#edf0ec;border-radius:0 4px 4px 0}.bar i{display:block;height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+svg{width:100%;height:auto;display:block}svg text{font:12px "Segoe UI",sans-serif;fill:var(--soft)}.key{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+#tip{position:fixed;background:var(--ink);color:#fff;padding:6px 10px;border-radius:6px;font-size:13px;pointer-events:none;display:none;z-index:6;max-width:280px}
+details summary{cursor:pointer;color:var(--brand)}
+@media(max-width:1080px){.inbox{grid-template-columns:230px minmax(0,1fr)}.inbox>:last-child{grid-column:1/-1}}
+@media(max-width:720px){.inbox,.two{grid-template-columns:minmax(0,1fr)}main{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>SkillSmith</h1><span id="org"></span><span class="sp"></span><label>Working as <select id="emp"></select></label><span id="model" class="small"></span></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="job" role="status"></div><div id="tip"></div>
+<script>
+const TABS=[["inbox","1. Inbox"],["learn","2. Learning and approval"],["skill","3. Skill files"],["policy","4. Policy change"],["health","5. Health"],["proof","6. Does it work?"]];
+let S,tab="inbox",mailId="m1",emp="priya",edits={},flash=null,seenJob=0,skillSel="exam-cell-revaluation",verSel=null;
+const $=q=>document.querySelector(q),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const D={approve:"Approve",deny:"Refuse",ask_info:"Ask the student to do something first",escalate:"Escalate to the lead",answer:"Advise only"},dn=d=>esc(D[d]||d);
+async function post(name,body={}){flash=null;const r=await fetch("/api/"+name,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();
+ if(j.error){flash=["err",j.error];await load();return null}if(r.status===202){await watch()}return j}
+async function watch(){for(;;){const j=await(await fetch("/api/job")).json();const el=$("#job");if(!j.running){el.style.display="none";if(j.error)flash=["err",j.error];return}
+ el.style.display="block";el.textContent=j.message+(j.note?" · "+j.note:"");document.querySelectorAll("button.b").forEach(b=>b.disabled=true);await new Promise(r=>setTimeout(r,400))}}
+async function load(){S=await(await fetch("/api/state")).json();draw()}
+async function act(name,body,ok){const before=S.proposals.length;const r=await post(name,body);if(!r)return;await load();
+ if(!flash){const p=S.proposals.length>before?S.proposals.at(-1):null;if(p){tab="learn";flash=[p.status==="waiting"?"ok":"err",(p.status==="waiting"?"New proposal. ":"")+p.verdict]}else if(ok)flash=["ok",ok]}draw();if(flash)scrollTo(0,0)}
+function draw(){$("#org").textContent=S.org;$("#model").textContent=S.models[0];
+ $("#emp").innerHTML=Object.entries(S.employees).map(([k,v])=>`<option value="${k}" ${k===emp?"selected":""}>${esc(v)}</option>`).join("");
+ const wait=S.proposals.filter(p=>p.status==="waiting").length;
+ $("#nav").innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" class="${k===tab?"on":""}">${t}${k==="learn"&&wait?` <span class="tag warn">${wait}</span>`:""}</button>`).join("");
+ let h="";if(!S.key)h+=`<div class="note">No API key found. Create a file named <b>.env</b> in the project folder with the line <b>GEMINI_API_KEY=your_key</b>, then refresh this page.</div>`;
+ if(flash)h+=`<div class="note ${flash[0]}">${esc(flash[1])}</div>`;$("#main").innerHTML=h+({inbox,learn,skill,policy,health,proof})[tab]();if(tab==="proof")hover()}
+function inbox(){const m=S.inbox.find(x=>x.id===mailId),r=S.runs[mailId];let mid,side;
+ const list=S.inbox.map(x=>{const q=S.runs[x.id];return `<button class="mail ${x.id===mailId?"on":""}" data-mail="${x.id}"><b>${esc(x.name)} ${q?.sent?'<i class="tag good">sent</i>':q?'<i class="tag">draft</i>':""}</b><span>${esc(x.text)}</span></button>`}).join("");
+ mid=`<div class="card"><h2>${esc(m.name)}</h2><p>${esc(m.text)}</p><button class="b ${r?"alt":""}" data-do="draft">${r?"Draft again with the current skill":"Let the agent draft a reply"}</button></div>`;
+ if(r&&r.route==="unsure")mid+=`<div class="card">${esc(r.reason)}</div>`;
+ else if(r){const e=edits[mailId]||{decision:r.decision,reply:r.reply};const sent=r.sent&&S.edits.find(x=>x.id===r.sent.edit);
+ mid+=`<div class="card"><h3>What the agent did</h3><ol class="steps"><li><b>Router</b>${esc(r.skill)}</li><li><b>Skill</b>version ${r.version}</li>${r.tools.map(t=>`<li><b>Tool${t.by==="guardrail"?" (added by a check)":""}</b>${esc(t.tool)}</li>`).join("")}<li><b>Rules used</b>${esc(r.rules_used.join(", ")||"none")}</li><li><b>Self-check</b>${r.checks.problems.length?"escalated":r.checks.retries?"passed on retry":"passed"}</li><li><b>Autonomy</b>${esc(r.autonomy)}</li></ol>
+ <p><b>Decision: ${dn(r.decision)}.</b> ${esc(r.reason)}</p></div>
+ <div class="card"><h3>${sent?"Sent":"Check the draft, edit it and send it"}</h3>`+(sent?`<p>${esc(S.employees[sent.emp])} chose <b>${dn(sent.decision)}</b>. Edit cost: <b>${Math.round(sent.cost*100)}%</b>${sent.cost?"":" (sent unchanged)"}</p><pre>${esc(sent.final)}</pre><p class="soft small">This is the saved copy, with the student's details removed.</p>${sent.kind!=="no_change"?`<p class="soft">Learned as a <b>${esc(sent.kind)}</b> correction: ${esc(sent.instruction)}</p>`:""}`:
+ `<p class="row"><label>Decision <select id="dec">${S.decisions.map(d=>`<option value="${d}" ${d===e.decision?"selected":""}>${dn(d)}</option>`).join("")}</select></label></p><textarea id="rep" rows="7" aria-label="Reply">${esc(e.reply)}</textarea><p class="row" style="margin-top:10px"><button class="b" data-do="send">Send reply</button>${m.dept==="exam-cell"?'<button class="b alt" data-do="fix">Fill in what our team would send</button>':""}</p>`)+`</div>`}
+ side=`<div class="card"><h3>What the agent read</h3>`+(r?.context?`<p class="soft small">About ${r.tokens} tokens. Only this one skill was loaded. The email was cleaned of names, IDs and phone numbers first.</p>`+Object.entries(r.context).map(([k,v])=>`<details ${/skill|over/i.test(k)?"open":""}><summary>${esc(k)}</summary><pre>${esc(v)}</pre></details>`).join(""):`<p class="soft">Draft a reply to see the skill, policy and record the agent loads.</p>`)+`</div>`;
+ return `<div class="grid inbox"><div class="card" style="padding:0;overflow:hidden">${list}</div><div>${mid}</div><div>${side}</div></div>`}
+function learn(){let h=`<h2>Learning and approval</h2><p class="soft">An edit is personal first. When ${S.consensus} different employees make the same correction, it becomes one proposed rule.</p>`;
+ const g=S.groups;h+=`<div class="card"><h3>Open corrections</h3>`+(g.length?`<div class="tw"><table><tr><th>Correction</th><th>Who made it</th><th></th></tr>${g.map(x=>`<tr><td>${esc(x.text)}<br><span class="tag">${esc(x.kind)}</span> <span class="soft small">${esc(x.key)}</span></td><td>${x.emps.map(e=>esc(S.employees[e])).join(", ")}<br><b>${x.emps.length} of ${S.consensus}</b></td><td class="row"><button class="b alt" data-do="promote" data-skill="${x.skill}" data-key="${esc(x.key)}">Promote now (lead)</button>${g.filter(y=>y.skill===x.skill&&y.key!==x.key).length?`<select data-join="${esc(x.key)}" data-skill="${x.skill}" aria-label="Join with"><option value="">Same as…</option>${g.filter(y=>y.skill===x.skill&&y.key!==x.key).map(y=>`<option>${esc(y.key)}</option>`).join("")}</select>`:""}</td></tr>`).join("")}</table></div>`:`<p class="soft">None yet. Edit and send a few drafts in the inbox.</p>`)+`</div>`;
+ h+=`<div class="card"><h3>Test a rule by hand</h3><p class="soft">Try a rule that is too broad and watch it being rejected.</p><textarea id="manual" rows="2" aria-label="Rule">${esc(S.broad_rule)}</textarea><p style="margin-top:8px"><button class="b" data-do="try_rule">Test this rule</button></p></div>`;
+ return h+`<h2 style="margin-top:20px">Proposals</h2>`+([...S.proposals].reverse().map(prop).join("")||`<p class="soft">No proposals yet.</p>`)}
+const ST={waiting:["warn","Waiting for the lead"],live:["good","Approved and live"],rejected:["bad","Rejected"],declined:["bad","Declined"],"no change":["","No change needed"]};
+function prop(p){const r=p.result,e=p.edit,cur=S.skills[p.skill].versions[p.base]?.rules.find(x=>x.id===e.rule_id);
+ let h=`<div class="card"><div class="row"><span class="tag ${ST[p.status][0]}">${ST[p.status][1]}</span><b>${esc(e.op)} ${esc(e.rule_id)}</b><span class="soft">${esc(p.skill)}, based on version ${p.base}. ${esc(p.source)}.</span></div>`;
+ if(cur&&e.op!=="CREATE")h+=`<p class="rule"><span class="del">${esc(cur.text)}</span></p>`;if(e.text&&e.op!=="PRUNE")h+=`<p class="rule"><span class="add">${esc(e.text)}</span></p>`;h+=`<p><b>${esc(p.verdict)}.</b></p>`;
+ if(r){h+=`<p>Saved cases passed: <b>${r.old}</b> before, <b>${r.new}</b> after, out of ${r.total}.</p><details><summary>See the ${r.rows.length} cases</summary><div class="tw"><table><tr><th>Email</th><th>Correct</th><th>Before</th><th>After</th><th>Rules used</th></tr>${[...r.rows].sort((a,b)=>(a.old_ok===a.new_ok)-(b.old_ok===b.new_ok)).map(c=>`<tr><td>${esc(c.text)}${c.source.startsWith("made")?' <span class="tag">from an edit</span>':""}</td><td>${dn(c.expect)}</td><td><span class="tag ${c.old_ok?"good":"bad"}">${c.old_ok?"✓":"✗"} ${dn(c.old)}</span></td><td><span class="tag ${c.new_ok?"good":"bad"}">${c.new_ok?"✓":"✗"} ${dn(c.new)}</span></td><td>${esc(c.used.join(", "))}</td></tr>`).join("")}</table></div></details>`}
+ if(p.status==="waiting")h+=`<p class="row" style="margin-top:12px"><button class="b" data-do="approve" data-id="${p.id}">Approve (lead)</button><button class="b alt" data-do="decline" data-id="${p.id}">Decline</button><button class="b alt" data-do="retest" data-id="${p.id}">Test again</button></p>`;return h+`</div>`}
+function skill(){const k=S.skills[skillSel],v=verSel??k.live,ver=k.versions[v];return `<h2>Skill files</h2><p class="soft">The router sees only names and descriptions. The body is loaded when the skill is chosen.</p>
+ <p class="row">${Object.entries(S.skills).map(([id,x])=>`<button class="b ${id===skillSel?"":"alt"}" data-skillsel="${id}">${esc(id)}</button>`).join("")}</p><div class="grid two"><div class="card"><h3>SKILL.md, version ${v}${v===k.live?" (live)":""}</h3><pre>${esc(k.md[v])}</pre></div>
+ <div><div class="card"><h3>Who caused each rule</h3>${ver.rules.map(r=>`<div class="rule"><b>${esc(r.id)}</b> ${esc(r.text)}<br><span class="soft small">${esc(r.why)}${r.by?" · "+esc(r.by):""}</span></div>`).join("")||'<p class="soft">This skill starts empty. It will be built from corrections.</p>'}</div>
+ <div class="card"><h3>Versions</h3><div class="tw"><table>${[...k.versions].reverse().map(x=>`<tr><td><button class="b alt" data-ver="${x.v}">v${x.v}</button></td><td>${esc(x.note)}<br><span class="soft small">${esc(x.at)}${x.score?` · ${x.score[0]} of ${x.score[1]} cases passed`:""}</span></td><td>${x.v===k.live?'<span class="tag good">live</span>':`<button class="b alt" data-do="rollback" data-v="${x.v}">Make live (lead)</button>`}</td></tr>`).join("")}</table></div>${ver.rules.length>1&&v===k.live&&skillSel.startsWith("exam")?'<p style="margin-top:10px"><button class="b alt" data-do="tidy">Ask for a tidy-up (merge or prune)</button></p>':""}</div>
+ <div class="card"><h3>Personal overrides</h3>${Object.entries(S.overrides).flatMap(([e,o])=>o.filter(x=>x.skill===skillSel).map(x=>`<p><b>${esc(S.employees[e])}:</b> ${esc(x.text)}</p>`)).join("")||'<p class="soft">None.</p>'}</div></div></div>`}
+function policy(){const c=S.policies["exam-cell"],p=S.pending_policy;let h=`<h2>Policy change</h2><p class="soft">A new policy reaches the agent at once. The system then finds skill rules and saved answers that no longer match.</p>`;
+ if(p)h+=`<div class="card"><h3>Step 2: the lead confirms the new correct answers</h3>${Object.keys(p.after).map(k=>`<p><b>${k}</b><br><span class="del">${esc(p.before[k])}</span><br><span class="add">${esc(p.after[k])}</span></p>`).join("")}<p>Rules that cite it: <b>${esc(p.flagged.join(", ")||"none directly")}</b></p>
+ ${p.updates.length?`<div class="tw"><table><tr><th>Saved case</th><th>Days since result</th><th>Was</th><th>Now</th></tr>${p.updates.map(u=>`<tr><td>${esc(u.text)}<br><span class="soft small">${esc(u.why)}</span></td><td>${esc(u.record.days_since_result)}</td><td>${dn(u.was)}</td><td><select data-ans="${esc(u.case_id)}">${S.decisions.map(d=>`<option value="${d}" ${d===u.decision?"selected":""}>${dn(d)}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`:"<p>No saved answers change.</p>"}<p style="margin-top:12px"><button class="b" data-do="policy_confirm">Confirm and update the skill</button></p></div>`;
+ else h+=`<div class="card"><h3>Step 1: paste the changed clause</h3><textarea id="pol" rows="3" aria-label="Policy text">${esc(S.policy_update)}</textarea><p style="margin-top:8px"><button class="b" data-do="policy">Apply this policy</button></p></div>`;
+ return h+`<div class="card"><h3>Current Exam Cell policy</h3><div class="tw"><table>${Object.entries(c).map(([k,v])=>`<tr><td><b>${k}</b></td><td>${esc(v)}</td></tr>`).join("")}</table></div></div>`}
+function health(){const H=S.health;return `<h2>Skill health</h2><p class="soft">Low edit cost means employees send drafts almost unchanged.</p>`+Object.entries(H.skills).map(([id,x])=>`<div class="card"><div class="row"><h3 style="margin:0">${esc(id)}</h3><span class="tag ${x.alert?"warn":"good"}">${x.alert?"Needs attention":"OK"}</span></div>${x.alert?`<p>${esc(x.alert)}</p>`:""}<div class="row" style="gap:36px;margin:10px 0"><div><div class="big">${x.replies}</div>replies sent</div><div><div class="big">${x.replies?Math.round(100*x.unchanged/x.replies)+"%":"–"}</div>sent unchanged</div><div><div class="big">${x.cost==null?"–":Math.round(x.cost*100)+"%"}</div>edit cost, last 5</div><div><div class="big">${x.score?x.score.join("/"):"–"}</div>saved cases passed</div><div><div class="big">${esc(x.autonomy)}</div>autonomy earned</div></div>
+ ${x.rules.length?`<div class="tw"><table><tr><th>Rule</th><th>Used in tests</th><th>Right when used</th></tr>${x.rules.map(r=>`<tr><td><b>${esc(r.id)}</b> ${esc(r.text)}</td><td>${r.applied==null?"not tested":r.applied||'<span class="tag warn">0, unused</span>'}</td><td>${r.applied?`${r.right} of ${r.applied}`:"–"}</td></tr>`).join("")}</table></div><p class="soft small">"Used" is what the agent reports. "Right" is checked by code.</p>`:""}</div>`).join("")+
+ `<div class="grid two"><div class="card"><h3>Conflict check</h3>${H.conflicts.map(c=>`<p>${esc(c.a)} and ${esc(c.b)}: descriptions overlap ${Math.round(c.overlap*100)}%. <span class="tag ${c.overlap>.4?"warn":"good"}">${c.overlap>.4?"May confuse the router":"Clearly different"}</span></p>`).join("")}</div><div class="card"><h3>Shared across departments</h3>${H.promote.map(p=>`<p>"${esc(p.text)}" appears in ${esc(p.a)} and ${esc(p.b)}. Consider making it an organisation rule.</p>`).join("")||'<p class="soft">No rule has been learned in two departments yet.</p>'}</div></div>`}
+function proof(){const P=S.proof,M=S.sim;let h=`<h2>Does it work?</h2><div class="grid two"><div class="card"><h3>12 emails the system never learned from</h3><p class="soft">Same agent, same model. Only the skill file changes.</p>`;
+ if(P)h+=`<div class="bars">${P.conditions.map(c=>`<div><div class="row"><span>${esc(c.name)}</span><span class="sp"></span><b>${c.ok} of ${c.total} correct</b></div><div class="bar"><i style="width:${100*c.ok/c.total}%"></i></div></div>`).join("")}</div><details style="margin-top:12px"><summary>See each email</summary><div class="tw"><table><tr><th>Email</th><th>Correct</th>${P.conditions.map(c=>`<th>${esc(c.name)}</th>`).join("")}</tr>${P.cases.map((c,i)=>`<tr><td>${esc(c.text)}</td><td>${dn(c.expect)}</td>${P.conditions.map(x=>`<td><span class="tag ${x.rows[i]===c.expect?"good":"bad"}">${x.rows[i]===c.expect?"✓":"✗"} ${dn(x.rows[i])}</span></td>`).join("")}</tr>`).join("")}</table></div></details>`;
+ h+=`<p style="margin-top:12px"><button class="b" data-do="proof">${P?"Run again with the current skill":"Compare skills"}</button></p></div><div class="card"><h3>Four simulated weeks</h3><p class="soft">24 emails, six simulated employees and a simulated lead. The comparison agent gets the same emails but never learns.</p>`;
+ if(M){const n=M.points.length,av=(k,w)=>{const x=M.points.filter(p=>p.week===w);return x.reduce((a,p)=>a+p[k],0)/x.length};h+=`<div class="tw"><table><tr><th>Average edit cost</th>${[1,2,3,4].map(w=>`<th>Week ${w}</th>`).join("")}</tr>${[["control","Never learns"],["learned","SkillSmith"]].map(([k,t])=>`<tr><td>${t}</td>${[1,2,3,4].map(w=>`<td><b>${Math.round(100*av(k,w))}%</b></td>`).join("")}</tr>`).join("")}</table></div>`}
+ h+=`<p style="margin-top:12px"><button class="b" data-do="simulate">${M?"Run again":"Run four weeks"}</button></p></div></div>`;
+ if(M)h+=`<div class="card"><h3>Total editing effort so far (simulated)</h3><p class="small"><span class="key" style="background:var(--s2)"></span>Never learns &nbsp; <span class="key" style="background:var(--s1)"></span>SkillSmith. A flatter line means less editing. Dots mark a newly approved rule.</p>${chart(M.points)}<details><summary>Rules learned in the simulation</summary>${M.rules.map(r=>`<p class="rule">${esc(r.text)}<br><span class="soft small">${esc(r.why)}</span></p>`).join("")}</details></div>`;return h}
+function cum(P){let a=0,b=0;return P.map(p=>({...p,a:a+=p.control,b:b+=p.learned}))}
+function chart(P){const C=cum(P),W=1100,H=300,l=44,r=130,t=14,b=34,mx=Math.max(1,Math.ceil(C.at(-1).a),Math.ceil(C.at(-1).b)),x=i=>l+(W-l-r)*i/(C.length-1),y=v=>t+(H-t-b)*(1-v/mx),path=k=>C.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(p[k]).toFixed(1)).join("");
+ const step=Math.max(1,Math.ceil(mx/5));let g="";for(let v=0;v<=mx;v+=step)g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e6e1"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ [0,6,12,18].forEach((i,w)=>g+=`<text x="${x(i)}" y="${H-10}">Week ${w+1}</text>`);
+ return `<svg id="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative edit cost over 24 simulated emails">${g}<path d="${path("a")}" fill="none" stroke="var(--s2)" stroke-width="2"/><path d="${path("b")}" fill="none" stroke="var(--s1)" stroke-width="2"/>${C.map((p,i)=>p.event?`<circle cx="${x(i)}" cy="${y(p.b)}" r="5" fill="var(--s1)" stroke="#fff" stroke-width="2"/>`:"").join("")}<text x="${W-r+8}" y="${y(C.at(-1).a)+4}">Never learns</text><text x="${W-r+8}" y="${y(C.at(-1).b)+4}">SkillSmith</text><line id="cx" y1="${t}" y2="${H-b}" stroke="#8b958e" visibility="hidden"/></svg>`}
+function hover(){const s=$("#ch");if(!s)return;const C=cum(S.sim.points),tip=$("#tip");s.onmousemove=e=>{const q=s.getBoundingClientRect(),i=Math.max(0,Math.min(C.length-1,Math.round(((e.clientX-q.left)/q.width*1100-44)/(926/(C.length-1))))),p=C[i],cx=44+926*i/(C.length-1);$("#cx").setAttribute("x1",cx);$("#cx").setAttribute("x2",cx);$("#cx").setAttribute("visibility","visible");tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-290)+"px";tip.style.top=e.clientY+14+"px";tip.textContent=`Email ${p.n}. Never learns: ${p.a.toFixed(1)}. SkillSmith: ${p.b.toFixed(1)}.`+(p.event?" New rule: "+p.event:"")};s.onmouseleave=()=>{tip.style.display="none";$("#cx").setAttribute("visibility","hidden")}}
+$("#emp").onchange=e=>{emp=e.target.value};
+document.addEventListener("input",e=>{if(e.target.id==="rep"||e.target.id==="dec")edits[mailId]={decision:$("#dec").value,reply:$("#rep").value}});
+document.addEventListener("change",async e=>{if(e.target.dataset.join&&e.target.value){await act("relabel",{skill:e.target.dataset.skill,key:e.target.dataset.join,into:e.target.value},"Joined. Use 'Promote now' if enough employees agree.")}});
+document.addEventListener("click",async ev=>{const t=ev.target.closest("button");if(!t)return;const d=t.dataset;
+ if(d.tab){tab=d.tab;flash=null;return draw()}if(d.mail){mailId=d.mail;flash=null;return draw()}if(d.skillsel){skillSel=d.skillsel;verSel=null;return draw()}if(d.ver){verSel=+d.ver;return draw()}
+ switch(d.do){
+ case"draft":delete edits[mailId];return act("draft",{mail:mailId,emp});
+ case"fix":{const r=await post("fix",{mail:mailId});if(r){edits[mailId]=r;draw()}return}
+ case"send":return act("send",{mail:mailId,emp,decision:$("#dec").value,reply:$("#rep").value},"Sent. The difference from the draft was saved.");
+ case"promote":return act("promote",{skill:d.skill,key:d.key});
+ case"try_rule":return act("try_rule",{skill:"exam-cell-revaluation",text:$("#manual").value});
+ case"approve":return act("approve",{id:d.id},"Approved. The new version is live.");
+ case"decline":return act("decline",{id:d.id,reason:prompt("Reason?")||""},"Declined.");
+ case"retest":return act("retest",{id:d.id},"Tested again.");
+ case"rollback":verSel=null;return act("rollback",{skill:skillSel,v:+d.v},"Version "+d.v+" is live.");
+ case"tidy":return act("tidy",{skill:skillSel});
+ case"policy":return act("policy",{dept:"exam-cell",text:$("#pol").value},"The agent now reads the new policy. Check the saved answers below.");
+ case"policy_confirm":{const a={};document.querySelectorAll("[data-ans]").forEach(s=>a[s.dataset.ans]=s.value);return act("policy_confirm",{answers:a})}
+ case"proof":return act("proof");case"simulate":return act("simulate");
+ case"reset":if(confirm("Clear drafts, edits, proposals and learned rules? Test results and saved model answers stay."))return act("reset",{},"The demo is back at the start.")}});
+const rb=document.createElement("button");rb.className="b alt";rb.dataset.do="reset";rb.textContent="Reset demo";document.querySelector("header").append(rb);
+load();
+</script>
+</body>
+</html>
