@@ -15,6 +15,10 @@ Free limits are low: we measured 100 requests a day for each Groq model and 500 
 
 Other providers: set `OPENROUTER_API_KEY`, or `LLM_BASE_URL`, `LLM_API_KEY` and `AGENT_MODEL` for any OpenAI-compatible API. `AGENT_MODEL` and `EDITOR_MODEL` change the models.
 
+## Legal desk (second demo)
+
+Open http://127.0.0.1:8765/legal. A lawyer describes a task, and the desk finds their own documents, shared skills and policies, asks for what is missing, and drafts with sources. Steps, design and limits: [docs/LEGAL_MVP.md](docs/LEGAL_MVP.md).
+
 ## Demo (about 7 minutes)
 
 Follow the steps in this order and each one replays from saved answers. Between rehearsals, choose **Leena, lead** and press **Reset demo**; the results in tab 7 stay. On a fresh copy of the project, run the steps once with an API key first (about 300 model calls).
@@ -70,6 +74,7 @@ An edit passes only if it fixes at least 3 saved cases and breaks none. A policy
 | `core/engine.py` | Edit capture, precedents, consensus, editor, validator, approval, policy change, health, tests |
 | `core/llm.py` | Model calls, retries and saved answers |
 | `core/data.py` | Fictional data, policies and test emails |
+| `core/desk.py`, `core/desk_data.py`, `web/legal.html` | The legal desk, with its own state in `var/legal.db` |
 | `run.py`, `web/index.html` | Local web app and permissions |
 | `evals/search_test.py` | Search test with 40 questions |
 | `docs/` | How it works, decisions, plan and results |

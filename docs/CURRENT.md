@@ -1,14 +1,31 @@
 # How SkillSmith works now
 
-**Request flow.** Email → privacy scrub → router (picks one skill) → context assembler (access filter, then search, then limits) → agent tool loop → checks by code → an employee edits and sends → the edit is captured → three employees agree → the editor proposes one rule → replay on saved cases → the lead approves → new skill version.
+Checked against the code at commit `7c812d7` (`main`, same as GitHub, 32 tests pass) on 16 December 2026.
 
-**Data.** `var/state.db` holds one JSON document per topic: skills and versions, edits, personal overrides, proposals, saved cases, traces, policies and policy history. `var/campus.db` holds the student records that the tools query. `var/answers.db` holds every model answer, so a finished step repeats for free.
+**Request flow.** Email → privacy scrub → router picks a skill → context assembler (access filter, search, limits) → agent tool loop → checks by code → employee edits and sends → edit captured → 3 employees agree → editor proposes one rule → replay on saved cases → lead approves → new skill version. Rare exceptions become precedents after a lead endorses them.
 
-**Where to extend**
+**Data**
 
-| To add | Change |
+| Where | What |
 |---|---|
-| A tool | A function and one line in `TOOLS` in `core/campus.py`, and its name in the skill's `tools` |
-| A department | `POLICIES`, `OFFICES`, `SKILLS` and `PEOPLE` in `core/data.py`, plus saved cases so its skill can learn |
-| A context source | `candidates()` in `core/context.py`. The access filter applies to it automatically |
-| A permission | `allow()` in `run.py` |
+| `var/state.db`, one table `docs(name, json)` | `skills` (versions, rules), `policies`, `policy_rev`, `policy_history`, `pending_policy`, `cases`, `edits`, `overrides`, `proposals`, `traces`, `runs`, `sim`, `proof`, `exceptions` |
+| `var/campus.db` | Fictional student records read by the tools. Rebuilt automatically when the fictional data changes |
+| `var/answers.db` | Every model answer, keyed on the exact prompt. Any prompt change loses the saved answer |
+
+**Screens.** Inbox, Learning and approval, Skill files, Precedents, Policy change, Health, Does it work? All are in one 152-line `web/index.html` with very long lines.
+
+**Extension points.** Tools: `TOOLS` in `core/campus.py`. Context sources: `candidates()` in `core/context.py`. Departments and skills: `core/data.py`. Permissions: `allow()` and `view()` in `run.py`. State: new keys in `fresh()`; `migrate()` adds them without deleting anything.
+
+**Limits found in the code**
+
+| Limit | Effect |
+|---|---|
+| There is no login. The browser sends `who`, and the server trusts it | Roles are enforced, but only for the person you picked |
+| `view()` sends every department's rules and health to everyone | A hostel employee receives the Exam Cell's rules. Edits, traces and emails are filtered correctly |
+| A rule is flagged only while a policy change is pending | If the lead declines the update, the outdated rule stays live with no warning |
+| An UPDATE replaces the rule's `why` and `by` | The names of the people who taught the rule disappear from the skill file |
+| A new rule takes the highest current number plus one | After a deletion, an old ID can point to a different rule |
+| Saved cases have no link to a policy clause | Affected cases are found by the model, not by a link |
+| The agent never asks the employee anything | `ask_info` is a reply to the student |
+| Nothing has an owner or a review date. There are no reply templates | Nothing shows who looks after an item |
+| Only 2 departments and 2 tasks exist. The Hostel Office has no saved cases | An organisation view would look thin, and the hostel skill cannot learn |

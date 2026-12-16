@@ -1,11 +1,12 @@
 """Start SkillSmith:  python run.py   then open http://127.0.0.1:8765"""
 import json, pathlib, sys, threading, traceback, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from core import agent, data, engine
+from core import agent, data, desk, engine
 from core.llm import VAR, LLMError, config, stats
 
 HERE = pathlib.Path(__file__).resolve().parent
 W = engine.World(VAR / "state.db")
+DESK = desk.Desk(VAR / "legal.db")  # the legal desk keeps its own state
 job = {"name": "", "message": "", "error": "", "running": False, "n": 0}
 job_lock = threading.Lock()
 
@@ -167,6 +168,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             return self.out(200, (HERE / "web" / "index.html").read_bytes(), "text/html")
+        if self.path == "/legal":
+            return self.out(200, (HERE / "web" / "legal.html").read_bytes(), "text/html")
+        if self.path.startswith("/api/legal/state"):
+            who = self.path.partition("?who=")[2]
+            return self.out(200, desk.view(DESK, who)) if who in desk.data.PEOPLE else self.out(403, {"error": "Unknown person."})
         if self.path.startswith("/api/state"):
             who = self.path.partition("?who=")[2] or "priya"
             if who not in data.PEOPLE:
@@ -182,6 +188,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.headers.get("Content-Type", "").startswith("application/json"):
             return self.out(415, {"error": "JSON only"})
         b = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if name.startswith("legal/"):
+            return self.out(*desk.act(DESK, name.removeprefix("legal/"), b))
         if name not in SLOW and name not in FAST and name != "fix":
             return self.out(404, {"error": "not found"})
         try:
