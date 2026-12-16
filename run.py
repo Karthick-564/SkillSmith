@@ -14,19 +14,51 @@ def progress(m):
     job["message"] = m
 
 
-def view():
-    s, cfg = W.s, config()
-    skills = {k: {**data.SKILLS[k], "live": v["live"], "versions": v["versions"], "md": [W.md(k, i) for i in range(len(v["versions"]))],
-                  "tokens": agent.tokens(W.md(k))} for k, v in s["skills"].items()}
-    runs = {}
-    for r in s["runs"]:
-        m = next(x for x in data.INBOX if x["id"] == r["mail"])
-        runs[r["mail"]] = {**r, "reply": agent.restore(r["reply"], m)}
-    return {"org": data.ORG, "key": bool(cfg["key"]), "models": [cfg["agent"], cfg["editor"]], "stats": stats, "job": dict(job), "employees": data.EMPLOYEES,
-            "decisions": data.DECISIONS, "inbox": data.INBOX, "runs": runs, "skills": skills, "edits": s["edits"], "groups": engine.groups(W),
-            "overrides": s["overrides"], "proposals": s["proposals"], "policies": s["policies"], "pending_policy": s["pending_policy"],
+def view(who):
+    """What this person may see. Other teams' emails, edits and precedents, and other people's overrides, are left out here, not hidden in the page."""
+    s, cfg, me = W.s, config(), data.PEOPLE[who]
+    lead = me["role"] != "employee"
+
+    def mine(dept):
+        return me["role"] == "admin" or dept == me["dept"]
+    skills = {k: {**data.SKILLS[k], "live": v["live"], "versions": v["versions"], "md": [W.md(k, i) for i in range(len(v["versions"]))]} for k, v in s["skills"].items()}
+    inbox = {m["id"]: m for m in data.INBOX if mine(m["dept"])}
+    runs = {r["mail"]: {**r, "reply": agent.restore(r["reply"], inbox[r["mail"]])} for r in s["runs"] if r["mail"] in inbox}
+    of = {k: v["department"] for k, v in data.SKILLS.items()}
+    pend = s["pending_policy"]
+    return {"org": data.ORG, "key": bool(cfg["key"]), "models": [cfg["agent"], cfg["editor"]], "stats": stats, "job": dict(job), "people": data.PEOPLE, "me": who,
+            "decisions": data.DECISIONS, "why": engine.WHY, "inbox": [{**m, "record": engine.facts(m["id"], next(k for k in of if of[k] == m["dept"]))} for m in inbox.values()],
+            "runs": runs, "skills": skills, "edits": [e for e in s["edits"] if mine(of[e["skill"]])], "groups": [g for g in engine.groups(W) if mine(of[g["skill"]])],
+            "overrides": {e: [x for x in o if e == who or (lead and mine(of[x["skill"]]))] for e, o in s["overrides"].items()},
+            "proposals": [p for p in s["proposals"] if mine(of[p["skill"]])], "traces": [t for t in s["traces"] if mine(t["department"])],
+            "policies": s["policies"], "policy_history": s["policy_history"], "pending_policy": pend if pend and mine(pend["dept"]) else None,
             "policy_update": data.POLICY_UPDATE, "broad_rule": data.BROAD_RULE, "cases": len(s["cases"]), "consensus": engine.CONSENSUS,
-            "health": engine.health(W), "sim": s["sim"], "proof": s["proof"]}
+            "health": engine.health(W), "sim": s["sim"], "proof": s["proof"], "exceptions": s["exceptions"]}
+
+
+# ---------- who may do what (checked here, on the server) ----------
+TEAM = {"draft", "send", "fix"}                      # anyone in the email's department
+ADMIN_OR_LEAD = {"reset", "proof", "simulate", "exceptions"}
+# every other action changes what the team's agent does, so it needs that department's lead
+
+
+def allow(name, b):
+    me = data.PEOPLE.get(b.get("who"))
+    if not me:
+        raise PermissionError("Unknown person.")
+    if me["role"] == "admin":
+        return
+    if name in ADMIN_OR_LEAD:
+        if me["role"] != "lead":
+            raise PermissionError("Only a lead or an admin can do this.")
+        return
+    skill = b.get("skill") or ("id" in b and name in ("approve", "decline", "retest") and engine.find(W, b["id"])["skill"])
+    dept = (get_mail(b)["dept"] if name in TEAM else engine.trace(W, b["id"])["department"] if name in ("endorse", "reject_trace")
+            else (W.s["pending_policy"] or {}).get("dept", me["dept"]) if name == "policy_confirm" else b["dept"] if name == "policy" else data.SKILLS[skill]["department"])
+    if dept != me["dept"]:
+        raise PermissionError(f"This belongs to the {data.OFFICES[dept]}.")
+    if name not in TEAM and me["role"] != "lead":
+        raise PermissionError("Only this department's lead can do this.")
 
 
 def get_mail(b):
@@ -35,7 +67,7 @@ def get_mail(b):
 
 def do_draft(b):
     progress("The agent is reading the email")
-    run = agent.handle(W, get_mail(b), b["emp"])
+    run = agent.handle(W, get_mail(b), b["who"])
     with engine.lock:
         W.s["runs"] = [r for r in W.s["runs"] if r["mail"] != b["mail"]] + [run]
         W.save()
@@ -49,10 +81,12 @@ def do_send(b):
         raise ValueError("The agent did not pick a skill for this email, so there is nothing to learn from.")
     if b["decision"] not in data.DECISIONS:
         raise ValueError("Unknown decision.")
+    if b.get("why") and b["why"] not in engine.WHY:
+        raise ValueError("Unknown reason.")
     m = get_mail(b)
     progress("Comparing the draft with what was sent")
-    e = engine.capture(W, run, b["emp"], b["decision"], b["reply"], m["name"], m["sid"])
-    run["sent"] = {"edit": e["id"], "emp": b["emp"]}
+    e = engine.capture(W, run, b["who"], b["decision"], b["reply"], m["name"], m["sid"], b.get("why", ""))
+    run["sent"] = {"edit": e["id"], "emp": b["who"]}
     W.save()
     g = next((g for g in engine.groups(W) if e["key"] and g["key"] == e["key"] and g["skill"] == e["skill"]), None)
     tried = any(p["key"] == e["key"] and p["status"] in ("waiting", "rejected") for p in W.s["proposals"])
@@ -95,14 +129,17 @@ def do_rollback(b):
     W.save()
 
 
-FAST = {"approve": lambda b: engine.approve(W, b["id"]), "decline": do_decline, "rollback": do_rollback, "relabel": do_relabel, "reset": lambda b: W.reset()}
+FAST = {"approve": lambda b: engine.approve(W, b["id"], b["who"]), "decline": do_decline, "rollback": do_rollback, "relabel": do_relabel, "reset": lambda b: W.reset(),
+        "endorse": lambda b: engine.endorse(W, b["id"], b["who"], b.get("applies_when", ""), b.get("reason", "")),
+        "reject_trace": lambda b: engine.reject_trace(W, b["id"], b["who"], b.get("reason", ""))}
 SLOW = {"draft": do_draft, "send": do_send, "promote": do_promote, "retest": do_retest,
         "try_rule": lambda b: engine.propose(W, b["skill"], manual=b["text"].strip(), progress=progress),
         "tidy": lambda b: engine.propose(W, b["skill"], need=0, source="Tidy-up asked by the lead", progress=progress,
                                          evidence="The lead asked for a tidy-up. MERGE two rules that overlap or PRUNE one that is redundant, without changing behaviour. NOOP if the skill is already clean."),
         "policy": lambda b: engine.policy_change(W, b["dept"], b["text"], progress),
         "policy_confirm": lambda b: engine.policy_confirm(W, b["answers"], progress),
-        "proof": lambda b: engine.proof(W, progress), "simulate": lambda b: engine.simulate(W, progress)}
+        "proof": lambda b: engine.proof(W, progress), "simulate": lambda b: engine.simulate(W, progress),
+        "exceptions": lambda b: engine.exception_test(W, progress)}
 
 
 def work(name, b):
@@ -130,9 +167,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             return self.out(200, (HERE / "web" / "index.html").read_bytes(), "text/html")
-        if self.path == "/api/state":
+        if self.path.startswith("/api/state"):
+            who = self.path.partition("?who=")[2] or "priya"
+            if who not in data.PEOPLE:
+                return self.out(403, {"error": "Unknown person."})
             with engine.lock:
-                return self.out(200, view())
+                return self.out(200, view(who))
         if self.path == "/api/job":
             return self.out(200, {**job, "note": stats["note"]})
         self.out(404, {"error": "not found"})
@@ -142,6 +182,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self.headers.get("Content-Type", "").startswith("application/json"):
             return self.out(415, {"error": "JSON only"})
         b = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if name not in SLOW and name not in FAST and name != "fix":
+            return self.out(404, {"error": "not found"})
+        try:
+            allow(name, b)
+        except PermissionError as ex:
+            return self.out(403, {"error": str(ex)})
+        except (KeyError, StopIteration):
+            return self.out(400, {"error": "That item was not found."})
         with job_lock:
             if job["running"]:
                 return self.out(409, {"error": "Please wait for the current step to finish."})
@@ -153,8 +201,6 @@ class Handler(BaseHTTPRequestHandler):
             m = get_mail(b)
             f = data.usual_fix(m["dept"], m["record"], m["text"], "15 days" in W.s["policies"]["exam-cell"]["E1"])
             return self.out(200, {"decision": f[0], "reply": agent.restore(f[1], m)} if f else {"error": "Only Exam Cell corrections are prepared. Please type your own."})
-        if name not in FAST:
-            return self.out(404, {"error": "not found"})
         try:
             FAST[name](b)
             self.out(200, {"ok": True})

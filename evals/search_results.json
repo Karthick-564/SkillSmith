@@ -1,0 +1,33 @@
+{
+ "Shared words (first version)": {
+  "first": 16,
+  "top3": 23,
+  "of": 30
+ },
+ "Keywords (BM25)": {
+  "first": 13,
+  "top3": 21,
+  "of": 30
+ },
+ "Keywords + meaning": {
+  "first": 19,
+  "top3": 27,
+  "of": 30
+ },
+ "Meaning (used)": {
+  "first": 25,
+  "top3": 30,
+  "of": 30
+ },
+ "not covered": {
+  "threshold": 0.59,
+  "tune": [
+   20,
+   20
+  ],
+  "test": [
+   18,
+   20
+  ]
+ }
+}

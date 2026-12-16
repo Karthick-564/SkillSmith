@@ -6,29 +6,47 @@ The university, people, emails and policies are all fictional.
 
 ## Start
 
-1. Create a file named `.env` in the project folder (or in this one) with one line: `GEMINI_API_KEY=your_key`
+1. Create a file named `.env` in this folder with `GEMINI_API_KEY=your_key`, or `GROQ_API_KEY=your_key`, or both. With both, Groq runs the agent and Gemini runs the search. Add `PROVIDER=gemini` to use Gemini for everything.
 2. From this folder, run `python run.py`. It opens http://127.0.0.1:8765
 
 It needs Python 3.10 or newer and nothing else. Every model answer is saved in `var/answers.db`, so steps you have already run are instant and work offline. **Rehearse the whole demo once before presenting.**
 
+Free limits are low: we measured 100 requests a day for each Groq model and 500 for a Gemini Flash-Lite model. One draft takes 2 to 4 requests, and testing one rule takes about 150. If a run stops at the limit, start it again later: finished answers are kept.
+
 Other providers: set `OPENROUTER_API_KEY`, or `LLM_BASE_URL`, `LLM_API_KEY` and `AGENT_MODEL` for any OpenAI-compatible API. `AGENT_MODEL` and `EDITOR_MODEL` change the models.
 
-## Demo (about 5 minutes)
+## Demo (about 7 minutes)
 
-Before presenting, open tab 6 and run **Run four weeks**, then **Compare skills**. Then press **Reset demo**; those results stay.
+Before presenting, choose **Leena, lead** at the top right and open tab 7. Run all three tests there, then press **Reset demo**; those results stay.
 
 | Step | Do this | Say this |
 |---|---|---|
-| 1 | Inbox, as **Priya**: draft Asha's email | "The agent follows the written policy and refuses. It has no skill yet." |
-| 2 | **Fill in what our team would send**, then **Send reply** | "Our team sends these to the lead. That edit is the feedback. Nobody fills in a form." |
-| 3 | Do the same as **Arun** (Rohit's email) and **Meena** (Neha's email) | "One person's edit stays personal. Three people make it a team proposal." |
-| 4 | Tab 2 opens: show the rule and its tested cases. Do not approve yet | "It replayed every saved case with the old and the new skill." |
+| 1 | As **Priya**, draft Asha's email | "The agent chose to look up the result, read the policy and refused. It has no skill yet." |
+| 2 | **Fill in what our team would send**, then **Send reply** | "Our team sends these to the lead. That edit is the feedback." |
+| 3 | The same as **Arun** (Rohit) and **Meena** (Neha) | "One person's edit stays personal. Three people make it a team proposal." |
+| 4 | As **Leena**, tab 2: show the rule and its tested cases | "Only the lead can approve. It replayed every saved case with the old and the new skill." |
 | 5 | **Test this rule** with the broad rule | "This one fixes cases too, but breaks others, so it is rejected." |
 | 6 | **Approve** the good rule. As **Sam**, draft Vikram's email | "Same model, same agent. Only the skill file changed." |
-| 7 | Tab 3 | "The skill is a small file. Each rule shows who caused it, and any version can be restored." |
-| 8 | Inbox: draft Sara's hostel email | "Another department: same agent, different skill, tools and policy." |
-| 9 | Tab 4: **Apply this policy**, then **Confirm and update the skill** | "The policy changed, so the system finds the rule that is now wrong and proposes an update." |
-| 10 | Tab 6 | "Unseen emails, and four simulated weeks against an agent that never learns." |
+| 7 | As **Priya**, draft Omkar's email (portal down). **Fill in**, reason **A rare exception**, send | "This happens twice a year. It should not become a rule." |
+| 8 | As **Leena**, tab 4: write *the university's own portal was down on the last date, and days since result is 11 or 12*, then approve | "The lead decides when it may be reused." |
+| 9 | As **Arun**, draft Ritu's email, then Dev's | "Ritu's case matches, so the precedent is used. Dev's only looks similar, so it is not." |
+| 10 | As **Tara**, draft Kiran's hostel email | "Another department: other tools, another skill, and none of the Exam Cell's data." |
+| 11 | As **Leena**, tab 5: **Apply this policy**, then **Confirm and update the skill** | "The policy changed. The rule is updated, and the old precedent is out of use until I confirm it." |
+| 12 | Tab 7 | "Unseen emails, four simulated weeks, and the exception test." |
+
+## What is real and what is simulated
+
+| Real | Simulated or missing |
+|---|---|
+| Every draft, rule and label comes from the model | The university, students, emails and policies are fictional |
+| The agent chooses its tool calls; each call queries a SQLite database | That database is filled with made-up rows, not a real college system |
+| Meaning-based search with Gemini embeddings | Policy is pasted as text. There is no PDF upload |
+| Tests, approval, versions and rollback | In "four simulated weeks", code plays the employees and the lead |
+| Permissions are checked on the server | There is no login: you pick who you are |
+| Edits, traces and precedents are saved | "Send" saves the reply. No email leaves the app |
+| | After approve or escalate, nothing happens in another system: no form, no ticket |
+| | The autonomy level is shown, but a person still sends every reply |
+| | "What our team would send" is a prepared answer for the demo |
 
 ## How it maps to reinforcement learning
 
@@ -39,25 +57,29 @@ Before presenting, open tab 6 and run **Run four weeks**, then **Compare skills*
 | Action | One edit: CREATE, UPDATE, MERGE, PRUNE or NOOP |
 | Rollback | A failed edit never goes live; the lead can restore any version |
 
-An edit passes only if it fixes at least 3 saved cases and breaks none. A policy update must fix at least half of the answers it changed. A lead's tidy-up (MERGE or PRUNE) must break none.
+An edit passes only if it fixes at least 3 saved cases and breaks none. A policy update must fix at least half of the changed answers that the current skill gets wrong. A lead's tidy-up (MERGE or PRUNE) must break none.
 
 ## Code
 
 | File | Job |
 |---|---|
-| `core/agent.py` | Privacy scrub, router, tools, context, draft, self-check |
-| `core/engine.py` | Edit capture, consensus, editor, validator, approval, versions, policy change, health, simulation |
+| `core/agent.py` | Privacy scrub, router, the tool loop and the checks on each reply |
+| `core/campus.py` | Student records database and the tools |
+| `core/context.py` | Access filter, and what the agent may read for one email |
+| `core/search.py` | Search by meaning, with keywords as a fallback |
+| `core/engine.py` | Edit capture, precedents, consensus, editor, validator, approval, policy change, health, tests |
 | `core/llm.py` | Model calls, retries and saved answers |
 | `core/data.py` | Fictional data, policies and test emails |
-| `run.py`, `web/index.html` | Local web app |
-| `var/` | SQLite state and the live `SKILL.md` files |
+| `run.py`, `web/index.html` | Local web app and permissions |
+| `evals/search_test.py` | Search test with 40 questions |
+| `docs/` | How it works, decisions, plan and results |
 
 Tests: `python -m unittest discover tests`. They use a small stand-in model, so they check the code and not a real model's quality.
 
 ## Limits
 
-- A person sends every reply. The autonomy level is shown, but nothing is sent automatically.
 - The Hostel Office has no saved test cases, so its skill cannot learn yet.
-- Policy search uses keywords. "Rules used" is the agent's own report.
-- Roles are not enforced: anyone can press the lead's buttons.
-- 12 unseen emails show the effect. They are not statistical proof.
+- "Rules used" and "precedents used" are the agent's own report. Tool calls are recorded by code.
+- The privacy scrub removes the sender's name and ID, emails and phone numbers. It can miss another person's name.
+- The test sets are small. They show the effect; they are not statistical proof.
+- Precedents are not new as an idea. Related work: [MemRL](https://arxiv.org/abs/2601.03192).
