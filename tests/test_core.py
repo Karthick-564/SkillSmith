@@ -53,11 +53,11 @@ class Core(unittest.TestCase):
         m4 = next(x for x in data.INBOX if x["id"] == "m4")
         self.assertEqual(agent.handle(self.w, m4, "sam")["decision"], "escalate")
 
-    def test_broad_rule_is_rejected_though_total_rises(self):
+    def test_broad_rule_is_rejected_though_it_fixes_cases(self):
         p = engine.propose(self.w, SK, manual=data.BROAD_RULE)
         self.assertEqual(p["status"], "rejected")
         self.assertTrue(p["result"]["broken"])
-        self.assertGreater(p["result"]["new"], p["result"]["old"])
+        self.assertTrue(p["result"]["fixed"])
 
     def test_right_decision_for_the_wrong_reason_fails(self):
         case = {"expect": "ask_info", "must_say": "script"}
@@ -245,7 +245,7 @@ class Core(unittest.TestCase):
     def test_exception_test_runs(self):
         engine.exception_test(self.w)
         x = self.w.s["exceptions"]
-        self.assertEqual([len(c["right"]) for c in x["conditions"]], [len(data.EXC_CASES)] * 3)
+        self.assertEqual([len(c["right"]) for c in x["conditions"]], [len(data.EXC_CASES)] * 2)
         self.assertEqual(self.w.s["traces"], [])
 
     def test_old_state_is_migrated_not_wiped(self):

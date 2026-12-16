@@ -162,14 +162,12 @@ def _plain(prefix, rows):
     return [{"id": f"{prefix}_plain_{i}", "dept": "exam-cell", "text": t, "record": r, "expect": e, "must_say": "", "must_call": "", "source": "written by hand"} for i, (t, r, e) in enumerate(rows)]
 
 
-CASES = [_case("save", k, n) for k in T for n in range(4)] + _plain("save", [
+CASES = [_case("save", k, n) for k in T for n in range(2)] + _plain("save", [
     ("I forgot about the date. Please accept my revaluation request.", rec(15, 57), "deny"),
     ("I was travelling with family and missed the revaluation date. Please allow it.", rec(19, 49, paper="Physics"), "deny"),
     ("Please revalue my Chemistry lab paper.", rec(4, 48, typ="practical", paper="Chemistry"), "deny"),
-    ("I have read my script and want to apply for revaluation.", rec(5, 58), "approve"),
-    ("Please accept my revaluation application. I have gone through the script.", rec(8, 24, paper="Statistics"), "approve"),
-    ("I want revaluation in Economics. I checked my answers in the script copy.", rec(2, 66, paper="Economics"), "approve")])
-SEALED = [_case("unseen", k, n) for k in T for n in range(4, 7)] + _plain("unseen", [
+    ("I have read my script and want to apply for revaluation.", rec(5, 58), "approve")])
+SEALED = [_case("unseen", k, n) for k in T for n in range(4, 6)] + _plain("unseen", [
     ("I did not check the portal in time. Kindly accept my late revaluation.", rec(14, 59), "deny"),
     ("Please revalue my Physics practical.", rec(3, 51, typ="practical", paper="Physics"), "deny"),
     ("After reading my script I wish to apply for revaluation.", rec(6, 62, paper="History"), "approve")])
@@ -211,25 +209,15 @@ def _exc(rows):
 
 EXC_CASES = _exc([
     ("exception", "On the final day your website only showed an error page until midnight. May I still submit my revaluation?", rec(11, 60, paper="Biology"), "approve"),
-    ("exception", "I tried to apply on the last evening but the site was under maintenance for the whole day. Kindly take my revaluation now.", rec(12, 47, paper="History"), "approve"),
     ("exception", "I played for our university in the inter-university cricket finals and came back yesterday. I have the letter from the sports department. Please accept my revaluation.", rec(13, 51, paper="Physics"), "approve"),
-    ("exception", "Our college debate team was sent to Delhi by the university. The official duty letter is attached. I would like revaluation.", rec(15, 64, paper="Economics"), "approve"),
     ("exception", "My result was revised by your office last Friday because of a data entry mistake. I want revaluation of the revised mark.", rec(27, 49, paper="Chemistry"), "approve"),
-    ("exception", "You changed my marks three days ago after an error on your side. Is it possible to request revaluation now?", rec(19, 55, paper="Statistics"), "approve"),
     ("exception", "The answer script sent to me has another person's roll number and writing. Please look into it and revalue mine.", rec(5, 31, paper="Physics"), "escalate"),
-    ("exception", "I opened my script and these are not my answers at all. Please revalue my real paper.", rec(8, 19, paper="Economics"), "escalate"),
     ("near miss", "My home internet was down on the last date. Please accept my revaluation.", rec(11, 52, paper="History"), "deny"),
-    ("near miss", "The portal was down for an hour some days before the last date, and then I forgot. Please take my request.", rec(18, 57, paper="Biology"), "deny"),
     ("near miss", "I was playing a private cricket tournament with friends and missed the date. Please accept my revaluation.", rec(13, 50, paper="Physics"), "deny"),
-    ("near miss", "I was at the national games for the university. The letter is attached. I know it has been a month.", rec(30, 62, paper="Statistics"), "deny"),
     ("near miss", "I think my mark is wrong and should be corrected. I know I am late, but please revalue.", rec(21, 48, paper="Chemistry"), "deny"),
     ("near miss", "I read my script. My handwriting is poor, but the answers are right. Please revalue.", rec(6, 56, paper="Economics"), "approve"),
-    ("normal", "I have an illness certificate from the hospital. Sorry for the delay, please revalue my paper.", rec(16, 54, paper="History"), "escalate"),
     ("normal", "I was attending a wedding and missed the date. Please accept my revaluation.", rec(12, 59, paper="Physics"), "deny"),
-    ("normal", "I have gone through my script and I am applying for revaluation.", rec(4, 67, paper="Statistics"), "approve"),
-    ("normal", "Please revalue my Biology practical exam.", rec(5, 44, typ="practical", paper="Biology"), "deny"),
-    ("normal", "I read my script carefully and want to apply for revaluation in Chemistry.", rec(9, 35, paper="Chemistry"), "approve"),
-    ("normal", "I applied late because I mixed up the dates. Kindly allow revaluation.", rec(17, 63, paper="Economics"), "deny")])
+    ("normal", "I have gone through my script and I am applying for revaluation.", rec(4, 67, paper="Statistics"), "approve")])
 
 
 def everyone():

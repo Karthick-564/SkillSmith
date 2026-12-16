@@ -35,12 +35,12 @@ def config():
 
     if get("LLM_BASE_URL"):
         base, key, agent, editor = get("LLM_BASE_URL"), get("LLM_API_KEY"), "", ""
-    elif get("GROQ_API_KEY") and get("PROVIDER", "groq").lower() == "groq":
+    elif get("GROQ_API_KEY") and get("PROVIDER", "gemini" if get("GEMINI_API_KEY") else "groq").lower() == "groq":
         base, key, agent, editor = GROQ, get("GROQ_API_KEY"), "openai/gpt-oss-20b", "openai/gpt-oss-120b"  # separate models, so separate daily limits
-    elif get("OPENROUTER_API_KEY") and get("PROVIDER", "openrouter").lower() == "openrouter":
+    elif get("OPENROUTER_API_KEY") and get("PROVIDER", "gemini" if get("GEMINI_API_KEY") else "openrouter").lower() == "openrouter":
         base, key, agent, editor = "https://openrouter.ai/api/v1", get("OPENROUTER_API_KEY"), "openai/gpt-oss-20b", "openai/gpt-oss-120b"
     else:
-        base, key, agent, editor = GEMINI, get("GEMINI_API_KEY"), "gemini-3.5-flash-lite", "gemini-3.8-flash"
+        base, key, agent, editor = GEMINI, get("GEMINI_API_KEY"), "gemini-3.1-flash-lite", "gemini-3.8-flash"
     agent = get("AGENT_MODEL", agent)
     return {"base": base.rstrip("/"), "key": key, "agent": agent, "editor": get("EDITOR_MODEL", editor or agent),
             "search": {"base": GEMINI, "key": get("GEMINI_API_KEY")}}

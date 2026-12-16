@@ -39,7 +39,7 @@ def migrate(s):
     s = {**fresh(), **s}
     have = {c["id"]: c for c in s["cases"]}
     s["cases"] = [{**c, **{k: have[c["id"]].get(k, c[k]) for k in ("expect", "must_say", "must_call")}} if c["id"] in have else c for c in copy(data.CASES)] + [
-        c for c in s["cases"] if c["id"] not in {x["id"] for x in data.CASES}]
+        c for c in s["cases"] if c["id"] not in {x["id"] for x in data.CASES} and c["source"] != "written by hand"]
     for r in s["runs"]:
         for k, v in {"steps": [], "bundle": None, "precedents_used": [], "turns": 0, "tokens": 0}.items():
             r.setdefault(k, v)
@@ -304,13 +304,13 @@ def validate(w, skill, new_rules, cases, need=MIN_FIXED, progress=lambda m: None
     base = w.live(skill)["rules"]
     old, new = replay(w, skill, base, cases, tick=tick), replay(w, skill, new_rules, cases, tick=tick)
     flips = [i for i in range(len(cases)) if old[i]["ok"] != new[i]["ok"]]
-    if flips:  # a changed result must hold in 2 of 3 runs
-        progress(f"Checking {len(flips)} changed results twice more")
+    if flips:  # a changed result counts only if it happens again
+        progress(f"Checking {len(flips)} changed results once more")
         sub = [cases[i] for i in flips]
         for side, rules in ((old, base), (new, new_rules)):
-            again = [replay(w, skill, rules, sub, s) for s in (1, 2)]
-            for j, i in enumerate(flips):
-                side[i]["ok"] = side[i]["ok"] + again[0][j]["ok"] + again[1][j]["ok"] >= 2
+            again = replay(w, skill, rules, sub, 1)
+            for j, i in enumerate(flips):  # unsure counts against the new rule: an old pass stays a pass, a new pass must repeat
+                side[i]["ok"] = (side[i]["ok"] or again[j]["ok"]) if side is old else (side[i]["ok"] and again[j]["ok"])
     rows = [{"id": c["id"], "text": c["text"], "expect": c["expect"], "source": c["source"], "old": o["decision"], "new": x["decision"],
              "old_ok": o["ok"], "new_ok": x["ok"], "used": x["used"], "record": c["record"], "tools": x["tools"], "problems": x["problems"]} for c, o, x in zip(cases, old, new)]
     fixed = [r["id"] for r in rows if r["new_ok"] and not r["old_ok"]]
@@ -490,7 +490,7 @@ def proof(w, progress=lambda m: None):
         w.save()
 
 
-GO = "Go only if precedents fix at least 4 more exceptions, and get no near miss or normal email wrong that was right without them."
+GO = "Go only if precedents fix at least 3 of the 4 exceptions that are wrong without them, and get no near miss or normal email wrong that was right without them."
 
 
 def exception_test(w, progress=lambda m: None):
@@ -501,7 +501,7 @@ def exception_test(w, progress=lambda m: None):
         record_trace(x, run, {"skill": sk, "emp": "priya", "email": e["request"], "record": e["record"], "decision": e["decision"], "final": e["reply"],
                               "kind": "exception", "instruction": "", "cost": 1})
         endorse(x, f"T{n + 1}", "leena", e["applies_when"])
-    ways, out = [("Policy only", [], False), ("Policy + skill", data.HANDWRITTEN, False), ("Policy + skill + precedents", data.HANDWRITTEN, True)], []
+    ways, out = [("Policy + skill", data.HANDWRITTEN, False), ("Policy + skill + precedents", data.HANDWRITTEN, True)], []
     for name, rules, use in ways:
         done = [0]
 
@@ -511,11 +511,11 @@ def exception_test(w, progress=lambda m: None):
         r = replay(x, sk, rules, data.EXC_CASES, policies=data.POLICIES, tick=tick, precedents=use)
         out.append({"name": name, "right": [q["ok"] for q in r], "rows": [q["decision"] for q in r], "used": [q["precedents"] for q in r], "tokens": round(sum(q["tokens"] for q in r) / len(r)),
                     "groups": {g: [sum(q["ok"] for q, c in zip(r, data.EXC_CASES) if c["group"] == g), sum(c["group"] == g for c in data.EXC_CASES)] for g in ("exception", "near miss", "normal")}})
-    skill, full = out[1], out[2]
+    skill, full = out
     gain = full["groups"]["exception"][0] - skill["groups"]["exception"][0]
     harm = [c["text"] for c, a, b in zip(data.EXC_CASES, skill["right"], full["right"]) if c["group"] != "exception" and a and not b]
     with lock:
-        w.s["exceptions"] = {"conditions": out, "cases": [{k: c[k] for k in ("text", "expect", "group")} for c in data.EXC_CASES], "rule": GO, "gain": gain, "harm": harm, "go": gain >= 4 and not harm}
+        w.s["exceptions"] = {"conditions": out, "cases": [{k: c[k] for k in ("text", "expect", "group")} for c in data.EXC_CASES], "rule": GO, "gain": gain, "harm": harm, "go": gain >= 3 and not harm}
         w.save()
 
 

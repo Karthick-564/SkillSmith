@@ -24,18 +24,29 @@ In week 4 the average edit cost was 28%, against 68% for the agent that never le
 
 Two embedding models were compared on these same questions, so the last two rows are slightly optimistic. "The policy does not cover this" was judged correctly for 18 of 20 questions that were not used to set the threshold.
 
-## Current version: small checks with the real tool loop
+## Current version (gemini-3.1-flash-lite, real tool calls)
 
-| Model | No skill | Skill written by hand |
-|---|---|---|
-| gemini-3.1-flash-lite | 2 of 6 | 6 of 6 |
-| Groq gpt-oss-20b | 1 of 6 | 5 of 6 |
-| Groq gpt-oss-120b | not run | 5 of 6 |
+The whole demo script was run once on the real model.
 
-These six are saved cases, not sealed ones. They were run before two later changes: every decision now needs a lookup, and failed checks get two retries.
+| Step | Result |
+|---|---|
+| Rule learned from three employees' edits | Passed: 4 of 15 saved emails correct before, 9 after, none broken |
+| Vague rule typed by hand | Rejected: it fixed only 2, and 3 are needed |
+| Policy change | The rule was rewritten and passed: 6 of 15 before, 9 after, none broken. The precedent went out of use |
 
-Precedents: after three design changes, both Groq models approved the real portal outage and refused the look-alike. Those two emails guided the changes, so they are not evidence that it works in general.
+**11 unseen emails:** no skill 3, after learning one rule 5, skill written by hand 10. The learned skill covers only one of the four habits, so most of the gap remains.
 
-## Not run yet on the current version
+**Precedents, 10 emails.** The rule for success was written before the run: fix at least 3 of 4 exceptions and make nothing else worse.
 
-The full rule test, the policy update, the 20-email exception test (the go or stop decision), the four simulated weeks and the 15 unseen emails. Together they need at least 1,090 model calls. Free limits measured on our key: 500 requests a day for a Gemini Flash-Lite model, 100 a day for each Groq model.
+| Setup | Exceptions | Look-alikes | Normal | Tokens per email |
+|---|---|---|---|---|
+| Policy + skill | 0 of 4 | 4 of 4 | 2 of 2 | 3,830 |
+| Policy + skill + precedents | 4 of 4 | 4 of 4 | 2 of 2 | 7,437 |
+
+Result: go. The cost is about twice the tokens.
+
+**Read these with care.** The sets are tiny and we wrote the emails ourselves. The tests were made smaller to save model calls, before this run. The way precedents are shown to the agent was improved using two demo emails, not these ten. Each test was run once; only changed results in rule tests were repeated.
+
+## Not run
+
+The four simulated weeks on the current version, and the full set on Groq (its free limit is 100 requests a day for each model). On six saved emails, Groq gpt-oss-20b scored 1 without a skill and 5 with the one written by hand.

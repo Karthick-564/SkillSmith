@@ -6,18 +6,18 @@ The university, people, emails and policies are all fictional.
 
 ## Start
 
-1. Create a file named `.env` in this folder with `GEMINI_API_KEY=your_key`, or `GROQ_API_KEY=your_key`, or both. With both, Groq runs the agent and Gemini runs the search. Add `PROVIDER=gemini` to use Gemini for everything.
-2. From this folder, run `python run.py`. It opens http://127.0.0.1:8765
+1. Create a file named `.env` in this folder with `GEMINI_API_KEY=your_key`, or `GROQ_API_KEY=your_key`, or both. With both, Gemini is used. Add `PROVIDER=groq` to switch the agent to Groq; search stays on Gemini.
+2. Double-click `start.bat`, or run `python run.py` from this folder. It opens http://127.0.0.1:8765
 
 It needs Python 3.10 or newer and nothing else. Every model answer is saved in `var/answers.db`, so steps you have already run are instant and work offline. **Rehearse the whole demo once before presenting.**
 
-Free limits are low: we measured 100 requests a day for each Groq model and 500 for a Gemini Flash-Lite model. One draft takes 2 to 4 requests, and testing one rule takes about 150. If a run stops at the limit, start it again later: finished answers are kept.
+Free limits are low: we measured 100 requests a day for each Groq model and 500 for a Gemini Flash-Lite model. One draft takes 2 to 4 requests, and testing one rule takes about 80. If a run stops at the limit, start it again later: finished answers are kept.
 
 Other providers: set `OPENROUTER_API_KEY`, or `LLM_BASE_URL`, `LLM_API_KEY` and `AGENT_MODEL` for any OpenAI-compatible API. `AGENT_MODEL` and `EDITOR_MODEL` change the models.
 
 ## Demo (about 7 minutes)
 
-Before presenting, choose **Leena, lead** at the top right and open tab 7. Run all three tests there, then press **Reset demo**; those results stay.
+Follow the steps in this order and each one replays from saved answers. Between rehearsals, choose **Leena, lead** and press **Reset demo**; the results in tab 7 stay. On a fresh copy of the project, run the steps once with an API key first (about 300 model calls).
 
 | Step | Do this | Say this |
 |---|---|---|
@@ -25,14 +25,14 @@ Before presenting, choose **Leena, lead** at the top right and open tab 7. Run a
 | 2 | **Fill in what our team would send**, then **Send reply** | "Our team sends these to the lead. That edit is the feedback." |
 | 3 | The same as **Arun** (Rohit) and **Meena** (Neha) | "One person's edit stays personal. Three people make it a team proposal." |
 | 4 | As **Leena**, tab 2: show the rule and its tested cases | "Only the lead can approve. It replayed every saved case with the old and the new skill." |
-| 5 | **Test this rule** with the broad rule | "This one fixes cases too, but breaks others, so it is rejected." |
+| 5 | **Test this rule** with the broad rule | "This rule is too vague. It fixes only 2 cases, so it is rejected." |
 | 6 | **Approve** the good rule. As **Sam**, draft Vikram's email | "Same model, same agent. Only the skill file changed." |
 | 7 | As **Priya**, draft Omkar's email (portal down). **Fill in**, reason **A rare exception**, send | "This happens twice a year. It should not become a rule." |
 | 8 | As **Leena**, tab 4: write *the university's own portal was down on the last date, and days since result is 11 or 12*, then approve | "The lead decides when it may be reused." |
 | 9 | As **Arun**, draft Ritu's email, then Dev's | "Ritu's case matches, so the precedent is used. Dev's only looks similar, so it is not." |
 | 10 | As **Tara**, draft Kiran's hostel email | "Another department: other tools, another skill, and none of the Exam Cell's data." |
 | 11 | As **Leena**, tab 5: **Apply this policy**, then **Confirm and update the skill** | "The policy changed. The rule is updated, and the old precedent is out of use until I confirm it." |
-| 12 | Tab 7 | "Unseen emails, four simulated weeks, and the exception test." |
+| 12 | Tab 7 | "Emails it never learned from, and the exception test. The four simulated weeks are optional and need about 400 more calls." |
 
 ## What is real and what is simulated
 
