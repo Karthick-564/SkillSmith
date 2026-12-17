@@ -5,88 +5,123 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Client work – Legal desk</title>
 <style>
-:root{--ink:#1C1F23;--mut:#5B616B;--line:#E4E2DC;--bg:#F7F6F2;--pri:#1F3A5F;--must:#1D4ED8;--mustbg:#EEF3FF;--usual:#B45309;--usualbg:#FFF4E6;--cli:#4B5563;--clibg:#F1F2F4;--you:#6D28D9;--youbg:#F3EEFF;--chk:#9F1239;--chkbg:#FFF1F2}
+:root{--ink:#1C1F23;--mut:#5B616B;--line:#E4E2DC;--bg:#F7F6F2;--pri:#1F3A5F;--pol:#1D4ED8;--polbg:#EEF3FF;--sk:#B45309;--skbg:#FFF4E6;--fil:#4B5563;--filbg:#F1F2F4;--fb:#6D28D9;--fbbg:#F3EEFF;--bad:#9F1239;--badbg:#FFF1F2}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-h1{font-size:28px;margin:0 0 4px;line-height:1.2}h2{font-size:19px;margin:0}h3{font-size:16px;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:22px;margin:0;line-height:1.25}h2{font-size:16px;margin:0}h3{font-size:14px;margin:0}
 p{margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
-.btn{font-weight:600;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid #C9C6BE;background:#fff;cursor:pointer;min-height:44px}
-.btn:hover{background:#F2F1EC}.btn:disabled{opacity:.55;cursor:default}
+.btn{font-weight:600;font-size:13px;padding:7px 12px;border-radius:7px;border:1px solid #C9C6BE;background:#fff;cursor:pointer;min-height:36px}
+.btn:hover{background:#F2F1EC}.btn:disabled{opacity:.5;cursor:default}
 .pri{background:var(--pri);border-color:var(--pri);color:#fff}.pri:hover{background:#16304F}
-.link{background:none;border:0;color:var(--pri);font-weight:600;cursor:pointer;padding:8px 0;min-height:44px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px}
-.lbl{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:0}
-.mut{color:var(--mut)}.small{font-size:13px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.plain{background:none;border:0;text-align:left;cursor:pointer;width:100%;padding:0}
+.sm{min-height:30px;padding:4px 9px;font-size:12px}
+.link{background:none;border:0;color:var(--pri);font-weight:600;cursor:pointer;padding:4px 0;min-height:32px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px}
+.pad{padding:14px 16px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.plain{background:none;border:0;text-align:left;cursor:pointer;padding:0;width:100%}
 .doc{font-family:"Source Serif 4",Georgia,"Times New Roman",serif}
 del{background:#FFE4E6;color:#9F1239}
 ins{background:#DCFCE7;color:#14532D;text-decoration:none;border-bottom:2px solid #15803D}
-textarea,input[type=text]{width:100%;border:1px solid #C9C6BE;border-radius:8px;padding:10px 12px;background:#fff;min-height:44px}
+textarea,input[type=text],select.in{width:100%;border:1px solid #C9C6BE;border-radius:7px;padding:7px 10px;background:#fff;min-height:36px}
 textarea{resize:vertical}
 :focus-visible{outline:3px solid #2F6FEB;outline-offset:2px}
 .sr{position:absolute;left:-9999px}
 header{background:#fff;border-bottom:1px solid var(--line)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
-.nav{background:none;border:0;border-bottom:2px solid transparent;padding:0 2px;font-weight:500;cursor:pointer;min-height:56px;color:var(--mut)}
+.wrap{max-width:1360px;margin:0 auto;padding:0 20px}
+.nav{background:none;border:0;border-bottom:2px solid transparent;padding:0 2px;font-weight:500;cursor:pointer;min-height:48px;color:var(--mut)}
 .nav[aria-current=page]{color:var(--ink);border-bottom-color:var(--pri);font-weight:600}
-.badge{background:var(--pri);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px}
-.steps{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.steps button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;min-height:44px}
-.steps button[aria-current=step]{background:#fff;box-shadow:0 0 0 1px #C9D3E3}
-.dot{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid #C9C6BE;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--mut);background:#fff}
-.done .dot{background:#E7ECF3;color:var(--pri);border-color:var(--pri)}.now .dot{background:var(--pri);color:#fff;border-color:var(--pri)}
-.sl{color:var(--mut)}.now .sl{color:var(--ink);font-weight:600}
-.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
-.pdot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #C9C6BE;background:#fff}
-.pdot.d{background:var(--pri);border-color:var(--pri)}.pdot.n{border:3px solid var(--pri)}
-.paper{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#FBFAF7}
-.prow{display:flex;flex-wrap:wrap;border-top:1px solid #F1EFEA}.prow:first-child{border-top:0}
-.ptext{flex:999 1 520px;min-width:0;background:#fff;padding:14px 40px;font-size:17px;line-height:1.6;border-right:1px solid var(--line)}
-.pside{flex:1 1 300px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;justify-content:center}
-.chip{border-radius:8px;padding:7px 10px;min-height:44px;border:1px solid}
-.chip b{display:block;font-size:13px}.chip span{display:block;font-size:12px;color:var(--mut)}
-.quote{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:14px}
-.warn{margin-top:8px;font-family:Inter,system-ui,sans-serif;font-size:13px;color:#881337;background:var(--chkbg);border-radius:6px;padding:6px 10px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
-.check{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #EFEDE8;align-items:flex-start}
-.mark{width:24px;height:24px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.badge{background:var(--pri);color:#fff;border-radius:10px;padding:0 6px;font-size:11px}
+.flash{padding:9px 14px;border-radius:8px;margin-bottom:12px}.flash.err{background:var(--badbg);color:#881337}.flash.good{background:#ECFDF3;color:#14532D}
+#busy{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:6px 14px;border-radius:20px;display:none;z-index:9}
+.warn{margin-top:6px;font-family:Inter,system-ui,sans-serif;font-size:12px;color:#881337;background:var(--badbg);border-radius:6px;padding:4px 8px}
+/* task list */
+table.list{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.list th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;padding:8px 12px;background:#FBFAF7;border-bottom:1px solid var(--line)}
+.list td{padding:8px 12px;border-bottom:1px solid #F0EEE9;vertical-align:middle}
+.list tr:last-child td{border-bottom:0}
+.minis{display:flex;gap:3px;align-items:center}
+.mini{width:9px;height:9px;border-radius:50%;border:2px solid #C9C6BE;background:#fff}
+.mini.done{background:var(--pri);border-color:var(--pri)}.mini.now{border-color:var(--pri);border-width:3px}.mini.skipped{background:#E4E2DC;border-color:#E4E2DC}.mini.added{border-style:dashed}
+/* task page */
+.task{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.rail{position:sticky;top:10px}
+.stg{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;min-height:36px;width:100%;background:none;border:0;cursor:pointer;text-align:left}
+.stg:hover{background:#F2F1EC}.stg[aria-current=step]{background:#fff;box-shadow:0 0 0 1px #C9D3E3}
+.ic{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid #C9C6BE;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--mut);background:#fff}
+.ic.done{background:#E7ECF3;color:var(--pri);border-color:var(--pri)}.ic.now{background:var(--pri);color:#fff;border-color:var(--pri)}.ic.skipped{background:#F1F0EC;border-color:#E4E2DC}
+.ic.added{border-style:dashed}
+.stg .nm{flex:1;min-width:0}.stg.skipped .nm{color:var(--mut);text-decoration:line-through}
+.ins{display:block;width:100%;background:none;border:0;color:#8A8F98;font-size:11px;padding:0 0 0 38px;text-align:left;cursor:pointer;min-height:18px;opacity:.55}
+.ins:hover,.ins:focus-visible{opacity:1;color:var(--pri)}
+.palette{margin:4px 0 6px;padding:8px;border:1px dashed #9BB0CC;border-radius:8px;background:#F6F8FB}
+.palette .btn{width:100%;text-align:left;margin-bottom:4px;font-weight:500}
+.map{display:flex;flex-wrap:wrap;align-items:center;gap:0;row-gap:10px;padding:12px 14px;margin-bottom:12px}
+.box{border:1.5px solid #C9C6BE;border-radius:8px;padding:6px 10px;background:#fff;font-size:12px;min-width:96px}
+.box.done{border-color:var(--pri);background:#F2F5F9}.box.now{border-color:var(--pri);box-shadow:0 0 0 2px #C9D3E3}.box.skipped{opacity:.5;text-decoration:line-through}.box.added{border-style:dashed}
+.arrow{width:26px;height:2px;background:#C9C6BE;position:relative;margin:0 2px}.arrow:after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:6px solid #C9C6BE;border-right:0}
+.cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+/* draft */
+.paper{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#FBFAF7}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 330px;border-top:1px solid #EFEDE8}
+.prow.hl .ptext{background:#FFF8D6}
+.ptext{background:#fff;padding:10px 22px;font-size:15.5px;line-height:1.55;border-right:1px solid var(--line);min-width:0}
+.pside{padding:4px 10px;display:flex;flex-direction:column;gap:0;font-size:12px}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px;align-items:start;padding:1px 0}
+.srow>span{font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border-radius:6px;padding:0 7px;min-height:20px;line-height:18px;border:1px solid;font-size:12px;cursor:pointer;background:#fff}
+.chip.d{border-style:dashed}
+.quote{margin:2px 0 4px 70px;padding:6px 8px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:12px}
+.uses{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+.use{border:1px solid;border-radius:14px;padding:2px 9px;font-size:12px;background:#fff;cursor:pointer;min-height:26px}
+.use[aria-pressed=true]{box-shadow:0 0 0 2px currentColor}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.check{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #EFEDE8;align-items:flex-start}
+.mark{width:20px;height:20px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 .ok{background:#DCFCE7;color:#14532D}.wait{background:#FEF3C7;color:#8A5A00}
-.flash{padding:12px 16px;border-radius:10px;margin-bottom:16px}.flash.err{background:var(--chkbg);color:#881337}.flash.good{background:#ECFDF3;color:#14532D}
-.bar{position:sticky;bottom:12px;margin-top:16px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
-#busy{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:8px 16px;border-radius:20px;display:none;z-index:9}
-@media (max-width:700px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.ptext{padding:14px 18px;border-right:0}h1{font-size:23px}}
+.fact{display:flex;gap:10px;padding:6px;border-radius:6px;border-bottom:1px solid #EFEDE8;min-height:34px;align-items:baseline}
+.lines{margin:0;padding:0;list-style:none;font-size:13.5px}
+.lines li{display:flex;gap:10px;padding:2px 6px;border-radius:4px}.lines li b{color:#8A8F98;font-weight:500;min-width:22px;text-align:right}
+.lines li.hl{background:#FFF1B8}
+.fhead{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 2px}
+@media (max-width:900px){.task{grid-template-columns:1fr}.rail{position:static}.prow{grid-template-columns:1fr}.ptext{border-right:0;padding:10px 14px}}
 </style>
 </head>
 <body>
 <div id="busy" role="status"></div>
-<header><div class="wrap row" style="gap:28px">
- <div class="row" style="padding:12px 0;gap:10px">
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F3A5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>
-  <b id="firm" style="font-size:17px"></b><span id="team" class="small mut"></span>
+<header><div class="wrap row" style="gap:22px">
+ <div class="row" style="padding:8px 0;gap:8px">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F3A5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+  <b id="firm" style="font-size:15px"></b><span id="team" class="small mut"></span>
  </div>
- <nav aria-label="Main" class="row" style="gap:24px" id="nav"></nav>
- <div class="row" style="margin-left:auto;padding:8px 0">
+ <nav aria-label="Main" class="row" style="gap:20px" id="nav"></nav>
+ <div class="row" style="margin-left:auto;padding:6px 0">
   <label for="who" class="small mut">Signed in as</label>
   <select id="who" class="btn" style="font-weight:500"></select>
  </div>
 </div></header>
-<div style="background:#FFF8E6;border-bottom:1px solid #F1E3BC;font-size:13px;color:#6B4E0E;text-align:center;padding:6px 16px">A fictional firm with fictional clients. Every draft is for a lawyer to check. Nothing here is legal advice.</div>
-<main id="main" class="wrap" style="padding-top:28px;padding-bottom:48px"></main>
+<div style="background:#FFF8E6;border-bottom:1px solid #F1E3BC;font-size:12px;color:#6B4E0E;text-align:center;padding:4px 16px">A fictional firm with fictional clients. Every draft is for a lawyer to check. Nothing here is legal advice.</div>
+<main id="main" class="wrap" style="padding-top:16px;padding-bottom:40px"></main>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KIND={must:["Must follow","var(--must)","var(--mustbg)"],usual:["Our usual way","var(--usual)","var(--usualbg)"],client:["Client told us","var(--cli)","var(--clibg)"],you:["You asked","var(--you)","var(--youbg)"],check:["Check this","var(--chk)","var(--chkbg)"]};
-const STEPS=["Meeting notes","Draft","Client's changes","Send"];
-let S=null,who="ira",view="home",k=null,step=1,open={},hl=0,editing={},flash=null,busy=false,txt={},showNotes=false;
-const W=()=>S.work, C=()=>W().clients[k], me=()=>S.people[who];
 const pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+const ROW={policy:["Policy","must follow","var(--pol)","var(--polbg)"],skill:["Skill","how our team does it","var(--sk)","var(--skbg)"],file:["Client file","what we were told","var(--fil)","var(--filbg)"],feedback:["Feedback","a recorded change","var(--fb)","var(--fbbg)"]};
+const FROM={client:"the client",colleague:"a colleague",lead:"the team lead",you:"you"};
+const H=new URLSearchParams(location.hash.slice(1));
+let S=null,who=H.get("who")||"ira",view=H.get("view")||"home",k=H.get("task"),sel=H.get("stage"),flash=null,busy=false,txt={};
+let hl=0,hlP=[],openChip=null,editP=null,editing={},addAt=H.has("add")?+H.get("add"):null,showMap=H.has("map"),newOpen=H.has("new"),editNotes=false,skillEd=null,askSkill=false,fbBy="client";
+const W=()=>S.work, T=()=>W().tasks[k], me=()=>S.people[who];
 
 async function load(){
  const r=await fetch("/api/legal/state?who="+who);S=await r.json();
- if(!S.work){$("#main").innerHTML=`<div class="flash err" role="alert">The app is running older code than this page. Stop it (Ctrl+C) and start it again with <b>python run.py</b>. Your saved work is kept.</div>`;return}
- if(k&&!W().clients[k]){k=null;view="home"}
+ if(!S.work||!S.work.tasks){$("#main").innerHTML=`<div class="flash err" role="alert">The app is running older code than this page. Stop it (Ctrl+C) and start it again with <b>python run.py</b>. Your saved work is kept.</div>`;return}
+ if(k&&!W().tasks[k]){k=null;if(view==="task")view="home"}
+ if(view==="task"&&k&&!T().stages.some(s=>s.id===sel))sel=cur(T()).id;
  draw();
 }
 async function post(name,body={},msg="Working"){
@@ -97,221 +132,393 @@ async function post(name,body={},msg="Working"){
  return j;
 }
 async function act(name,body,msg,ok){const j=await post(name,{id:k,...body},msg);if(j){if(ok)flash=["good",typeof ok==="function"?ok(j):ok];await load()}return j}
+const cur=t=>t.stages.find(s=>s.state==="todo")||t.stages[t.stages.length-1];
+const stageOf=(t,type)=>t.stages.find(s=>s.type===type);
 
 function draw(){
  $("#firm").textContent=S.firm.replace(" (fictional firm)","");$("#team").textContent=S.teams[me().dept];
- const appr=W().approvals.filter(a=>a.status==="waiting"&&a.may_decide).length;
- const tab=(v,label,extra="")=>`<button class="nav" data-do="go" data-v="${v}" ${view===v||(v==="home"&&view==="client")?'aria-current="page"':""}>${label}${extra}</button>`;
- $("#nav").innerHTML=tab("home","My clients")+tab("appr","To approve",appr?` <span class="badge">${appr}</span>`:"")+(W().usual?tab("guide","Our usual way"):"");
+ const n=W().approvals.filter(a=>a.status==="waiting"&&a.may_decide).length+W().reviews.length;
+ const tab=(v,label,extra="")=>`<button class="nav" data-do="go" data-v="${v}" ${view===v||(v==="home"&&view==="task")?'aria-current="page"':""}>${label}${extra}</button>`;
+ $("#nav").innerHTML=tab("home","My tasks")+tab("review","Review",n?` <span class="badge">${n}</span>`:"")+tab("lib","Skills & policies");
  $("#who").innerHTML=Object.entries(S.people).map(([id,p])=>`<option value="${id}" ${id===who?"selected":""}>${esc(p.name)} · ${p.role==="lead"?"Team lead":"Lawyer"}, ${esc(S.teams[p.dept].replace(" team",""))}</option>`).join("");
  const f=flash?`<div class="flash ${flash[0]}" role="${flash[0]==="err"?"alert":"status"}">${esc(flash[1])}</div>`:"";
- $("#main").innerHTML=f+({home,client,appr:approvals,guide}[view])();
+ $("#main").innerHTML=f+(skillEd?skillPanel():"")+({home,task,review,lib}[view])();
 }
 
-// ---------- My clients ----------
-function dots(c){const st=i=>c.status==="sent"||i<c.step?"d":i===c.step?"n":"";return `<ol aria-label="Progress" class="row" style="list-style:none;margin:0;padding:0;gap:14px;flex:1 1 380px">${STEPS.map((l,i)=>`<li class="row small mut" style="gap:6px"><span class="pdot ${st(i+1)}" aria-hidden="true"></span>${l}<span class="sr">${st(i+1)==="d"?" (done)":st(i+1)==="n"?" (now)":""}</span></li>`).join("")}</ol>`}
-function status(c){
- const open=c.requests.filter(r=>r.decision===null).length;
- if(c.status==="sent")return ["Sent. Finished.","Open",""];
- if(c.step===1)return [c.facts.length?pl(c.asks.length,"question")+" still to ask the client":"Notes not checked yet","Open the notes","pri"];
- if(c.step===2)return ["Draft ready for you to check","Check the draft","pri"];
- if(c.step===3)return [open?pl(open,"change")+" waiting for you":"Waiting for the client's reply",open?"Review the changes":"Add the client's reply","pri"];
- return ["Ready for the final check","Final check","pri"];
+// ---------- My tasks ----------
+function minis(t){const now=cur(t);return `<span class="minis" aria-hidden="true">${t.stages.map(s=>`<i class="mini ${t.status==="sent"||s.state==="done"?"done":s.state==="skipped"?"skipped":s.id===now.id?"now":""} ${s.added?"added":""}" title="${esc(s.name)}"></i>`).join("")}</span>`}
+function note(t){
+ if(t.status==="sent")return "Sent. Finished.";
+ const s=cur(t),open=t.requests.filter(r=>r.decision===null).length;
+ if(open)return pl(open,"change")+" waiting for you";
+ if(t.review&&t.review.status==="waiting")return "Waiting for the lead's review";
+ if(t.review&&t.review.status==="changes")return "The lead asked for changes";
+ if(s.type==="notes")return t.facts.length?"Facts found":"Client file not read yet";
+ if(s.type==="ask")return t.needed.length?pl(t.needed.length,"question")+" for the client":"Nothing to ask";
+ if(s.type==="draft")return t.paras.length?"Draft ready to check":"Ready to draft";
+ return "Next: "+s.name;
+}
+function newForm(){
+ const types=W().worktypes;
+ return `<section class="card pad" style="margin-bottom:14px;max-width:760px"><h2 style="margin-bottom:10px">New task</h2>
+ <div class="cols" style="gap:10px">
+  <label style="flex:1 1 220px" class="small">Kind of work<select id="nt-type" class="in">${types.map(t=>`<option value="${t.kind}">${esc(t.title)}</option>`).join("")}</select></label>
+  <label style="flex:1 1 220px" class="small">Client<input type="text" id="nt-client" data-keep value="${esc(txt["nt-client"]||"")}" placeholder="Company or person"></label>
+  <label style="flex:1 1 220px" class="small">Contact person<input type="text" id="nt-contact" data-keep value="${esc(txt["nt-contact"]||"")}" placeholder="Optional"></label>
+  <label style="flex:1 1 100%" class="small">Other names to keep private, with ; between them<input type="text" id="nt-private" data-keep value="${esc(txt["nt-private"]||"")}" placeholder="For example: the landlord; the property address"></label>
+  <label style="flex:1 1 100%" class="small">What is the task?<textarea id="nt-brief" data-keep rows="2" placeholder="Optional. For example: summary of the shop lease before the client signs.">${esc(txt["nt-brief"]||"")}</textarea></label>
+ </div>
+ <p class="small mut" style="margin:8px 0 10px">The names above are replaced by labels such as [CLIENT] before anything goes to the AI. The task starts with the stages of its kind of work; you can add or skip stages later.</p>
+ <div class="row"><button class="btn pri" data-do="newtask">Create the task</button><button class="btn" data-do="newclose">Cancel</button></div></section>`;
 }
 function home(){
- const cs=Object.entries(W().clients), waiting=cs.filter(([,c])=>c.status!=="sent").length;
- return `<h1>Hello, ${esc(me().name)}</h1><p class="mut" style="margin-bottom:24px">${cs.length?`${pl(waiting,"client file")} open. Pick up where you left off.`:me().role==="lead"?"You have no client files in this demo. Changes to our usual way wait for you under To approve.":"You have no client files in this demo."}</p>
- <div style="display:flex;flex-direction:column;gap:14px">${cs.map(([id,c])=>{const [note,action,cls]=status(c),last=c.sent[c.sent.length-1];return `<div class="card row" style="padding:20px 22px;gap:20px">
-  <div style="flex:1 1 280px;min-width:0"><h2 style="font-size:17px">${esc(c.title)}</h2><p class="small mut">${esc(c.contact)} · ${last?`version ${last.v} sent ${esc(last.at.slice(0,10))}`:"not sent yet"}</p></div>
-  ${dots(c)}
-  <div style="flex:0 1 260px;display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="small mut">${esc(note)}</span><button class="btn ${cls}" data-do="open" data-k="${id}">${action}</button></div></div>`}).join("")}</div>
- ${W().others?`<p class="small mut" style="margin-top:18px">Your colleagues have ${W().others} more client files. You see only your own.</p>`:""}
- ${me().role==="lead"?`<p style="margin-top:28px"><button class="btn" data-do="reset">Reset the demo</button></p>`:""}`;
+ const ts=Object.entries(W().tasks),open=ts.filter(([,t])=>t.status!=="sent").length;
+ const sug=W().stage_cards.map(stageCard).join("")+W().asking.map(askCard).join("");
+ return `<div class="row sp" style="margin-bottom:12px"><div><h1>My tasks</h1><p class="mut">${ts.length?pl(open,"open task")+".":"No tasks yet."}</p></div>
+  ${W().worktypes.length?`<button class="btn pri" data-do="newopen">+ New task</button>`:""}</div>
+ ${newOpen?newForm():""}
+ ${ts.length?`<table class="list"><thead><tr><th>Task</th><th>Kind of work</th><th>Stages</th><th>Where it is</th><th><span class="sr">Open</span></th></tr></thead><tbody>
+ ${ts.map(([id,t])=>`<tr><td><b>${esc(t.title)}</b><div class="small mut">${esc(t.contact)}</div></td><td class="small">${esc(t.work)}</td><td>${minis(t)}</td><td class="small">${esc(note(t))}</td>
+  <td style="text-align:right"><button class="btn sm ${t.status==="sent"?"":"pri"}" data-do="open" data-k="${id}">Open</button></td></tr>`).join("")}</tbody></table>`:
+  `<div class="card pad">${me().role==="lead"?"You have no tasks in this demo. Drafts to review and suggested changes wait for you under Review.":"Press New task to start one."}</div>`}
+ ${W().others?`<p class="small mut" style="margin-top:10px">Your colleagues have ${pl(W().others,"more task")}. You see only your own.</p>`:""}
+ ${sug?`<h2 class="lbl" style="margin:22px 0 8px">Suggestions for the team</h2><div class="cols">${sug}</div>`:""}
+ ${me().role==="lead"?`<p style="margin-top:22px"><button class="btn sm" data-do="reset">Reset the demo</button></p>`:""}`;
 }
+function stageCard(c){return `<section class="card pad" style="flex:1 1 340px;max-width:520px;background:#F6F8FB;border-color:#C9D3E3">
+ <p class="lbl" style="color:var(--pri);margin-bottom:6px">${c.count} tasks added the same stage</p>
+ <p><b>${esc(c.name)}</b> after ${esc(c.after_name)}, in ${esc(c.work.toLowerCase())}.</p>
+ <p class="small mut" style="margin:4px 0 10px">Counted by the app. If ${esc(W().lead)} agrees, new ${esc(c.work.toLowerCase())} tasks start with it. Running tasks keep their own stages.</p>
+ <button class="btn pri sm" data-do="sugstage" data-kind="${c.kind}" data-name="${esc(c.name)}">Suggest it to ${esc(W().lead)}</button></section>`}
+function askCard(a){return `<section class="card pad" style="flex:1 1 340px;max-width:520px;background:#FFFCF6;border-color:#EAD9B8">
+ <p class="lbl" style="color:#8A5A00;margin-bottom:6px">Clients keep asking for this</p>
+ <p><b>${pl(a.count,"client")}</b> asked for a change about the ${esc(a.topic)}, and their lawyer accepted it.</p>
+ <p class="small mut">${a.who.map(esc).join(", ")}</p>
+ <p class="small" style="margin-top:8px">Skill step ${a.step} says: <span class="doc">“${esc(a.text)}”</span></p>
+ <label for="sug-${a.key}" class="small mut" style="display:block;margin-top:8px">How should step ${a.step} read?</label>
+ <textarea id="sug-${a.key}" data-keep rows="2" class="doc">${esc(txt["sug-"+a.key]??a.text)}</textarea>
+ <div class="row" style="margin-top:8px"><button class="btn pri sm" data-do="suggest" data-key="${a.key}">Suggest it to ${esc(W().lead)}</button><span class="small mut">Nothing changes for the team until it is approved.</span></div></section>`}
 
-// ---------- One client ----------
-function client(){
- const c=C();
- const st=STEPS.map((l,i)=>{const n=i+1,cl=n===step?"now":n<step||c.status==="sent"?"done":"";return `<li><button class="plain ${cl}" data-do="step" data-n="${n}" ${n===step?'aria-current="step"':""}><span class="dot">${cl==="done"?"✓":n}</span><span class="sl">${l}</span></button></li>`}).join("");
- return `<button class="link" data-do="go" data-v="home">← My clients</button>
- <div class="row" style="align-items:baseline;gap:12px;margin:2px 0 18px"><h1>${esc(c.title)}</h1><span class="small mut">Client contact: ${esc(c.contact)}${c.status==="sent"?" · Finished":""}</span></div>
- <ol aria-label="Steps" class="steps">${st}</ol>`+[s1,s2,s3,s4][step-1](c);
+// ---------- One task ----------
+function rail(t){
+ const now=cur(t),edit=t.status!=="sent";
+ const pal=i=>addAt!==i?"":`<div class="palette" role="group" aria-label="Add a stage"><p class="small mut" style="margin-bottom:6px">Add which stage? Only this task changes.</p>
+  ${Object.entries(W().stage_types).filter(([x])=>x!=="custom").map(([x,s])=>`<button class="btn sm" data-do="addstage" data-type="${x}" title="${esc(s.hint)}">${esc(s.label)}</button>`).join("")}
+  <label class="sr" for="cs-name">Name of your own step</label><div class="row" style="flex-wrap:nowrap;gap:4px"><input type="text" id="cs-name" data-keep placeholder="Your own step, e.g. Conflict check" value="${esc(txt["cs-name"]||"")}"><button class="btn sm" data-do="addstage" data-type="custom">Add</button></div>
+  <button class="link small" data-do="addclose">Cancel</button></div>`;
+ const ins=i=>edit?`<button class="ins" data-do="addat" data-i="${i}" aria-label="Add a stage here">+ Add a stage here</button>${pal(i)}`:"";
+ return `<aside class="rail" aria-label="Stages"><div class="row sp" style="margin-bottom:4px"><h2 class="lbl">Stages</h2><button class="link small" data-do="map">${showMap?"Hide the map":"Show as a map"}</button></div>
+ ${ins(0)}${t.stages.map((s,i)=>{const st=t.status==="sent"||s.state==="done"?"done":s.state==="skipped"?"skipped":s.id===now.id?"now":"";
+  return `<button class="stg ${s.state==="skipped"?"skipped":""}" data-do="sel" data-s="${s.id}" ${s.id===sel?'aria-current="step"':""}><span class="ic ${st} ${s.added?"added":""}" aria-hidden="true">${st==="done"?"✓":st==="skipped"?"–":i+1}</span>
+   <span class="nm">${esc(s.name)}${s.added?` <span class="small mut">· added</span>`:""}<span class="sr">${st==="done"?" (done)":st==="skipped"?" (not needed)":st==="now"?" (now)":""}</span></span></button>${ins(i+1)}`}).join("")}
+ <p class="small mut" style="margin-top:8px">Dashed: added to this task only.</p></aside>`;
 }
+function map(t){
+ const now=cur(t);
+ return `<section class="card map" aria-label="Stage map">${t.stages.map((s,i)=>`${i?`<span class="arrow" aria-hidden="true"></span>`:""}<div class="box ${t.status==="sent"||s.state==="done"?"done":s.state==="skipped"?"skipped":s.id===now.id?"now":""} ${s.added?"added":""}"><b>${esc(s.name)}</b><div class="mut">${s.state==="done"||t.status==="sent"?"Done":s.state==="skipped"?"Not needed":s.id===now.id?"Now":"To do"}</div></div>`).join("")}</section>`;
+}
+function task(){
+ const t=T(),s=t.stages.find(x=>x.id===sel)||cur(t);
+ return `<button class="link" data-do="go" data-v="home">← My tasks</button>
+ <div class="row" style="align-items:baseline;gap:10px;margin:0 0 12px"><h1>${esc(t.title)}</h1><span class="small mut">${esc(t.work)} · contact: ${esc(t.contact)}${t.status==="sent"?" · Finished":""}</span></div>
+ ${showMap?map(t):""}
+ <div class="task">${rail(t)}<div style="min-width:0">${head(t,s)}${({notes:vNotes,ask:vAsk,draft:vDraft,check:vCheck,feedback:vFeedback,review:vReview,send:vSend,custom:vCustom}[s.type])(t,s)}${next(t,s)}</div></div>`;
+}
+function head(t,s){
+ const edit=t.status!=="sent";
+ return `<div class="row sp" style="margin-bottom:10px"><div><h2>${esc(s.name)} <span class="small mut" style="font-weight:500">· ${s.state==="done"?"done":s.state==="skipped"?"not needed":"to do"}</span></h2><p class="small mut">${esc(s.hint)}</p></div>
+ ${edit?`<div class="row">${s.state==="todo"?`<button class="btn sm" data-do="setst" data-st="done">Mark done</button><button class="btn sm" data-do="setst" data-st="skipped">Not needed</button>`:`<button class="btn sm" data-do="setst" data-st="todo">Back to to-do</button>`}
+ ${s.added?`<button class="btn sm" data-do="setst" data-st="remove">Remove</button>`:""}</div>`:""}</div>`;
+}
+function next(t,s){const i=t.stages.indexOf(s),n=t.stages.slice(i+1).find(x=>x.state==="todo");return n?`<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-do="sel" data-s="${n.id}">Next: ${esc(n.name)} →</button></div>`:""}
 
-function s1(c){
- const editable=!c.sent.length, list=c.facts.length&&!showNotes;
- const notes=list?`<ol style="margin:0;padding-left:26px;font-size:15px;line-height:1.6">${c.lines.map((l,i)=>`<li style="padding:3px 6px;border-radius:4px;${hl===i+1?"background:#FFF1B8":""}">${esc(l)}</li>`).join("")}</ol>
-   ${editable?`<p style="margin-top:12px"><button class="btn" data-do="editnotes">Edit the notes</button></p>`:""}`
-  :`<label for="notes" class="sr">Meeting notes</label><textarea id="notes" rows="10" ${editable?"":"disabled"} placeholder="Paste your notes or a transcript from the meeting.">${esc(txt.notes??c.notes)}</textarea>
-   <div class="row" style="margin-top:12px"><button class="btn pri" data-do="facts">Find the facts</button>${c.facts.length?`<button class="btn" data-do="cancelnotes">Cancel</button>`:""}</div>`;
- const facts=c.facts.map(f=>`<button class="plain row" data-do="hl" data-n="${f.line}" style="gap:12px;padding:9px 8px;border-radius:6px;border-bottom:1px solid #EFEDE8;min-height:44px;flex-wrap:nowrap;${f.line&&hl===f.line?"background:#FFF8D6":""}">
-   <span class="mut" style="flex:0 0 100px;font-size:14px">${esc(f.label)}</span><span style="flex:1">${esc(f.value)}${f.answers?"":`<span class="small" style="display:block;color:#8A5A00">Not answered yet: see below</span>`}</span><span class="small mut" style="white-space:nowrap">${f.line?"line "+f.line:"you typed it"}</span></button>`).join("");
- const asks=c.asks.map(a=>`<div style="padding:10px 0;border-bottom:1px solid #EFEDE8"><p style="font-weight:600">${esc(a.question)}</p><p class="small mut">Why: ${esc(a.why)}</p>
-   ${editable?`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><label class="sr" for="ans-${a.label}">Client's answer: ${esc(a.question)}</label><input type="text" id="ans-${a.label}" placeholder="Client's answer, if you have it">
-   <button class="btn" data-do="answer" data-l="${esc(a.label)}">Save</button></div>`:""}</div>`).join("");
+// ----- Notes & files -----
+function fileLines(t){
+ let last="";
+ return `<ol class="lines">${t.lines.map((l,i)=>{const h=l.file!==last?`</ol><p class="fhead">${esc(l.file)}</p><ol class="lines">`:"";last=l.file;return `${h}<li class="${hl===i+1?"hl":""}"><b>${i+1}</b><span>${esc(l.text)}</span></li>`}).join("")}</ol>`;
+}
+function neededHtml(t,full){
+ const edit=t.status!=="sent";
+ if(!t.facts.length)return "";
+ return `<section class="card pad" style="${t.needed.length?"border-color:#E8C98A":""}"><h2 class="lbl" style="margin-bottom:4px;${t.needed.length?"color:#8A5A00":""}">Needed from you · ${t.needed.length}</h2>
+ ${t.needed.length?`<p class="small mut" style="margin-bottom:4px">Worked out by the app from what every ${esc(t.doc.toLowerCase())} needs. The draft can start; these parts will say "to be confirmed".</p>
+ ${t.needed.map(a=>`<div style="padding:6px 0;border-bottom:1px solid #EFEDE8"><p style="font-weight:600">${esc(a.question)}</p>${full?`<p class="small mut">Why: ${esc(a.why)}</p>`:""}
+  ${edit?`<div class="row" style="margin-top:4px;flex-wrap:nowrap"><label class="sr" for="ans-${a.label}">Answer: ${esc(a.question)}</label><input type="text" id="ans-${a.label}" data-keep value="${esc(txt["ans-"+a.label]||"")}" placeholder="The answer, if you have it"><button class="btn sm" data-do="answer" data-l="${esc(a.label)}">Save</button></div>`:""}</div>`).join("")}
+ ${full?`<div class="row" style="margin-top:10px"><button class="btn sm" data-do="copyasks">Copy as an email to the client</button></div>`:""}`:`<p class="mut">Nothing. Everything the ${esc(t.doc.toLowerCase())} needs is known.</p>`}</section>`;
+}
+function vNotes(t){
+ const edit=t.status!=="sent"&&!t.sent.length,list=t.facts.length&&!editNotes;
+ const files=t.files.length?`<ul style="list-style:none;padding:0;margin:8px 0 0">${t.files.map((f,i)=>`<li class="row sp small" style="padding:3px 0;border-bottom:1px solid #F0EEE9"><span>📄 ${esc(f.name)} <span class="mut">· ${pl(f.lines,"line")}</span></span>${edit?`<button class="link small" data-do="unfile" data-n="${i}" aria-label="Remove ${esc(f.name)}">Remove</button>`:""}</li>`).join("")}</ul>`:"";
+ const add=edit?`<div class="row" style="margin-top:8px"><label class="btn sm" for="upload" style="display:inline-flex;align-items:center">+ Add files</label><input type="file" id="upload" multiple accept=".txt,.md,.docx,.pdf" class="sr"><span class="small mut">.txt, .md or Word (.docx). For a PDF, paste its text into the notes.</span></div>`:"";
+ const body=list?`${fileLines(t)}${edit?`<p style="margin-top:8px"><button class="btn sm" data-do="editnotes">Edit the notes</button></p>`:""}`
+  :`<label for="notes" class="sr">Meeting notes</label><textarea id="notes" data-keep rows="9" ${edit?"":"disabled"} placeholder="Paste your notes or a transcript from the meeting.">${esc(txt.notes??t.notes)}</textarea>`;
+ const facts=t.facts.map(f=>`<button class="plain fact" data-do="hl" data-n="${f.line}" style="${f.line&&hl===f.line?"background:#FFF8D6":""}">
+   <span class="mut" style="flex:0 0 90px">${esc(f.label)}</span><span style="flex:1">${esc(f.value)}${f.answers?"":`<span class="small" style="display:block;color:#8A5A00">Not an answer: see Needed from you</span>`}</span><span class="small mut" style="white-space:nowrap">${f.line?esc(f.where):"you typed it"}</span></button>`).join("");
  return `<div class="cols">
- <section class="card" style="flex:1 1 460px;min-width:0;padding:22px"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 class="lbl">Your notes from the meeting</h2>${list?`<span class="small mut">Click a fact to see its line</span>`:""}</div>${notes}</section>
- <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:16px">
-  <section class="card" style="padding:22px"><h2 class="lbl" style="margin-bottom:10px">What the client told us</h2>
-   ${facts||`<p class="mut">No facts yet. Paste the notes and press Find the facts.</p>`}
-   ${c.dropped.length?`<details style="margin-top:10px" class="small"><summary class="mut" style="cursor:pointer">${pl(c.dropped.length,"fact")} from the AI left out, because the line it named does not say ${c.dropped.length===1?"it":"them"}</summary><ul>${c.dropped.map(d=>`<li>${esc(d.label)}: ${esc(d.value)} (line ${d.line||"?"})</li>`).join("")}</ul></details>`:""}</section>
-  ${c.facts.length?`<section class="card" style="padding:22px;${c.asks.length?"border-color:#E8C98A":""}"><h2 class="lbl" style="margin-bottom:4px;${c.asks.length?"color:#8A5A00":""}">Still to ask the client · ${c.asks.length}</h2>
-   ${c.asks.length?`<p class="small mut" style="margin-bottom:6px">Worked out by the app from what every shop lease summary needs. The draft can start; these parts will say "to be confirmed".</p>${asks}
-   <div class="row" style="margin-top:14px"><button class="btn" data-do="copyasks">Copy as an email to the client</button></div>`:`<p class="mut">Nothing. Everything the summary needs is known.</p>`}</section>`:""}
-  ${c.facts.length?`<div class="row" style="justify-content:flex-end">${c.paras.length?`<button class="btn pri" data-do="step" data-n="2">Go to the draft →</button>`:`<button class="btn pri" data-do="write">Write the first draft →</button>`}</div>`:""}
+ <section class="card pad" style="flex:1 1 420px;min-width:0"><div class="row sp" style="margin-bottom:6px"><h2 class="lbl">Client file</h2>${list?`<span class="small mut">Click a fact to see its line</span>`:""}</div>
+  ${!list&&t.files.length?`<p class="small mut" style="margin-bottom:4px">Meeting notes</p>`:""}${body}${files}${add}
+  ${edit&&(!list||!t.facts.length)?`<div class="row" style="margin-top:10px"><button class="btn pri" data-do="facts">Find the facts</button>${t.facts.length?`<button class="btn" data-do="noedit-notes">Cancel</button>`:""}</div>`:""}
+  ${edit&&list?`<div class="row" style="margin-top:6px"><button class="btn sm" data-do="facts">Find the facts again</button><span class="small mut">Needed after you add or remove a file.</span></div>`:""}</section>
+ <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:12px">
+  ${t.brief?`<section class="card pad"><h2 class="lbl" style="margin-bottom:4px">The task</h2><p>${esc(t.brief)}</p></section>`:""}
+  <section class="card pad"><h2 class="lbl" style="margin-bottom:6px">What the client file says</h2>
+   ${facts||`<p class="mut">No facts yet. Add the notes or files and press Find the facts.</p>`}
+   ${t.dropped.length?`<details style="margin-top:8px" class="small"><summary class="mut" style="cursor:pointer">${pl(t.dropped.length,"fact")} from the AI left out, because the line it named does not say ${t.dropped.length===1?"it":"them"}</summary><ul>${t.dropped.map(d=>`<li>${esc(d.label)}: ${esc(d.value)} (line ${d.line||"?"})</li>`).join("")}</ul></details>`:""}</section>
+  ${stageOf(t,"ask")&&stageOf(t,"ask").state!=="skipped"?(t.facts.length?`<p class="small mut">${pl(t.needed.length,"question")} for the client: see the stage Ask the client.</p>`:""):neededHtml(t,false)}
  </div></div>`;
 }
+function vAsk(t){return t.facts.length?neededHtml(t,true):`<div class="card pad">Find the facts in the client file first. The questions come from what is still missing.</div>`}
 
-function chipHtml(ch,key,i){
- const [name,col,bg]=KIND[ch.kind],o=open[key]===i;
- const said=ch.kind==="client"&&ch.name.startsWith("Notes")?"Your notes say":ch.kind==="must"?"The firm rule says":ch.kind==="usual"?"Our usual way says":ch.kind==="check"?"Why this is marked":"What was asked";
- return `<button class="plain chip" data-do="chip" data-key="${key}" data-i="${i}" aria-expanded="${o}" style="background:${bg};border:1px ${ch.solid?"solid":"dashed"} ${col}${o?`;box-shadow:0 0 0 2px ${col}`:""}"><b style="color:${col}">${name} · ${esc(ch.name)}</b><span>${esc(ch.basis)}</span></button>
-  ${o?`<div class="quote"><p class="small mut" style="margin-bottom:4px">${said}</p><p>“${esc(ch.quote)}”</p></div>`:""}`;
+// ----- Draft -----
+function chip(row,x,key){
+ const [,,col,bg]=ROW[row],o=openChip===key;
+ return `<button class="chip ${x.solid?"":"d"}" data-do="chip" data-key="${key}" aria-expanded="${o}" style="border-color:${col};color:${col};background:${o?bg:"#fff"}" title="${esc(x.basis)}">${esc(x.name)}</button>`;
 }
-function paper(c){
- return `<div class="paper">${c.paras.map((p,i)=>{const chs=p.chips.length?p.chips:[{kind:"check",name:"No source",quote:"Nothing the app gave the AI supports this paragraph. Check it before sending.",basis:"Check before sending",solid:true}];
-  const o=open["p"+i];
-  return `<div class="prow"><div class="ptext doc" style="${o!==undefined&&o!==null?`box-shadow:inset 4px 0 0 ${KIND[chs[o].kind][1]}`:""}">
-   ${i===0?`<p style="margin:18px 0;font-size:22px;font-weight:600">Lease summary for ${esc(c.title.split(" – ")[0])}</p>`:""}
-   <p><b>${p.n}. ${esc(p.title)}.</b> ${esc(p.text)}</p>${p.warn.map(x=>`<p class="warn">${esc(x)}</p>`).join("")}</div>
-   <div class="pside">${chs.map((ch,j)=>chipHtml(ch,"p"+i,j)).join("")}</div></div>`}).join("")}</div>`;
+function side(p){
+ const any=Object.values(p.rows).some(r=>r.length);
+ let quote="";
+ const rows=Object.keys(ROW).map(row=>{const xs=p.rows[row];xs.forEach((x,j)=>{if(openChip===`p${p.n}-${row}-${j}`)quote=`<div class="quote"><p class="mut" style="margin-bottom:2px">${row==="feedback"?"What was asked":row==="file"?"The client file says":row==="policy"?"The policy says":"The skill says"} · ${esc(x.basis)}</p><p>“${esc(x.quote)}”</p></div>`});
+  return `<div class="srow"><span style="color:${ROW[row][2]}">${ROW[row][0]}</span><div class="chips">${xs.length?xs.map((x,j)=>chip(row,x,`p${p.n}-${row}-${j}`)).join(""):`<span class="mut">–</span>`}</div></div>`}).join("");
+ return rows+quote+(any?"":`<p class="warn">No source. Nothing the app gave the AI supports this paragraph. Check it before sending.</p>`);
 }
-function legend(){return `<div class="legend" aria-label="What the colours mean">${["must","usual","client","you","check"].map(x=>`<span><i style="background:${KIND[x][1]}"></i>${KIND[x][0]}</span>`).join("")}<span class="mut">Solid border: the app found the words. Dashed: only the AI says so.</span></div>`}
-
-function s2(c){
- if(!c.paras.length)return `<div class="card" style="padding:24px"><p style="margin-bottom:12px">No draft yet.</p>${c.facts.length?`<button class="btn pri" data-do="write">Write the first draft</button>`:`<button class="btn" data-do="step" data-n="1">Find the facts in your notes first</button>`}</div>`;
- const mine=c.requests.filter(r=>r.by==="you"&&r.decision===null),last=c.sent[c.sent.length-1];
- return `<div style="margin-bottom:12px"><p class="small mut" style="margin-bottom:6px">Version ${c.version}${last?` · version ${last.v} was sent to the client`:" · written from your notes, our usual way and the firm's rules"}</p>${legend()}</div>
- ${mine.length?`<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px"><p style="font-weight:600">The change you asked for</p>${mine.map(r=>reqCard(c,r)).join("")}</div>`:""}
- ${paper(c)}
- ${c.status==="sent"?"":`<div class="card bar row"><label for="ask" class="sr">Ask for a change</label>
-  <input type="text" id="ask" style="flex:1 1 360px;min-width:0" placeholder="Ask for a change, for example “make the repairs part shorter”" value="${esc(txt.ask||"")}">
+function paper(t){
+ const edit=t.status!=="sent";
+ return `<div class="paper"><div class="prow" style="border-top:0"><div class="ptext" style="padding:16px 22px 4px"><p style="font-size:20px;font-weight:600">${esc(t.doc)} for ${esc(t.title.split(" – ")[0])}</p></div><div class="pside lbl" style="justify-content:flex-end;padding-bottom:6px">Where each paragraph comes from</div></div>
+ ${t.paras.map(p=>`<div class="prow ${hlP.includes(p.n)?"hl":""}" id="para-${p.n}"><div class="ptext doc">
+  ${editP&&editP.n===p.n?`<label class="sr" for="ep">Edit paragraph ${p.n}</label><p style="font-weight:700;margin-bottom:4px">${p.n}. ${esc(p.title)}</p><textarea id="ep" rows="4" class="doc" style="font-size:15px">${esc(editP.text)}</textarea>
+   <div class="row" style="margin-top:6px;font-family:Inter,system-ui,sans-serif"><button class="btn pri sm" data-do="savep">Save the edit</button><button class="btn sm" data-do="cancelp">Cancel</button><span class="small mut">Saved at once and recorded, so you can undo it.</span></div>`
+  :`<p><b>${p.n}. ${esc(p.title)}.</b> ${esc(p.text)}${edit?` <button class="link small" style="font-family:Inter,system-ui,sans-serif;min-height:24px" data-do="editp" data-n="${p.n}" aria-label="Edit paragraph ${p.n}">Edit</button>`:""}</p>`}
+  ${p.warn.map(x=>`<p class="warn">${esc(x)}</p>`).join("")}</div><div class="pside">${side(p)}</div></div>`).join("")}</div>`;
+}
+function uses(t){
+ const u=[...t.uses].sort((a,b)=>(a.row==="policy"?0:1)-(b.row==="policy"?0:1));
+ if(!u.length)return "";
+ return `<div class="uses"><div class="row" style="gap:6px"><span class="lbl">This draft uses</span>${u.map(x=>{const on=hlP.join()===x.paras.join();return `<button class="use" data-do="uses" data-p="${x.paras.join(",")}" aria-pressed="${on}" style="color:${ROW[x.row][2]};border-color:${ROW[x.row][2]}" title="${esc(x.quote)}">${x.row==="skill"?"Skill "+esc(x.name.toLowerCase()):esc(x.name)} → ¶ ${x.paras.join(", ")}</button>`}).join("")}</div></div>`;
+}
+function legend(){return `<div class="legend" aria-label="What the colours mean">${Object.entries(ROW).map(([,v])=>`<span><i style="background:${v[2]}"></i>${v[0]} <span class="mut">(${v[1]})</span></span>`).join("")}<span class="mut">Solid: the app found the words in the paragraph. Dashed: only the AI says it used it.</span></div>`}
+function vDraft(t){
+ const edit=t.status!=="sent";
+ if(!t.paras.length)return `<div class="card pad"><p style="margin-bottom:10px">No draft yet. The AI writes from the client file, the skill (${esc(t.skill.title)}${t.skill.own?", your own version":""}) and ${pl(t.policies.length,"policy")}.</p>${t.facts.length?`<button class="btn pri" data-do="write">Write the first draft</button>`:`<button class="btn" data-do="sel" data-s="${t.stages[0].id}">Find the facts in the client file first</button>`}</div>`;
+ const mine=t.requests.filter(r=>r.by==="you"&&r.decision===null),last=t.sent[t.sent.length-1];
+ return `<div class="row sp" style="margin-bottom:6px"><p class="small mut">Version ${t.version}${last?` · version ${last.v} was sent`:" · written from the client file, the skill and the policies"}${t.skill.own?" · uses your own version of the skill":""}</p>
+  ${edit?`<div class="row"><button class="btn sm" data-do="skilled">Change the skill</button>${t.sent.length||t.messages.length||t.requests.length?"":`<button class="btn sm" data-do="write">Write it again</button>`}</div>`:""}</div>
+ ${legend()}
+ ${askSkill&&edit?`<div class="card pad row sp" style="margin-top:10px;background:#FFFCF6;border-color:#EAD9B8"><p>Edit saved. <b>Should the skill change too?</b> <span class="mut">Only if you want this every time.</span></p><div class="row"><button class="btn sm pri" data-do="skilled">Change the skill</button><button class="btn sm" data-do="noskill">No, just this task</button></div></div>`:""}
+ ${mine.length?`<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px"><p style="font-weight:600">The change you asked the AI for</p>${mine.map(r=>reqCard(t,r)).join("")}</div>`:""}
+ ${uses(t)}${paper(t)}
+ ${edit?`<div class="card pad row" style="margin-top:12px"><label for="ask" class="sr">Ask the AI for a change</label>
+  <input type="text" id="ask" data-keep style="flex:1 1 360px;min-width:0" placeholder="Ask the AI for a change, for example “make the repairs part shorter”" value="${esc(txt.ask||"")}">
   <button class="btn" data-do="ask">Suggest the change</button>
-  ${c.sent.length?`<button class="btn pri" data-do="step" data-n="3">Client's changes →</button>`:`<button class="btn pri" data-do="send">Send to the client for comments →</button>`}
-  <p class="small mut" style="flex-basis:100%">A change you ask for comes back as a marked-up suggestion. Nothing changes until you accept it.</p></div>`}`;
+  <p class="small mut" style="flex-basis:100%">Two ways to change the draft: press Edit on a paragraph to type it yourself, or ask the AI here. The AI's change comes back marked up; nothing changes until you accept it.</p></div>`:""}`;
 }
 
+// ----- Feedback -----
 function diffHtml(d){return d.map(([op,t])=>op==="same"?esc(t)+" ":op==="del"?`<del>${esc(t)}</del> `:`<ins>${esc(t)}</ins> `).join("")}
-function reqCard(c,r){
+function reqCard(t,r){
  const d=r.decision,ed=editing[r.id]!==undefined,bad=d===null&&r.conflicts.length;
- const body=d===null?(ed?`<label class="sr" for="ed-${r.id}">Edit the new text</label><textarea id="ed-${r.id}" rows="3" class="doc" style="font-size:16px">${esc(editing[r.id])}</textarea>`:diffHtml(r.diff)):esc(d==="yes"?r.final:r.before||"(no new paragraph)");
- const stat=d===null?(bad?["Breaks a firm rule","#9F1239"]:["Waiting for you","#8A5A00"]):d==="yes"?["Accepted","#14532D"]:["Kept as it was","#5B616B"];
- return `<article class="card" style="padding:18px 20px;${bad?"border-color:#FDA4AF":""}">
-  <div class="row" style="justify-content:space-between"><h3>${esc(r.ask)}</h3><span class="small" style="font-weight:600;color:${stat[1]}">${stat[0]}</span></div>
-  <p class="small mut">${r.by==="client"?`From the client, round ${r.round}`:"You asked"} · ${r.para?`paragraph ${r.para}, ${esc(r.para_title)}`:`new paragraph, ${esc(r.para_title)}`}</p>
-  <div class="doc" style="margin-top:8px;font-size:16px;line-height:1.6">${body}</div>
-  ${bad?`<div class="warn" style="font-size:14px"><b>Can't accept as asked.</b> ${r.conflicts.map(esc).join(" ")} (Checked by the app.)</div>`:""}
-  ${d===null?`<div class="row" style="margin-top:14px">${ed?`<button class="btn pri" data-do="choose" data-r="${r.id}" data-how="yes" data-ed="1">Accept the edited text</button><button class="btn" data-do="noedit" data-r="${r.id}">Cancel</button>`
-   :`${bad?"":`<button class="btn pri" data-do="choose" data-r="${r.id}" data-how="yes">Accept</button>`}<button class="btn ${bad?"pri":""}" data-do="edit" data-r="${r.id}">Edit</button>`}
-   <button class="btn" data-do="choose" data-r="${r.id}" data-how="no">${bad?"Keep as it was":"Reject"}</button></div>`
-  :c.status==="sent"?"":`<div class="row" style="margin-top:10px"><button class="btn" data-do="choose" data-r="${r.id}" data-how="undo">Undo</button></div>`}
+ const body=d===null?(ed?`<label class="sr" for="ed-${r.id}">Edit the new text</label><textarea id="ed-${r.id}" rows="3" class="doc" style="font-size:15px">${esc(editing[r.id])}</textarea>`:diffHtml(r.diff)):esc(d==="yes"?r.final:r.before||"(no new paragraph)");
+ const stat=d===null?(bad?["Breaks a policy","#9F1239"]:["Waiting for you","#8A5A00"]):d==="yes"?["Accepted","#14532D"]:["Kept as it was","#5B616B"];
+ return `<article class="card pad" style="${bad?"border-color:#FDA4AF":""}">
+  <div class="row sp"><h3>${esc(r.ask)}</h3><span class="small" style="font-weight:600;color:${stat[1]}">${stat[0]}</span></div>
+  <p class="small mut">${r.by==="you"?"You asked the AI":`From ${FROM[r.by]}, round ${r.round}`} · ${r.para?`paragraph ${r.para}, ${esc(r.para_title)}`:`new paragraph, ${esc(r.para_title)}`}</p>
+  <div class="doc" style="margin-top:6px;font-size:15px;line-height:1.55">${body}</div>
+  ${bad?`<div class="warn" style="font-size:13px"><b>Can't accept as asked.</b> ${r.conflicts.map(esc).join(" ")} (Checked by the app.)</div>`:""}
+  ${t.status==="sent"?"":d===null?`<div class="row" style="margin-top:10px">${ed?`<button class="btn pri sm" data-do="choose" data-r="${r.id}" data-how="yes" data-ed="1">Accept the edited text</button><button class="btn sm" data-do="noedit" data-r="${r.id}">Cancel</button>`
+   :`${bad?"":`<button class="btn pri sm" data-do="choose" data-r="${r.id}" data-how="yes">Accept</button>`}<button class="btn sm ${bad?"pri":""}" data-do="edit" data-r="${r.id}">Edit</button>`}
+   <button class="btn sm" data-do="choose" data-r="${r.id}" data-how="no">${bad?"Keep as it was":"Reject"}</button></div>`
+  :`<div class="row" style="margin-top:8px"><button class="btn sm" data-do="choose" data-r="${r.id}" data-how="undo">Undo</button></div>`}
  </article>`;
 }
-
-function s3(c){
- if(!c.sent.length)return `<div class="card" style="padding:24px"><p style="margin-bottom:12px">Send the draft to the client first. Their reply comes here.</p><button class="btn" data-do="step" data-n="2">Go to the draft</button></div>`;
- const reqs=c.requests.filter(r=>r.by==="client"),open=c.requests.filter(r=>r.decision===null).length,last=[...c.messages].reverse().find(m=>m.by==="client");
- const done=reqs.filter(r=>r.decision!==null).length;
- const paste=c.status==="sent"||open?"":`<label for="reply" class="lbl" style="display:block;margin-bottom:8px">${last?"Another reply from the client":"Paste the client's reply"}</label>
-   <textarea id="reply" rows="6" placeholder="Paste the client's email here.">${esc(txt.reply||"")}</textarea>
-   <div class="row" style="margin-top:12px"><button class="btn pri" data-do="reply">Find the changes</button>${c.sample_reply&&!last?`<button class="btn" data-do="sample">Use the sample reply</button>`:""}</div>`;
+function vFeedback(t){
+ if(!t.paras.length)return `<div class="card pad">Write the draft first. Feedback on it comes here.</div>`;
+ const edit=t.status!=="sent",open=t.requests.filter(r=>r.decision===null).length,reqs=t.requests.filter(r=>r.by!=="you");
+ const msgs=t.messages.filter(m=>m.by!=="you");
+ const form=!edit?"":open?`<p class="small mut">Decide the open changes first. Then you can add another round.</p>`:`<div class="row" style="margin-bottom:6px"><label for="fb-by" class="small">From</label><select id="fb-by" class="btn sm" style="font-weight:500">${["client","colleague","lead","you"].map(x=>`<option value="${x}" ${fbBy===x?"selected":""}>${x==="you"?"Me":FROM[x][0].toUpperCase()+FROM[x].slice(1)}</option>`).join("")}</select></div>
+  <label for="reply" class="sr">The feedback</label><textarea id="reply" data-keep rows="5" placeholder="Paste the email or write the comments here.">${esc(txt.reply||"")}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn pri" data-do="reply">Find the changes</button>${t.sample_reply&&!msgs.length&&fbBy==="client"?`<button class="btn" data-do="sample">Use the sample reply</button>`:""}
+  ${fbBy!=="you"?`<button class="btn" data-do="nochange">No changes, approved as it is</button>`:""}</div>
+  <p class="small mut" style="margin-top:6px">Feedback is optional. There can be no round, one round, or many.</p>`;
  return `<div class="cols">
- <section class="card" style="flex:1 1 320px;min-width:0;padding:20px">
-  ${last?`<h2 class="lbl" style="margin-bottom:8px">Email from the client · round ${last.round}</h2><p class="small mut" style="margin-bottom:10px">${esc(c.contact)} · ${esc(last.at)}</p>
-  <p style="white-space:pre-line;color:#2C3036">${esc(last.text)}</p><p class="small mut" style="margin:14px 0 ${paste?"18px":"0"}">The AI found ${pl(last.found,"change")} in this email. Check that none is missing.</p>`:""}${paste}
+ <section class="card pad" style="flex:1 1 320px;min-width:0">${form}
+  ${msgs.slice().reverse().map(m=>`<div style="margin-top:14px;padding-top:10px;border-top:1px solid #EFEDE8"><p class="lbl">Round ${m.round} · from ${esc(FROM[m.by])}</p><p class="small mut" style="margin-bottom:4px">${esc(m.at)}</p>
+   <p style="white-space:pre-line;color:#2C3036">${esc(m.text)}</p>${m.approved?`<p class="small" style="color:#14532D;margin-top:4px;font-weight:600">No changes asked.</p>`:`<p class="small mut" style="margin-top:4px">The AI found ${pl(m.found,"change")}. Check that none is missing.</p>`}</div>`).join("")}
  </section>
- <div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
-  ${reqs.length?`<p><b>${done} of ${reqs.length} decided.</b> <span class="mut">Each change is a marked-up suggestion. The draft changes only when you accept.</span></p>${reqs.map(r=>reqCard(c,r)).join("")}`:`<p class="mut">No changes from the client yet.</p>`}
-  ${reqs.length&&!open?`<div class="row" style="justify-content:flex-end"><button class="btn pri" data-do="step" data-n="4">Go to the final check →</button></div>`:""}
+ <div style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:10px">
+  ${reqs.length?`<p><b>${reqs.filter(r=>r.decision!==null).length} of ${reqs.length} decided.</b> <span class="mut">The draft changes only when you accept.</span></p>${reqs.map(r=>reqCard(t,r)).join("")}`:`<p class="mut">${msgs.length?"No changes asked.":"No feedback yet."}</p>`}
+  ${t.edits.length?`<section class="card pad"><h2 class="lbl" style="margin-bottom:6px">Your own edits · ${t.edits.length}</h2>${t.edits.map(e=>`<div style="padding:6px 0;border-bottom:1px solid #EFEDE8"><p class="small mut">Paragraph ${e.para}, ${esc(e.title)} · ${esc(e.at)}</p><p class="doc" style="font-size:14.5px">${diffHtml(e.diff)}</p>${edit?`<button class="btn sm" style="margin-top:4px" data-do="choose" data-r="${e.id}" data-how="undo">Undo</button>`:""}</div>`).join("")}</section>`:""}
  </div></div>`;
 }
 
-function s4(c){
- if(!c.paras.length)return `<div class="card" style="padding:24px"><p>There is no draft yet.</p></div>`;
- const last=c.sent[c.sent.length-1];
- return `<div class="cols">
- <section class="card" style="flex:1 1 520px;min-width:0;padding:22px">
-  <h2 class="lbl" style="margin-bottom:12px">${c.status==="sent"?`Version ${last.v} was sent on ${esc(last.at)}`:`Before you send version ${c.version}`}</h2>
-  ${c.checks.map(x=>`<div class="check"><span class="mark ${x.ok?"ok":"wait"}" aria-hidden="true">${x.ok?"✓":"!"}</span><div><p>${esc(x.text)}<span class="sr">${x.ok?": done":": needs a look"}</span></p><p class="small mut">${esc(x.sub)}</p></div></div>`).join("")}
-  <div class="row" style="margin-top:18px"><button class="btn ${c.status==="sent"?"pri":""}" data-do="download">Download for Word</button>${c.status==="sent"?"":`<button class="btn pri" data-do="final">Send the final version</button>`}</div>
-  <p class="small mut" style="margin-top:10px">The checks point you to things to look at. They do not prove the rest is right.</p>
- </section>
- ${W().asking.map(a=>`<section class="card" style="flex:1 1 360px;min-width:0;padding:22px;background:#FFFCF6;border-color:#EAD9B8">
-  <p class="lbl" style="color:#8A5A00;margin-bottom:8px">Clients keep asking for this</p>
-  <p style="font-size:16px"><b>${a.count} clients</b> asked for a change about the ${esc(a.topic)}, and their lawyer accepted it.</p>
-  <p class="small mut" style="margin-top:4px">${a.who.map(esc).join(", ")}</p>
-  <p class="small" style="margin-top:12px">Our usual way, step ${a.step}, says: <span class="doc">“${esc(a.text)}”</span></p>
-  <label for="sug-${a.topic}" class="small mut" style="display:block;margin-top:10px">How should step ${a.step} read?</label>
-  <textarea id="sug-${a.topic}" rows="2" class="doc">${esc(txt["sug-"+a.topic]??a.text)}</textarea>
-  <div class="row" style="margin-top:12px"><button class="btn pri" data-do="suggest" data-t="${a.topic}">Suggest it to ${esc(W().lead)}</button></div>
-  <p class="small mut" style="margin-top:8px">Nothing changes for the team until ${esc(W().lead)} approves.</p></section>`).join("")}
- </div>`;
+// ----- Check, review, send, own step -----
+function vCheck(t){
+ if(!t.paras.length)return `<div class="card pad">Write the draft first. The policies are checked on the draft.</div>`;
+ const app=t.checks.find(c=>c.text==="Policies the app can check"),edit=t.status!=="sent";
+ return `<section class="card pad" style="max-width:860px">${t.policies.map(p=>`<div class="check">${p.by_code?`<span class="mark ${app.ok?"ok":"wait"}" aria-hidden="true">${app.ok?"✓":"!"}</span>`:`<input type="checkbox" id="tk-${p.id}" data-do="tick" data-p="${p.id}" ${p.ticked?"checked":""} ${edit?"":"disabled"} style="width:20px;height:20px;margin:0">`}
+  <div style="flex:1"><label for="tk-${p.id}"><b>${esc(p.title)}.</b> ${esc(p.text)}</label><p class="small mut">${p.by_code?"Checked by the app on every draft and change. "+esc(app.ok?"No problem found.":app.sub):p.ticked?"You ticked it: you checked this yourself.":"The app cannot check this. Read the draft and tick it."}</p></div></div>`).join("")||`<p class="mut">This kind of work has no policies.</p>`}</section>`;
+}
+function vReview(t){
+ const r=t.review,edit=t.status!=="sent";
+ if(!t.paras.length)return `<div class="card pad">Write the draft first.</div>`;
+ return `<section class="card pad" style="max-width:760px">${!r?`<p style="margin-bottom:10px">${esc(W().lead)} reads the draft and says it is fine, or what to change.</p>${edit?`<button class="btn pri" data-do="askreview">Ask ${esc(W().lead)} to review</button>`:""}`
+  :r.status==="waiting"?`<p><b>Waiting for ${esc(W().lead)}.</b> <span class="mut">Asked ${esc(r.at)}.</span></p>`
+  :r.status==="fine"?`<p style="color:#14532D"><b>${esc(r.by)} says it is fine.</b>${r.note?` “${esc(r.note)}”`:""}</p>`
+  :`<p style="color:#8A5A00"><b>${esc(r.by)} asked for changes:</b> “${esc(r.note)}”</p><p class="small mut" style="margin:4px 0 10px">Edit the draft, then ask again.</p>${edit?`<button class="btn" data-do="askreview">Ask again</button>`:""}`}</section>`;
+}
+function vSend(t){
+ if(!t.paras.length)return `<div class="card pad">There is no draft yet.</div>`;
+ const last=t.sent[t.sent.length-1],edit=t.status!=="sent";
+ return `<div class="cols"><section class="card pad" style="flex:1 1 500px;min-width:0">
+  <h2 class="lbl" style="margin-bottom:6px">${edit?`Before you send version ${t.version}`:`Version ${last.v} was sent on ${esc(last.at)}`}</h2>
+  ${t.checks.map(x=>`<div class="check"><span class="mark ${x.ok?"ok":"wait"}" aria-hidden="true">${x.ok?"✓":"!"}</span><div><p>${esc(x.text)}<span class="sr">${x.ok?": done":": needs a look"}</span></p><p class="small mut">${esc(x.sub)}</p></div></div>`).join("")}
+  <div class="row" style="margin-top:12px"><button class="btn" data-do="download">Download for Word</button>${edit?`<button class="btn" data-do="sendv">Mark version ${t.version} as sent for comments</button><button class="btn pri" data-do="final">Send the final version</button>`:""}</div>
+  <p class="small mut" style="margin-top:8px">The checks point you to things to look at. They do not prove the rest is right.${t.sent.length?` Sent so far: ${t.sent.map(s=>"version "+s.v+(s.final?" (final)":"")).join(", ")}.`:""}</p></section>
+  ${W().asking.filter(a=>a.key.startsWith(t.type+":")).map(askCard).join("")}</div>`;
+}
+function vCustom(t,s){return `<div class="card pad" style="max-width:640px"><p>Your own step. The app does nothing here: do it, then press Mark done.</p></div>`}
+
+// ----- Skill editor (Keep for me / Send to the lead) -----
+function skillPanel(){
+ const st=skillEd.staged&&S.staged.find(x=>x.id===skillEd.staged&&x.status==="staged");
+ return `<section class="card pad" style="margin-bottom:14px;border-color:#EAD9B8;background:#FFFCF6"><div class="row sp"><h2>Change the skill: ${esc(skillEd.title)}</h2><button class="link" data-do="skillclose">Close</button></div>
+ ${st?`<p class="small mut" style="margin:4px 0">Compared with the team's skill, version ${st.base_v}:</p><div class="doc" style="white-space:pre-line;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14.5px">${diffHtml(st.diff)}</div>
+  ${st.checks.map(c=>`<p class="small" style="margin-top:4px;color:${c.ok===false?"#9F1239":"var(--mut)"}">${c.ok===false?"✗":c.ok?"✓":"·"} ${esc(c.text)}</p>`).join("")}
+  <div class="cols" style="margin-top:10px">${st.allowed.map(h=>`<div class="card pad" style="flex:1 1 280px"><button class="btn ${h==="mine"?"":"pri"}" data-do="skillok" data-how="${h}">${h==="mine"?"Keep for me":"Send to "+esc(W().lead)}</button><ul class="small mut" style="margin:6px 0 0;padding-left:16px">${(st.effect[h]||[]).map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>`).join("")}</div>
+  ${st.why_not?`<p class="small" style="color:#9F1239;margin-top:6px">${esc(st.why_not)}</p>`:""}
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-do="skillback">Edit again</button><button class="btn sm" data-do="skilldiscard">Discard</button></div>`
+ :`<p class="small mut" style="margin:4px 0 6px">One step per line. ${skillEd.own?"You start from your own version.":"You start from the team's version."} Nothing is saved until you choose below.</p>
+  <label for="sk-text" class="sr">Skill steps</label><textarea id="sk-text" rows="${Math.min(12,skillEd.text.split("\n").length+2)}" class="doc" style="font-size:14.5px">${esc(skillEd.text)}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn pri" data-do="skillprev">See what this changes</button></div>`}</section>`;
 }
 
-// ---------- To approve ----------
-function approvals(){
- const a=W().approvals;
- return `<h1>To approve</h1><p class="mut" style="margin-bottom:22px">Changes to our usual way. Only the team lead${W().lead?` (${esc(W().lead)})`:""} decides.</p>
- ${a.length?"":`<div class="card" style="padding:20px">${me().role==="lead"?"Nothing is waiting for you.":`Nothing yet. When you suggest a change, it shows here until ${esc(W().lead||"the lead")} decides.`}</div>`}
- <div style="display:flex;flex-direction:column;gap:14px;max-width:880px">${a.map(x=>`<article class="card" style="padding:22px">
-  <div class="row" style="justify-content:space-between"><h2>${esc(x.why)}</h2><span class="small mut">Suggested by ${esc(x.by)} · ${esc(x.at)}</span></div>
-  <p class="doc" style="margin:14px 0;font-size:16px;line-height:1.6;padding:12px 14px;background:#FBFAF7;border-radius:8px;white-space:pre-line">${diffHtml(x.diff)}</p>
-  <p class="small mut">Not tested on earlier leases: the desk has no saved leases to test on yet. The firm's rules are still checked on every draft.</p>
-  ${x.status==="waiting"?(x.may_decide?`<div class="row" style="margin-top:16px"><button class="btn pri" data-do="decide" data-id="${x.id}" data-yes="1">Approve for the team</button><button class="btn" data-do="decide" data-id="${x.id}">Not now</button></div>`
-   :`<p style="margin-top:14px">Waiting for ${esc(W().lead)}. Only the team lead can approve.</p>`)
-   :`<p style="margin-top:14px;font-weight:600;color:${x.status==="approved"?"#14532D":"#5B616B"}">${x.status==="approved"?"Approved. Everyone's next drafts use it.":"Not now."}</p>`}
+// ---------- Review ----------
+function review(){
+ const a=W().approvals,r=W().reviews;
+ return `<h1 style="margin-bottom:4px">Review</h1><p class="mut" style="margin-bottom:14px">Drafts to read, and suggested changes to skills and stages. Only the team lead${W().lead?` (${esc(W().lead)})`:""} decides.</p>
+ ${r.length?`<h2 class="lbl" style="margin-bottom:8px">Drafts to review · ${r.length}</h2><div style="display:flex;flex-direction:column;gap:12px;max-width:920px;margin-bottom:20px">${r.map(x=>`<article class="card pad">
+  <div class="row sp"><h2>${esc(x.title)}</h2><span class="small mut">From ${esc(x.by)} · ${esc(x.at)}</span></div>
+  <div class="doc" style="margin:8px 0;font-size:15px;line-height:1.55">${x.paras.map(p=>`<p style="margin-bottom:6px"><b>${p.n}. ${esc(p.title)}.</b> ${esc(p.text)}</p>`).join("")}</div>
+  <label for="rv-${x.id}" class="small mut">Note for ${esc(x.by)} (needed if something should change)</label><textarea id="rv-${x.id}" data-keep rows="2">${esc(txt["rv-"+x.id]||"")}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn pri" data-do="rvok" data-id="${x.id}">Fine as it is</button><button class="btn" data-do="rvno" data-id="${x.id}">Send back with the note</button></div></article>`).join("")}</div>`:""}
+ <h2 class="lbl" style="margin-bottom:8px">Suggested changes</h2>
+ ${a.length?"":`<div class="card pad" style="max-width:920px">${me().role==="lead"?"Nothing is waiting for you.":`Nothing yet. When you suggest a change, it shows here until ${esc(W().lead||"the lead")} decides.`}</div>`}
+ <div style="display:flex;flex-direction:column;gap:12px;max-width:920px">${a.map(x=>`<article class="card pad">
+  <div class="row sp"><h2>${esc(x.title)}: ${esc(x.why)}</h2><span class="small mut">Suggested by ${esc(x.by)} · ${esc(x.at)}</span></div>
+  ${x.kind==="skill"?`<p class="doc" style="margin:10px 0;font-size:15px;line-height:1.55;padding:10px 12px;background:#FBFAF7;border-radius:8px;white-space:pre-line">${diffHtml(x.diff)}</p><p class="small mut">Not tested on earlier work: the desk has none saved to test on. The policies are still checked on every draft.</p>`
+  :`<p style="margin:10px 0" class="small">Stages now: ${x.stages.map(esc).join(" → ")}. <b>Adds: ${esc(x.add)}.</b> New tasks start with it; running tasks keep their own stages.</p>`}
+  ${x.status==="waiting"?(x.may_decide?`<div class="row" style="margin-top:10px"><button class="btn pri" data-do="decide" data-id="${x.id}" data-yes="1">Approve for the team</button><button class="btn" data-do="decide" data-id="${x.id}">Not now</button></div>`
+   :`<p style="margin-top:10px">Waiting for ${esc(W().lead)}. Only the team lead can approve.</p>`)
+   :`<p style="margin-top:10px;font-weight:600;color:${x.status==="approved"?"#14532D":"#5B616B"}">${x.status==="approved"?"Approved.":"Not now."}</p>`}
  </article>`).join("")}</div>`;
 }
 
-// ---------- Our usual way ----------
-function guide(){
- const u=W().usual;
- return `<h1>Our usual way</h1><p class="mut" style="margin-bottom:22px">How the ${esc(S.teams[me().dept].toLowerCase())} writes a shop lease summary. The AI follows these steps. The firm's rules always win.</p>
- <div class="cols"><section class="card" style="flex:2 1 520px;min-width:0;padding:24px 28px"><h2>${esc(u.title)}</h2><p class="small mut" style="margin:2px 0 14px">Version ${u.v}${u.approved_by?` · last approved by ${esc(u.approved_by)}`:""}</p>
-  <ol class="doc" style="margin:0;padding-left:22px;font-size:16px;line-height:1.55">${u.steps.map(s=>`<li style="padding:8px 0;border-bottom:1px solid #EFEDE8">${esc(s)}</li>`).join("")}</ol>
-  <h3 style="margin-top:20px" class="lbl">History</h3><ul class="small" style="padding-left:18px;margin:8px 0 0">${u.history.map(h=>`<li>Version ${h.v}: ${esc(h.what.toLowerCase())} by ${esc(h.who)}, ${esc(h.at)}</li>`).join("")}</ul></section>
- <div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px">
-  <section class="card" style="padding:20px;border-top:4px solid var(--must)"><h2 style="font-size:16px;margin-bottom:10px">Must follow · firm rules</h2>${W().rules.map(r=>`<p style="font-size:14px;margin-bottom:8px"><b>${esc(r.title)}.</b> ${esc(r.text)}</p>`).join("")}<p class="small mut">Checked by the app on every draft and every change.</p></section>
-  ${u.mine?`<section class="card" style="padding:20px"><h2 style="font-size:16px;margin-bottom:6px">Just for me</h2><p class="small" style="white-space:pre-line">${esc(u.mine)}</p></section>`:""}
- </div></div>`;
+// ---------- Skills & policies ----------
+function lib(){
+ const ts=W().worktypes;
+ return `<h1 style="margin-bottom:4px">Skills & policies</h1><p class="mut" style="margin-bottom:14px">What the AI follows for each kind of work. A <b>skill</b> is how our team does it. A <b>policy</b> must always be followed and wins over the skill.</p>
+ ${ts.length?"":`<div class="card pad">Your team has no kinds of work in this demo.</div>`}
+ ${ts.map(t=>`<section style="margin-bottom:22px"><h2 style="font-size:18px;margin-bottom:8px">${esc(t.title)} <span class="small mut" style="font-weight:500">· makes a ${esc(t.doc.toLowerCase())}</span></h2>
+ <div class="card map" style="margin-bottom:10px" aria-label="Stages new tasks start with">${t.stages.map((s,i)=>`${i?`<span class="arrow" aria-hidden="true"></span>`:""}<div class="box"><b>${esc(s)}</b></div>`).join("")}</div>
+ <div class="cols">
+  <section class="card pad" style="flex:2 1 460px;min-width:0"><div class="row sp"><h3>Skill · ${esc(t.skill.title)}</h3><span class="small mut">Version ${t.skill.v}</span></div>
+   <ol class="doc" style="margin:6px 0 0;padding-left:20px;font-size:14.5px">${t.skill.steps.map(s=>`<li style="padding:4px 0;border-bottom:1px solid #EFEDE8">${esc(s)}</li>`).join("")}</ol>
+   ${t.skill.mine?`<div style="margin-top:10px;padding:8px 10px;background:#FBFAF7;border-radius:8px"><p class="lbl" style="margin-bottom:4px">Your own version · only you use it</p><p class="small doc" style="white-space:pre-line">${esc(t.skill.mine)}</p><button class="btn sm" style="margin-top:6px" data-do="undomine" data-id="${t.skill.mine_id}">Undo my last change</button></div>`:""}
+   <div class="row" style="margin-top:10px"><button class="btn sm" data-do="skilled" data-kind="${t.kind}">Change the skill</button></div>
+   <details class="small" style="margin-top:8px"><summary class="mut" style="cursor:pointer">History</summary><ul style="padding-left:16px;margin:4px 0 0">${t.skill.history.map(h=>`<li>Version ${h.v}: ${esc(h.what.toLowerCase())} by ${esc(h.who)}, ${esc(h.at)}</li>`).join("")}</ul></details>
+   <p class="small mut" style="margin-top:8px">Needed from you before drafting: ${t.needed.map(esc).join(", ")}.</p></section>
+  <section class="card pad" style="flex:1 1 320px;min-width:0;border-top:3px solid var(--pol)"><h3 style="margin-bottom:6px">Policies · must follow</h3>
+   ${t.policies.map(p=>`<p style="margin-bottom:6px"><b>${esc(p.title)}.</b> ${esc(p.text)} <span class="small mut">· ${p.by_code?"checked by the app":"you tick it on each task"}</span></p>`).join("")||`<p class="mut">None.</p>`}
+   ${me().role==="lead"?`<details style="margin-top:8px" ${txt["pt-"+t.kind]?"open":""}><summary class="link" style="cursor:pointer">+ Add a policy</summary>
+    <label class="small" for="pt-${t.kind}">Title</label><input type="text" id="pt-${t.kind}" data-keep value="${esc(txt["pt-"+t.kind]||"")}" placeholder="For example: Notice">
+    <label class="small" for="px-${t.kind}">What must be followed</label><textarea id="px-${t.kind}" data-keep rows="3" placeholder="One plain sentence.">${esc(txt["px-"+t.kind]||"")}</textarea>
+    <button class="btn pri sm" style="margin-top:6px" data-do="addpolicy" data-kind="${t.kind}">Add the policy</button><p class="small mut" style="margin-top:4px">The next drafts of every task of this kind use it. You tick it on each task: the app cannot check a new policy.</p></details>`:`<p class="small mut" style="margin-top:6px">Only ${esc(W().lead)} adds policies.</p>`}
+  </section></div></section>`).join("")}`;
 }
 
 // ---------- events ----------
 function download(){
- const c=C(),title="Lease summary for "+c.title.split(" – ")[0];
- const html=`<html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body style="font-family:Georgia,serif"><h1>${esc(title)}</h1>${c.paras.map(p=>`<p><b>${p.n}. ${esc(p.title)}.</b> ${esc(p.text)}</p>`).join("")}<p><i>Draft for a lawyer to check. Fictional client.</i></p></body></html>`;
+ const t=T(),title=t.doc+" for "+t.title.split(" – ")[0];
+ const html=`<html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body style="font-family:Georgia,serif"><h1>${esc(title)}</h1>${t.paras.map(p=>`<p><b>${p.n}. ${esc(p.title)}.</b> ${esc(p.text)}</p>`).join("")}<p><i>Draft for a lawyer to check. Fictional client.</i></p></body></html>`;
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"application/msword"}));a.download=title.replace(/[^\w ]+/g,"")+".doc";a.click();
 }
+function b64(buf){let s="";const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)}
+async function upload(files){
+ let n=0;
+ for(const f of files){
+  const docx=/\.docx$/i.test(f.name),body={name:f.name};
+  if(docx)body.b64=b64(await f.arrayBuffer());else body.text=await f.text();
+  if(!await post("task_file",{id:k,...body},"Adding "+f.name)){await load();flash=flash||["err","Not added: "+f.name];draw();return}
+  n++;
+ }
+ flash=["good",pl(n,"file")+" added. Press Find the facts to read "+(n===1?"it":"them")+"."];await load();
+}
+function openSkill(kind){
+ const lw=W().worktypes.find(x=>x.kind===kind),t=view==="task"&&k?T():null;
+ const sk=t?t.skill:lw.skill,steps=t?t.skill.steps:(lw.skill.mine?lw.skill.mine.split("\n"):lw.skill.steps);
+ skillEd={id:sk.id,title:sk.title,text:steps.join("\n"),own:t?t.skill.own:!!lw.skill.mine,staged:null};askSkill=false;draw();scrollTo(0,0);
+}
 const DO={
- go:e=>{view=e.dataset.v;flash=null;draw();scrollTo(0,0)},
- open:e=>{k=e.dataset.k;view="client";step=C().step;open={};hl=0;editing={};txt={};showNotes=false;flash=null;draw();scrollTo(0,0)},
- step:e=>{step=+e.dataset.n;flash=null;draw();scrollTo(0,0)},
+ go:e=>{view=e.dataset.v;flash=null;skillEd=null;draw();scrollTo(0,0)},
+ open:e=>{k=e.dataset.k;view="task";sel=cur(T()).id;hl=0;hlP=[];openChip=null;editP=null;editing={};txt={};editNotes=false;addAt=null;askSkill=false;flash=null;skillEd=null;draw();scrollTo(0,0)},
+ sel:e=>{sel=e.dataset.s;flash=null;editP=null;addAt=null;draw();scrollTo(0,0)},
+ map:()=>{showMap=!showMap;draw()},
+ addat:e=>{addAt=+e.dataset.i;draw()},
+ addclose:()=>{addAt=null;draw()},
+ addstage:async e=>{const type=e.dataset.type,name=type==="custom"?($("#cs-name").value||""):"";const at=addAt;
+  if(await act("task_stage_add",{at,type,name},"Adding the stage","Stage added to this task only.")){addAt=null;delete txt["cs-name"];sel=T().stages[at].id;draw()}},
+ setst:async e=>{const st=e.dataset.st;if(st==="remove"&&!confirm("Remove this stage from the task?"))return;const s=sel;if(st==="remove")sel=null;
+  await act("task_stage_set",{stage:s,state:st},"Saving",{done:"Marked done.",skipped:"Marked as not needed.",todo:"Back to to-do.",remove:"Stage removed."}[st])},
+ newopen:()=>{newOpen=true;draw();$("#nt-client").focus()},
+ newclose:()=>{newOpen=false;draw()},
+ newtask:async()=>{const b={type:$("#nt-type").value,client:$("#nt-client").value,contact:$("#nt-contact").value,private:$("#nt-private").value,brief:$("#nt-brief").value};
+  const j=await post("task_new",b,"Creating the task");if(j){newOpen=false;for(const x of ["nt-client","nt-contact","nt-private","nt-brief"])delete txt[x];k=j.id;view="task";await load();sel=cur(T()).id;flash=["good","Task created. Paste the meeting notes or add files."];draw()}},
  hl:e=>{hl=+e.dataset.n;draw()},
- chip:e=>{const key=e.dataset.key,i=+e.dataset.i;open[key]=open[key]===i?null:i;draw()},
- editnotes:()=>{showNotes=true;draw()},
- cancelnotes:()=>{showNotes=false;delete txt.notes;draw()},
- facts:async()=>{const t=$("#notes").value;txt.notes=t;if(!await post("client_notes",{id:k,text:t},"Saving"))return;delete txt.notes;showNotes=false;await act("client_facts",{},"Reading your notes","Facts found. Click one to see the line it came from.")},
- answer:e=>{const l=e.dataset.l;act("client_answer",{label:l,value:$("#ans-"+l).value},"Saving","Saved as the client's answer.")},
- copyasks:async()=>{const c=C(),t=`Dear ${c.contact.split(" ")[0]},\n\nThank you for meeting us. To finish the lease summary we need to know:\n`+c.asks.map(a=>"- "+a.question).join("\n")+"\n\nKind regards";try{await navigator.clipboard.writeText(t);flash=["good","Copied. Paste it into your email."]}catch(e){flash=["err","Could not copy: the browser blocked it."]}draw()},
- write:async()=>{if(await act("client_write",{},"Writing the draft")){step=2;draw();scrollTo(0,0)}},
- ask:async()=>{const t=$("#ask").value;txt.ask=t;if(await act("client_ask",{text:t},"Preparing the change",j=>j.found?"The suggested change is above the draft. Nothing is changed yet.":"No change found in what you wrote.")){txt.ask="";draw()}},
- send:async()=>{if(await act("client_send",{},"Sending","Version 1 is marked as sent. Add the client's reply here when it comes.")){step=3;draw()}},
- sample:()=>{txt.reply=C().sample_reply;draw();$("#reply").focus()},
- reply:async()=>{const t=$("#reply").value;txt.reply=t;if(await act("client_reply",{text:t},"Reading the email",j=>pl(j.found,"change")+" found. Decide each one.")){txt.reply="";draw()}},
- edit:e=>{const r=C().requests.find(x=>x.id===e.dataset.r);editing[r.id]=r.after;draw();$("#ed-"+r.id).focus()},
+ chip:e=>{openChip=openChip===e.dataset.key?null:e.dataset.key;draw()},
+ uses:e=>{const p=e.dataset.p.split(",").map(Number);hlP=hlP.join()===p.join()?[]:p;draw();if(hlP.length)document.getElementById("para-"+hlP[0]).scrollIntoView({block:"center",behavior:"smooth"})},
+ editnotes:()=>{editNotes=true;draw()},
+ "noedit-notes":()=>{editNotes=false;delete txt.notes;draw()},
+ facts:async()=>{if($("#notes")){const t=$("#notes").value;txt.notes=t;if(!await post("task_notes",{id:k,text:t},"Saving"))return}delete txt.notes;editNotes=false;
+  await act("task_facts",{},"Reading the client file","Facts found. Click one to see the line it came from.")},
+ unfile:e=>{if(confirm("Remove this file from the client file?"))act("task_unfile",{n:+e.dataset.n},"Removing","File removed. Press Find the facts again.")},
+ answer:e=>{const l=e.dataset.l;act("task_answer",{label:l,value:$("#ans-"+l).value},"Saving","Saved as the answer.").then(j=>{if(j)delete txt["ans-"+l]})},
+ copyasks:async()=>{const t=T(),c=t.contact.split(" ")[0],m=`Dear ${c},\n\nThank you for meeting us. To finish the ${t.doc.toLowerCase()} we need to know:\n`+t.needed.map(a=>"- "+a.question).join("\n")+"\n\nKind regards";try{await navigator.clipboard.writeText(m);flash=["good","Copied. Paste it into your email."]}catch(e){flash=["err","Could not copy: the browser blocked it."]}draw()},
+ write:async()=>{const d=stageOf(T(),"draft");if(await act("task_write",{},"Writing the draft","Draft written. Check every paragraph and where it comes from.")&&d){sel=d.id;draw();scrollTo(0,0)}},
+ editp:e=>{const n=+e.dataset.n;editP={n,text:T().paras[n-1].text};draw();$("#ep").focus()},
+ cancelp:()=>{editP=null;draw()},
+ savep:async()=>{const text=$("#ep").value,n=editP.n;editP.text=text;if(await act("task_edit",{n,text},"Saving the edit")){editP=null;askSkill=true;draw()}},
+ noskill:()=>{askSkill=false;draw()},
+ ask:async()=>{const t=$("#ask").value;txt.ask=t;if(await act("task_feedback",{text:t,by:"you"},"Preparing the change",j=>j.found?"The suggested change is above the draft. Nothing is changed yet.":"No change found in what you wrote.")){txt.ask="";draw()}},
+ sample:()=>{txt.reply=T().sample_reply;draw();$("#reply").focus()},
+ reply:async()=>{const t=$("#reply").value;txt.reply=t;if(await act("task_feedback",{text:t,by:fbBy},"Reading the feedback",j=>pl(j.found,"change")+" found. Decide each one.")){txt.reply="";draw()}},
+ nochange:async()=>{if(await act("task_nochange",{by:fbBy},"Saving",`Recorded: ${FROM[fbBy]} asked for no changes.`)){txt.reply="";draw()}},
+ edit:e=>{const r=T().requests.find(x=>x.id===e.dataset.r);editing[r.id]=r.after;draw();$("#ed-"+r.id).focus()},
  noedit:e=>{delete editing[e.dataset.r];draw()},
  choose:async e=>{const id=e.dataset.r,body={req:id,how:e.dataset.how};if(e.dataset.ed){editing[id]=$("#ed-"+id).value;body.text=editing[id]}
-  if(await act("client_choose",body,"Saving")){delete editing[id];draw()}},
- final:()=>act("client_send",{final:true},"Sending","The final version is marked as sent."),
+  if(await act("task_choose",body,"Saving")){delete editing[id];draw()}},
+ tick:e=>act("task_tick",{policy:e.dataset.p,done:e.checked},"Saving"),
+ askreview:()=>act("task_review",{},"Asking",`Sent to ${W().lead}. The draft shows under their Review.`),
+ sendv:()=>act("task_send",{final:false},"Saving",`Version ${T().version} is marked as sent. Add the feedback when it comes.`),
+ final:()=>act("task_send",{final:true},"Sending","The final version is marked as sent. The task is finished."),
  download:()=>download(),
- suggest:e=>{const t=e.dataset.t,v=$("#sug-"+t).value;txt["sug-"+t]=v;act("client_suggest",{topic:t,text:v},"Sending",`Sent to ${W().lead}. Nothing changes for the team until it is approved.`)},
- decide:async e=>{const yes=!!e.dataset.yes;if(await post("decide",{id:e.dataset.id,yes,reason:""},"Saving")){flash=["good",yes?"Approved. Our usual way has a new version.":"Marked as not now."];await load()}},
+ skilled:e=>openSkill(e.dataset.kind||T().type),
+ skillclose:()=>{skillEd=null;draw()},
+ skillprev:async()=>{const text=$("#sk-text").value;skillEd.text=text;const j=await post("preview",{id:skillEd.id,text},"Working out what changes");if(j){skillEd.staged=j.id;await load()}},
+ skillback:()=>{skillEd.staged=null;draw()},
+ skilldiscard:async()=>{if(await post("discard",{id:skillEd.staged},"Discarding")){skillEd=null;flash=["good","Discarded. Nothing changed."];await load()}},
+ skillok:async e=>{const how=e.dataset.how;if(await post("confirm",{id:skillEd.staged,as:how},"Saving")){skillEd=null;flash=["good",how==="mine"?"Kept for you. Your next drafts use your own version; the team's skill did not change.":`Sent to ${W().lead}. Nothing changes until it is approved.`];await load()}},
+ undomine:async e=>{if(await post("undo_mine",{id:e.dataset.id},"Undoing")){flash=["good","Your last change to the skill is undone."];await load()}},
+ suggest:e=>{const key=e.dataset.key,v=$("#sug-"+key).value;txt["sug-"+key]=v;act("task_suggest",{key,text:v},"Sending",`Sent to ${W().lead}. Nothing changes for the team until it is approved.`)},
+ sugstage:e=>act("task_suggest_stage",{kind:e.dataset.kind,name:e.dataset.name},"Sending",`Sent to ${W().lead}.`),
+ decide:async e=>{const yes=!!e.dataset.yes;if(await post("review_decide",{id:e.dataset.id,yes,reason:""},"Saving")){flash=["good",yes?"Approved for the team.":"Marked as not now."];await load()}},
+ rvok:async e=>{const id=e.dataset.id;if(await post("task_review_decide",{id,ok:true,note:$("#rv-"+id).value},"Saving")){delete txt["rv-"+id];flash=["good","Marked as fine."];await load()}},
+ rvno:async e=>{const id=e.dataset.id;if(await post("task_review_decide",{id,ok:false,note:$("#rv-"+id).value},"Saving")){delete txt["rv-"+id];flash=["good","Sent back with your note."];await load()}},
+ addpolicy:async e=>{const kind=e.dataset.kind;if(await post("task_policy",{kind,title:$("#pt-"+kind).value,text:$("#px-"+kind).value},"Adding the policy")){delete txt["pt-"+kind];delete txt["px-"+kind];flash=["good","Policy added. The next drafts use it."];await load()}},
  reset:async()=>{if(confirm("Put the legal desk back to its start? All work added in the demo is deleted.")){if(await post("reset",{},"Resetting")){k=null;view="home";txt={};flash=["good","The demo is back to its start."];await load()}}}
 };
-document.addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(b&&DO[b.dataset.do]){e.preventDefault();DO[b.dataset.do](b)}});
-document.addEventListener("input",e=>{const id=e.target.id||"";if(["ask","reply","notes"].includes(id)||id.startsWith("sug-"))txt[id]=e.target.value});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(b&&DO[b.dataset.do]){if(b.type!=="checkbox")e.preventDefault();DO[b.dataset.do](b)}});
+document.addEventListener("input",e=>{if(e.target.hasAttribute("data-keep"))txt[e.target.id]=e.target.value;if(e.target.id==="ep"&&editP)editP.text=e.target.value;if(e.target.id==="sk-text"&&skillEd)skillEd.text=e.target.value});
+document.addEventListener("change",e=>{if(e.target.id==="upload")upload([...e.target.files]);if(e.target.id==="fb-by"){fbBy=e.target.value;draw()}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ask"){e.preventDefault();DO.ask()}});
-$("#who").addEventListener("change",e=>{who=e.target.value;view="home";k=null;flash=null;txt={};load()});
+$("#who").addEventListener("change",e=>{who=e.target.value;view="home";k=null;flash=null;txt={};skillEd=null;newOpen=false;load()});
 load();
 </script>
 </body>

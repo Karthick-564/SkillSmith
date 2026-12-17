@@ -567,7 +567,7 @@ def stage(w, who, target, text, inputs=None, source="edit", note=""):
             if x["type"] == "skill" and before_lines == after_lines:
                 allowed = ["mine", "team"]
                 effect["mine"] = ["It is saved at once, for you only. Your next drafts with this skill use it.",
-                                  "Nobody else sees it, not even the lead. The team's skill does not change.", "You can undo it at any time under Review."]
+                                  "Nobody else sees it, not even the lead. The team's skill does not change.", "You can undo it at any time under Skills & policies."]
             elif x["type"] == "skill":
                 checks.append({"ok": None, "text": "“Keep for me” is not offered: a change to what must be known first needs the lead's approval."})
             who_sees = "the whole firm" if x["scope"] == "organisation" else data.TEAMS[x["dept"]]
