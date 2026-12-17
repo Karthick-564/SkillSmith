@@ -17,7 +17,31 @@ Other providers: set `OPENROUTER_API_KEY`, or `LLM_BASE_URL`, `LLM_API_KEY` and 
 
 ## Legal desk (second demo)
 
-Open http://127.0.0.1:8765/legal. A lawyer describes a task, and the desk finds their own documents, shared skills and policies, asks for what is missing, and drafts with sources. Steps, design and limits: [docs/LEGAL_MVP.md](docs/LEGAL_MVP.md).
+Open http://127.0.0.1:8765/legal. A lawyer describes a task, and the desk finds their own documents, shared skills and policies, asks for what is missing, and drafts with sources. Steps, design and limits: [docs/LEGAL_MVP.md](docs/LEGAL_MVP.md). The workspace design: [docs/LEGAL_UI_PLAN.md](docs/LEGAL_UI_PLAN.md).
+
+The firm, the people and the clients are fictional. The desk does not give legal advice: every draft is for a lawyer to check.
+
+**The page.** Left: the library (everything you may see, by firm, team and "only me", with search and filters). Centre: your task, "Needed from you", the draft, and a chat. Right: what was supplied to the AI for this draft (solid cards, recorded by the app) and what the AI says it cited (dashed badge, the AI's own report, not its reasoning), or the details of one item.
+
+**Legal demo (about 5 minutes, works offline from `var/answers.db`).** Start with *Reset demo* as Nandini (Review tab), then:
+
+1. As **Ira**: click the example "Review the Bluebird Studio lease…" → *Find what I need* → choose "The tenant" → *Continue* → *Write the draft*.
+2. Point at a paragraph's chips, then the right side: P5 has the dashed badge "the AI cited this"; "Supplied, not cited" holds the rest. Hover a chip: the same item lights up in every pane.
+3. In the chat, type `/why P5`. The answer comes from the records: why the app supplied it, and the paragraph the AI says it used it in.
+4. In the chat, type exactly: `Add that the summary must say who pays for insurance`. A proposed change to S2 opens on the right: the difference, the checks by code, and what each choice does. Nothing has changed yet. Click *Send to the lead*.
+5. Switch to **Nandini** → Review → *Approve*. S2 is now version 2, with Ira named as a contributor.
+6. As Nandini, open P5 in the library → *Edit* → change "repairs and deposit" to "repairs, insurance and deposit" → *Preview the change* (it lists what will be flagged) → *Save the new policy*. S2 and Ira's draft are flagged "Needs review".
+7. Switch to **Farid** (employment team): he sees the property team's items only as counts.
+
+Also try *Edit* → *Keep for me* on a skill: a personal change that only your drafts use, with *Undo* under Review.
+
+**Limits of the legal workspace.**
+- Offline, only these chat messages replay: the one in step 4, "Which skill do I use to review a lease?" and "Change the lease review policy so it also covers insurance", each typed as Ira from a reset desk. Any other free text needs the API key; without it the desk says so and changes nothing. Commands starting with `/` always work.
+- A draft that uses a personal change ("Keep for me") sends a different prompt, so it needs the API key.
+- The saved answers live in `var/answers.db`, which is not in git: a fresh copy of the project has no offline demo.
+- The chat can change the text of one skill, note or policy at a time. Changes to the facts a skill asks for go through *Edit*, and always need the lead.
+- "Checks by code" find client names, long numbers and copied sentences. They do not check that the legal content is right. The legal desk has no saved test cases.
+- Saving a policy and approving a contribution are checked on the server (HTTP 403 for anyone but the team's lead). There is no login: the "Working as" menu is for the demo.
 
 ## Demo (about 7 minutes)
 

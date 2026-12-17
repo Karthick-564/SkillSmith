@@ -129,7 +129,7 @@ function lib(){const used=usedNow(),ok=x=>(ftype==="all"||x.type===ftype)&&(!fst
  h+=`<details class="grp" open><summary>Whole firm</summary>${block(all.filter(x=>x.scope==="organisation"))}</details>`;
  h+=`<details class="grp" open><summary>${esc(team())}</summary>${block(all.filter(x=>x.scope==="department"))}</details>`;
  h+=`<details class="grp" open><summary>Only me</summary>${block(all.filter(x=>x.scope==="personal"))}${done.length?`<details open><summary><span class="g t-work" aria-hidden="true">★</span> Finished work (${done.length})</summary>${done.map(row).join("")}</details>`:""}</details>`;
- h+=Object.entries(S.elsewhere).map(([d,c])=>`<p class="small soft">${esc(S.teams[d])} keeps ${Object.entries(c).map(([t,n])=>`${n} ${T[t].toLowerCase()}${n>1?"s":""}`).join(", ")} for its own team. You see the count only.</p>`).join("");
+ h+=Object.entries(S.elsewhere).map(([d,c])=>`<p class="small soft">${esc(S.teams[d])} keeps ${Object.entries(c).map(([t,n])=>`${n} ${(n>1?PL[t]:T[t]).toLowerCase()}`).join(", ")} for its own team. You see the count only.</p>`).join("");
  return h}
 
 /* ---------- right: what was used, or the details of one item ---------- */
@@ -188,11 +188,11 @@ function stagedCard(s){const x=S.items[s.target],[k,g]=LOOK[s.type],p=s.status==
  return `<div class="card t-${k}" aria-labelledby="st-h"><button class="link small" data-do="closeStaged">← ${s.status==="staged"?"Back without deciding":"Close"}</button>
  <h3 id="st-h" style="margin-top:6px"><span class="g" aria-hidden="true">${g}</span> Change to ${esc(s.target)} · ${esc(s.title)}</h3>
  <p><span class="tag ${s.status==="staged"?"warn":s.status==="discarded"?"":"good"}">${esc(state)}</span> <span class="small soft">${s.source==="chat"?"Prepared from your chat message":"Prepared from your edit"} · from version ${s.base_v}${x&&x.v!==s.base_v?`, now version ${x.v}`:""}</span></p>
- ${s.note?`<p class="small">${esc(s.note)}</p>`:""}
+ ${s.note?`<p class="small"><span class="tag warn">The AI's note</span> “${esc(s.note)}” <span class="soft">The AI can only prepare a change. Only the buttons below save one.</span></p>`:""}
  <h4>${s.type==="skill"?"Steps":"Text"}: <ins>added</ins> <del>removed</del></h4>${diffHtml(s.diff)}
  ${s.inputs_diff.length?`<h4>Must be known before drafting</h4>${diffHtml(s.inputs_diff)}`:""}
  <h4>Checks by code</h4><ul class="checks">${s.checks.map(c=>`<li>${c.ok===true?"✓":c.ok===false?"✗":"–"} ${esc(c.text)}</li>`).join("")}</ul>
- ${Object.entries(s.effect).map(([h,l])=>`<h4>${HOW[h][1]}</h4><ul>${l.map(t=>`<li class="small">${esc(t)}</li>`).join("")}</ul>`).join("")}
+ ${s.status!=="staged"?"":Object.entries(s.effect).map(([h,l])=>`<h4>${HOW[h][1]}</h4><ul>${l.map(t=>`<li class="small">${esc(t)}</li>`).join("")}</ul>`).join("")}
  ${s.status==="staged"?`${s.why_not?`<p class="note small">${esc(s.why_not)}</p>`:""}<div class="row">${s.allowed.map((h,i)=>`<button class="b ${i?"alt":""}" data-confirm="${s.id}" data-how="${h}">${HOW[h][0]}</button>`).join("")}<button class="b alt" data-discard="${s.id}">Discard</button></div>`:""}</div>`}
 
 /* ---------- centre: do a task ---------- */
@@ -228,7 +228,7 @@ function know(){const cols=[["personal","Only me"],["department",team()],["organ
  return `<div class="card know"><div class="row"><h2>What we know</h2><span class="sp"></span><button class="b alt" data-do="adddoc">Add a document</button><button class="b alt" data-do="newshare">Share a skill or note</button></div><p class="soft">Each column says who can see it.</p>
  <div class="tw"><table><tr><td style="width:130px"></td>${cols.map(c=>`<th scope="col">${esc(c[1])}</th>`).join("")}</tr>${rows.map(([t,l])=>`<tr><th scope="row"><span class="g t-${LOOK[t][0]}">${LOOK[t][1]}</span> ${l}</th>${cols.map(c=>`<td>${cell(t,c[0])}</td>`).join("")}</tr>`).join("")}
  <tr><th scope="row"><span class="g t-work">★</span> Finished work</th><td>${done.map(t=>chip(t.id)).join("")||`<span class="soft small">None yet</span>`}</td><td><span class="soft small">Never shared</span></td><td><span class="soft small">Never shared</span></td></tr></table></div>
- ${Object.entries(S.elsewhere).map(([d,c])=>`<p class="small soft" style="margin-top:12px">${esc(S.teams[d])} also keeps ${Object.entries(c).map(([t,n])=>`${n} ${T[t].toLowerCase()}${n>1?"s":""}`).join(", ")} for its own team.</p>`).join("")}</div>`}
+ ${Object.entries(S.elsewhere).map(([d,c])=>`<p class="small soft" style="margin-top:12px">${esc(S.teams[d])} also keeps ${Object.entries(c).map(([t,n])=>`${n} ${(n>1?PL[t]:T[t]).toLowerCase()}`).join(", ")} for its own team.</p>`).join("")}</div>`}
 
 /* ---------- centre: review ---------- */
 function review(){const w=wait(),f=flagged(),o=oldWork(),past=S.pending.filter(p=>p.status!=="waiting"),mine=S.pending.filter(p=>p.by===S.me&&p.status==="waiting");
@@ -248,7 +248,7 @@ const CMDS=[["/find ","Search everything you may see"],["/open ","Open an item, 
 let pal=[],palAt=0;
 function chatCard(){const log=S.chat.map(m=>`<div class="msg ${m.by==="you"?"you":"desk"}"><div class="bub">${m.by==="you"?"":`<span class="tag ${m.kind==="ai"?"warn":"good"}">${m.kind==="ai"?"The AI's answer. Check it":"From the records"}</span><br>`}${esc(m.text)}${m.chips?.length?`<div>${m.chips.map(c=>chip(c)).join("")}</div>`:""}${m.staged?`<div style="margin-top:4px"><button class="b alt" data-stg="${esc(m.staged)}">Show the proposed change</button></div>`:""}</div></div>`).join("");
  return `<div class="card"><h2 id="chat-h">Ask the desk</h2><p class="small soft">Ask for a change in your own words, or type / for commands. Nothing is changed here: a change is shown to you first, and you decide.</p>
- <div class="chat-log" id="chatlog" role="log" aria-live="polite" aria-labelledby="chat-h">${log||`<p class="small soft">No messages yet. Try “/why P5” on a drafted task, or “Add that the summary must say who pays for insurance”.</p>`}</div>
+ <div class="chat-log" id="chatlog" role="log" aria-live="polite" aria-labelledby="chat-h">${log||`<p class="small soft">No messages yet. Try “/find letter”, or “/why” and an ID on a drafted task, or describe in your own words what should change in a skill.</p>`}</div>
  <form id="chatform" class="row"><input type="text" id="chatin" role="combobox" aria-expanded="false" aria-controls="palette" aria-autocomplete="list" aria-label="Message to the desk" autocomplete="off" style="flex:1;min-width:0" value="${esc(text.chat||"")}"><button class="b">Send</button></form>
  <ul class="palette" id="palette" role="listbox" aria-label="Commands" hidden></ul></div>`}
 function palette(){const i=$("#chatin"),l=$("#palette");if(!i||!l)return;const v=i.value;pal=v.startsWith("/")&&!v.includes(" ")?CMDS.filter(c=>c[0].trim().startsWith(v)):[];palAt=Math.min(palAt,Math.max(0,pal.length-1));

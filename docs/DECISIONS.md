@@ -84,3 +84,10 @@ See `LEGAL_UI_PLAN.md`. L-, R- and I-numbers refer to `RESEARCH_LEGAL_UI.md`.
 | New prompt text appears only when a personal change exists | Always add the section | Existing saved answers stay valid; checked by a prompt-identity test |
 | The demo uses the lease review | The rent notice from `LEGAL_MVP.md` | Only the lease review draft replays offline on this computer today |
 | Effort estimates are for one developer [A] | Split across three people | The build is done here, stage by stage |
+| Personal changes are stored as items of type `override` (ID prefix O), not in a separate key | A `mine` key per person | Search, can_read, the library and "Used by" work for them with no new code paths |
+| One open proposal per item and person; a new preview replaces the old one | Many open proposals | Two open changes to one item would be confusing to confirm |
+| Saving a policy from a proposal checks the lead before anything else | Rely on `change_policy` alone | A non-lead gets 403 even when the proposal is out of date |
+| The chat prompt does not include which item is open | Send the open item as context | The prompt then depends only on the message and what the person may read, so recorded answers replay |
+| The chat does not answer "Needed from you" | Planned, then cut | Facts must come from the lawyer or the documents; a chat answer adds a model step where code was enough |
+| The AI's reply on a proposal is labelled "The AI's note" | Show it as the desk's words | The model sometimes says "I have updated"; nothing is updated until a button is pressed |
+| 6 model calls were spent to record the demo chat (3, then 3 again after a prompt fix) | None | Approved budget L2 was 6 to 10. The first run joined a skill's lines into one; the prompt now asks to keep line breaks |

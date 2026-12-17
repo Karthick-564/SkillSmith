@@ -208,6 +208,19 @@ class WorkspaceTest(unittest.TestCase):
         self.assertNotIn("Corner Cafe", sent[0])
         self.assertNotIn("Bluebird", sent[0])  # no client documents in the chat prompt
 
+    def test_LP_recorded_chat_prompts_are_unchanged(self):
+        """The demo's chat answers are saved in var/answers.db under these prompts. Change a prompt and the offline demo loses them."""
+        import hashlib
+        got = []
+
+        def capture(role, system, user, schema, sample=0):
+            got.append(hashlib.sha256(json.dumps([role, system, user, schema]).encode()).hexdigest()[:16])
+            return {"intent": "unclear", "item": "none", "new_text": "", "reply": "x"}
+        desk.ask = capture
+        for m in ["Add that the summary must say who pays for insurance", "Which skill do I use to review a lease?", "Change the lease review policy so it also covers insurance"]:
+            desk.chat(desk.Desk(), "ira", m)
+        self.assertEqual(got, ["255a6bc52cd204e9", "812ef56ce0aeffe5", "ca433cb6c2fac7be"])
+
 
 if __name__ == "__main__":
     unittest.main()
