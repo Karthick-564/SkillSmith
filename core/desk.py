@@ -6,7 +6,7 @@ Two rules hold everywhere:
 - The AI gets the task text, the names of the skills this person may use, and what the lawyer sees under 'What will be used'.
   Client names listed in the client file are replaced by labels first."""
 import difflib, json, pathlib, re, sqlite3, threading, time
-from . import desk_data as data, search
+from . import desk_data as data, flow_data, search
 from .engine import copy, edit_cost
 from .llm import LLMError, ask
 
@@ -30,13 +30,13 @@ def new_item(i, x, at):
 
 
 def fresh():
-    return {"items": {i: new_item(i, x, "2026-12-01 09:00") for i, x in data.ITEMS.items()}, "matters": copy(data.MATTERS), "tasks": [], "pending": [], "seq": {}, "staged": [], "chat": {}}
+    return {"items": {i: new_item(i, x, "2026-12-01 09:00") for i, x in data.ITEMS.items()}, "matters": copy(data.MATTERS), "tasks": [], "pending": [], "seq": {}, "staged": [], "chat": {}, "clients": copy(flow_data.CLIENTS), "suggestions": {}}
 
 
 def migrate(s):
     """Adds what is new and never overwrites or deletes saved work. Safe to run every time."""
     f = fresh()
-    return {**f, **s, "items": {**f["items"], **s.get("items", {})}, "matters": {**f["matters"], **s.get("matters", {})}}
+    return {**f, **s, "items": {**f["items"], **s.get("items", {})}, "matters": {**f["matters"], **s.get("matters", {})}, "clients": {**f["clients"], **s.get("clients", {})}}
 
 
 class Desk:
@@ -181,7 +181,7 @@ PICK = "You are the front desk of a law firm. Read the lawyer's task and choose 
 
 def pick_skill(w, who, text):
     """The AI sees the task text, with client names hidden, and the skills this person may use. Without the AI it matches words."""
-    skills = {i: x for i, x in readable(w, who).items() if x["type"] == "skill"}
+    skills = {i: x for i, x in readable(w, who).items() if x["type"] == "skill" and not x.get("flow")}  # client work has its own screens and prompts
     hide = {f"[NAME {k + 1}]": s for k, s in enumerate(sorted(secrets(w, who)))}
     menu = "\n".join(f"- {i}: {x['title']}. {x['description']}" for i, x in sorted(skills.items()))
     schema = {"type": "object", "required": ["skill", "why"], "properties": {"skill": {"type": "string", "enum": [*sorted(skills), "none"]}, "why": {"type": "string"}}}
@@ -740,7 +740,7 @@ def chat(w, who, text, task=None):
                 m = say(w, who, HELP if cmd == "help" else "Unknown command. " + HELP)
             w.save()
             return m
-        items = {i: x for i, x in readable(w, who).items() if x["type"] in ("skill", "note", "policy", "override")}
+        items = {i: x for i, x in readable(w, who).items() if x["type"] in ("skill", "note", "policy", "override") and not x.get("flow")}
         hide = {f"[NAME {k + 1}]": s for k, s in enumerate(sorted(secrets(w, who)))}
         menu = "\n\n".join(f"[{i}] {x['type']}: {x['title']}\n{x['text']}" for i, x in sorted(items.items()))
     schema = {"type": "object", "required": ["intent", "item", "new_text", "reply"], "properties": {
@@ -794,7 +794,7 @@ def view(w, who):
                 pend.append({**p, "new": {**p["new"], "based_on": seen}, "private_sources": len(src) - len(seen), "before": w.s["items"][p["item"]]["history"][p["base"] - 1]["text"] if p["base"] else ""})
         return copy({"firm": data.FIRM, "me": who, "people": data.PEOPLE, "teams": data.TEAMS, "examples": data.EXAMPLES, "policy_update": data.POLICY_UPDATE,
                      "items": {i: show(w, who, x) for i, x in items.items()}, "matters": {i: m for i, m in w.s["matters"].items() if m["owner"] == who},
-                     "tasks": tasks[::-1], "pending": pend[::-1], "elsewhere": other, "staged": [x for x in w.s["staged"] if x["owner"] == who][-20:][::-1], "chat": w.s["chat"].get(who, [])[-50:]})
+                     "tasks": tasks[::-1], "pending": pend[::-1], "elsewhere": other, "staged": [x for x in w.s["staged"] if x["owner"] == who][-20:][::-1], "chat": w.s["chat"].get(who, [])[-50:], "work": flow.view(w, who)})
 
 
 ACTIONS = {
@@ -837,3 +837,7 @@ def act(w, name, b):
         return 400, {"error": str(ex)}
     except (KeyError, TypeError, AttributeError):
         return 400, {"error": "Something in the request is missing or wrong."}
+
+
+from . import flow  # noqa: E402  client work adds its own actions; imported last because it uses this module
+ACTIONS |= flow.ACTIONS

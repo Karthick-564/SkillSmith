@@ -67,5 +67,12 @@ ITEMS = {
     "S4": {"type": "skill", "title": "Final warning letter", "description": "Write a final warning letter to an employee.", "scope": "department", "owner": "grace", "dept": "employment",
            "text": "Name the earlier warnings and their dates.\nState what must change and by when.\nSay who approved the letter.",
            "inputs": [_in("warnings", "Earlier warnings", "Which earlier warnings were given, and when?", "The letter must name them.")], "uses": ["P6"], "based_on": []}}
-POLICY_UPDATE = {"id": "P3", "text": "A rent arrears notice gives the tenant at least 21 days to pay before any further step."}
+# Client work (core/flow.py). "flow": True keeps these out of the older task prompts, so their recorded answers still replay.
+ITEMS |= {
+    "P7": {**_policy("Deposit rule", "A shop lease deposit is never less than two months' rent.", "property", "nandini"), "flow": True},
+    "P8": {**_policy("Insurance rule", "Every lease summary says who insures the building.", "property", "nandini"), "flow": True},
+    "S5": {"type": "skill", "title": "Shop lease summary", "description": "Our usual way to write a shop lease summary for a client after the first meeting.", "scope": "department", "owner": "nandini", "dept": "property", "flow": True,
+           "text": "Start with the parties and the property.\nFor a new company tenant, ask whether anyone guarantees the rent personally.\nSplit repairs into inside and outside, and say who does each.\nSay who pays for insurance in its own paragraph.\nOffer the tenant a break at year 3, with six months' notice.\nKeep each point to one short paragraph in plain words.",
+           "inputs": [], "uses": ["P7", "P8"], "based_on": []}}
+POLICY_UPDATE ={"id": "P3", "text": "A rent arrears notice gives the tenant at least 21 days to pay before any further step."}
 EXAMPLES = ["Write a first notice to the Corner Cafe about the rent they have not paid.", "Review the Bluebird Studio lease and tell me the main risks."]

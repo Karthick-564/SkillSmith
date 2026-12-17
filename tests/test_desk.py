@@ -155,7 +155,7 @@ class DeskTest(unittest.TestCase):
             desk.decide(self.w, "ira", p["id"], True)  # not by the author
         self.assertNotIn("Deposit return", json.dumps(desk.view(self.w, "farid")))  # not live before approval
         desk.decide(self.w, "nandini", p["id"], True)
-        new = desk.view(self.w, "farid")["items"]["S5"]
+        new = desk.view(self.w, "farid")["items"][p["item"]]  # the new skill's ID, set on approval
         self.assertEqual((new["based_on"], new["private_sources"]), ([], 1))
 
     def test_09_contributors_stay_after_an_update(self):
