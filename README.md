@@ -17,37 +17,42 @@ Other providers: set `OPENROUTER_API_KEY`, or `LLM_BASE_URL`, `LLM_API_KEY` and 
 
 ## Legal desk: client work (second demo)
 
-Open http://127.0.0.1:8765/legal. It follows a lawyer's real work after a client meeting: **meeting notes → draft → client's changes → send**. The meeting itself stays human; the app helps with the document.
+Open http://127.0.0.1:8765/legal. It follows a lawyer's work after a client meeting. The meeting stays human; the app helps with the document and the rounds of changes. Each task moves through **stages** (Notes & files → Ask the client → Draft → Check the policies → Feedback → Send), and the lawyer can add, skip or remove stages for one task.
 
 The firm, the people and the clients are fictional. The desk does not give legal advice: every draft is for a lawyer to check.
 
-**The page.**
-- *My clients*: one card per client file, with its progress and one next action.
-- *Meeting notes*: paste the notes. The AI lists the facts with their line number, and **the app keeps a fact only if that line really says it**. *Still to ask the client* is worked out by the app from what every shop lease summary needs, not by the AI.
-- *Draft*: the document, with the source of each paragraph beside it. **Solid border**: the app found the source's words in the paragraph. **Dashed**: only the AI says it used it. *Check this*: no source. A box at the bottom takes a change you ask for, which comes back as a marked-up suggestion.
-- *Client's changes*: paste the client's email. The AI splits it into changes, each shown marked up with *Accept*, *Edit* and *Reject*. **The app checks the firm's rules, and a change that breaks one cannot be accepted.** Every choice can be undone.
-- *Send*: a checklist worked out by the app. When 3 clients' accepted changes point at the same step of *Our usual way*, a card offers to suggest a new wording to the team lead.
-- *To approve* (team lead) and *Our usual way* (the team's steps, the firm's rules, the history).
+**Words used on the page.**
+- *Task*: one piece of client work, such as a shop lease summary for one client. *+ New task* starts one; the names typed there are replaced by labels such as `[CLIENT]` before anything goes to the AI.
+- *Client file*: the meeting notes plus any files added (`.txt`, `.md`, Word `.docx`). The AI lists the facts, and **the app keeps a fact only if the line it names really says it**.
+- *Needed from you*: what is still missing, worked out by the app from what this kind of work needs, not by the AI.
+- *Skill (how our team does it)*: the team's steps for this kind of work. *Policy (must follow)*: rules that always win over the skill.
+- *Draft*: each paragraph has fixed rows beside it: **Policy, Skill, Client file, Feedback**. **Solid**: the app found the source's words in the paragraph. **Dashed**: only the AI says it used it. *This draft uses* lists each policy and skill step with the paragraphs that use it.
+- Three ways to change the draft: **Edit** a paragraph yourself (saved at once, can be undone), ask the AI for a change, or add *Feedback* from the client, a colleague or the lead. Feedback is optional: none, one round, many rounds, or *No changes, approved as it is*.
+- *Review* (team lead): drafts to review, suggested skill changes and suggested stages. *Skills & policies*: each kind of work, its stages, skill, policies and history. Only the lead adds a policy.
 
-**Demo (about 5 minutes, works offline from `var/answers.db`).** As **Nandini**, press *Reset the demo* on *My clients*. Then:
+**Demo (about 8 minutes, works offline from `var/answers.db`).** As **Nandini**, press *Reset the demo* on *My tasks*. Then:
 
-1. As **Ira**, open *Bluebird Café – shop lease* → *Find the facts* (the notes are already there). Click a fact: its line lights up. *Still to ask* lists insurance and the guarantee, with the reason for each.
-2. *Write the first draft →*. Click the sources beside a paragraph: each shows the exact words it points to.
-3. In the box at the bottom, type exactly `Make the repairs part shorter` → *Suggest the change* → *Accept*.
-4. *Send to the client for comments →* → *Use the sample reply* → *Find the changes*. Three changes appear.
-5. The deposit change *breaks a firm rule* and has no *Accept* button. *Edit* it to two months' rent → *Accept the edited text*. *Accept* the break change and the fittings change.
-6. *Go to the final check →*. The checklist still flags who insures the building and the guarantee: the app does not guess them. The card *Clients keep asking for this* shows 3 clients (one is "a client of Joseph": other lawyers' clients are not named). *Suggest it to Nandini*.
-7. Switch to **Nandini** → *To approve* → *Approve for the team*. *Our usual way* is now version 2.
-8. Switch to **Farid** (employment team): he sees no client files and no *Our usual way* tab, because both belong to the property team.
+1. As **Ira**, open *Bluebird Café – shop lease*. In *Notes & files*, press *+ Add files* and choose `samples/bluebird-offer-letter.txt` → *Find the facts*. Click a fact: its line lights up. The insurance fact comes from the file; "Did not talk about insurance" in the notes does not count as an answer.
+2. *Ask the client* lists only the guarantee. Type exactly `Maya Chen guarantees the rent personally` → *Save* → *Mark done*.
+3. *Draft* → *Write the first draft*. Click a source chip: it shows the exact words. Most paragraphs point only to the client file: the AI named few policies, and the page shows that as it is.
+4. In the box under the draft, type exactly `Make the repairs part shorter` → *Suggest the change*. Look at the marked-up text (it drops "roof and outside walls") → *Accept*.
+5. Press *+ Add a stage here* under *Draft* → *Review by the lead*. Back on *My tasks*, a card says 3 tasks added the same stage → *Suggest it to Nandini*.
+6. Open the task again → *Feedback*. From: *The client* → *Use the sample reply* → *Find the changes*. Three changes appear. The deposit change **breaks a policy** and has no *Accept*: *Edit* it to two months' rent → *Accept the edited text*. *Accept* the break change and the fittings change.
+7. *Draft*: press *Edit* on a paragraph, change a word → *Save the edit*. The page asks *Should the skill change too?* → *Change the skill* → change a step → *See what this changes* → *Keep for me* (only Ira's drafts use it) or *Send to Nandini*.
+8. *Review by the lead* → *Ask Nandini to review*. *Send*: the checklist is worked out by the app. The card *Clients keep asking for this* shows 3 clients (one is "a client of Joseph") → *Suggest it to Nandini*.
+9. Switch to **Nandini** → *Review*: read the draft → *Fine as it is*; *Approve for the team* on the skill change and on the stage. *Skills & policies*: the skill is version 2 and new lease tasks start with *Review by the lead*. *+ Add a policy* adds a rule that every later draft uses and the lawyer ticks.
+10. Switch to **Farid** (employment team): he sees only his own task, a *Client update letter*. *Find the facts* → *Write the first draft*: the same screens serve another kind of work, with its own skill and policy.
 
 **Limits.**
-- Offline, only the steps above replay, typed exactly as written, from a reset desk. Any other notes, draft or email needs the API key; without it the desk says so and changes nothing.
+- Offline, only the steps above replay, with the same file and typed exactly as written, from a reset desk. Any other notes, file, draft or feedback needs the API key; without it the desk says so and changes nothing.
 - The saved answers live in `var/answers.db`, which is not in git: a fresh copy of the project has no offline demo.
-- The rule checks are simple checks for two invented rules (deposit, insurance). They do not check that the legal content is right.
-- A suggestion to the lead is not tested on earlier leases: the desk has no saved leases to test on. The approval card says so.
+- Word files: only the text of the paragraphs is read (tables as plain lines, no images, no tracked changes). PDF files are not read: paste their text into the notes.
+- The app checks three invented policies by code (deposit, insurance, no promises). A policy the lead adds is ticked by hand on each task. The checks do not prove that the legal content is right.
+- A suggested skill change is not tested on earlier work: the desk has none saved to test on. The approval card says so.
+- A stage added to a task changes only that task. When 3 tasks of one kind add the same stage in the same place, the app suggests it; after the lead approves, new tasks get it and running tasks keep their own stages.
 - "Sent" only records the version. No email leaves the app. *Download for Word* saves the text as a `.doc` file.
-- Approving is checked on the server (HTTP 403 for anyone but the team's lead). There is no login: the "Signed in as" menu is for the demo.
-- The earlier task workspace (library, chat, `/why`) is still in the code and its API, but no longer on this page. Its design: [docs/LEGAL_UI_PLAN.md](docs/LEGAL_UI_PLAN.md).
+- Lead-only actions are checked on the server (HTTP 403). There is no login: the "Signed in as" menu is for the demo. A review request does not notify anyone; it waits under *Review*.
+- The earlier task workspace (library, chat, `/why`) is still in the code and its API, but not on this page. Its design: [docs/LEGAL_UI_PLAN.md](docs/LEGAL_UI_PLAN.md).
 
 ## Demo (about 7 minutes)
 
@@ -105,7 +110,8 @@ An edit passes only if it fixes at least 3 saved cases and breaks none. A policy
 | `core/llm.py` | Model calls, retries and saved answers |
 | `core/data.py` | Fictional data, policies and test emails |
 | `core/desk.py`, `core/desk_data.py`, `web/legal.html` | The legal desk, with its own state in `var/legal.db` |
-| `core/flow.py`, `core/flow_data.py` | Client work on the legal desk: notes, draft, client's changes, send |
+| `core/flow.py`, `core/flow_data.py` | Client work on the legal desk: tasks, stages, client file, draft, feedback, review, send |
+| `samples/` | A fictional file for the client work demo |
 | `run.py`, `web/index.html` | Local web app and permissions |
 | `evals/search_test.py` | Search test with 40 questions |
 | `docs/` | How it works, decisions, plan and results |
