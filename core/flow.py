@@ -192,7 +192,7 @@ def chips(w, c, p):
     src, out = sources(w, c), []
     if p["origin"]:
         o = p["origin"]
-        out.append({"kind": "client" if o["by"] == "client" else "you", "name": f"Client asked, round {o['round']}" if o["by"] == "client" else "You asked for this change",
+        out.append({"kind": "client" if o["by"] == "client" else "you", "name": f"Their email, round {o['round']}" if o["by"] == "client" else "You asked for this change",
                     "quote": o["ask"], "basis": "Recorded by the app", "solid": True})
     for i in p["sources"]:
         kind, name, quote = src[i]

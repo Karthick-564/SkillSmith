@@ -100,7 +100,7 @@ class FlowTest(unittest.TestCase):
         flow.choose(self.w, "ira", "K1", "R3", "yes")
         c = self.c()
         self.assertIn("year 2", c["paras"][4]["text"])
-        self.assertEqual(c["paras"][4]["chips"][0]["name"], "Client asked, round 2")
+        self.assertEqual(c["paras"][4]["chips"][0]["name"], "Their email, round 2")
         self.assertNotIn("Insurance", [a["label"] for a in c["asks"]])  # the client answered it
         self.assertTrue(c["checks"][2]["ok"])  # the insurance rule is now met
         flow.choose(self.w, "ira", "K1", "R3", "undo")

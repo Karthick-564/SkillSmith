@@ -1,326 +1,317 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Legal desk</title>
+<title>Client work – legal desk</title>
 <style>
-:root{--bg:#f4f5f2;--card:#fff;--ink:#1c2420;--soft:#5c6861;--line:#dce0da;--brand:#17593f;--tint:#e6f0ea;--good:#176b3a;--bad:#a82a2a;--warn:#8a5a00;--badbg:#fbeaea;--warnbg:#fdf3dd}
+:root{--ink:#1C1F23;--mut:#5B616B;--line:#E4E2DC;--bg:#F7F6F2;--pri:#1F3A5F;--must:#1D4ED8;--mustbg:#EEF3FF;--usual:#B45309;--usualbg:#FFF4E6;--cli:#4B5563;--clibg:#F1F2F4;--you:#6D28D9;--youbg:#F3EEFF;--chk:#9F1239;--chkbg:#FFF1F2}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
-header{background:var(--brand);color:#fff;padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-header h1{font-size:19px;margin:0}header a{color:#fff}header label{font-size:13px}.sp{flex:1}
-.crumb{font-size:14px}.crumb ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px}.crumb li+li::before{content:"›";margin-right:4px;opacity:.8}.crumb [aria-current]{font-weight:600}
-header .tag{color:var(--ink);background:#fff}
-.status button{background:#fff;color:var(--ink);border:0;border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer;margin-left:4px}
-nav.modes{background:var(--card);border-bottom:1px solid var(--line);padding:0 12px;display:flex;align-items:center;flex-wrap:wrap}
-nav.modes button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;color:var(--soft);cursor:pointer}
-nav.modes button.on{color:var(--ink);border-color:var(--brand);font-weight:600}
-.panebar{display:none;gap:6px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
-.panebar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;font:inherit;font-size:14px;cursor:pointer}.panebar button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-.shell{display:grid;gap:14px;grid-template-columns:250px minmax(0,1fr) 350px;grid-template-areas:"lib work used";align-items:start;max-width:1560px;margin:0 auto;padding:16px 16px 70px}
-.p-lib{grid-area:lib}.p-work{grid-area:work;min-width:0}.p-used{grid-area:used}
-.p-lib,.p-used{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
-h2{font-size:19px;margin:0 0 4px}h3{font-size:15px;margin:0 0 8px}h4{font-size:14px;margin:10px 0 6px}p{margin:0 0 10px}.soft{color:var(--soft)}.small{font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;min-width:0}
-button,select,textarea,input{font:inherit}
-button.b{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:6px;padding:6px 13px;cursor:pointer}
-button.b.alt{background:#fff;color:var(--brand)}button:disabled{opacity:.5;cursor:default}
-button.link{background:none;border:0;padding:0;color:var(--brand);text-decoration:underline;cursor:pointer;text-align:left}
-select,textarea,input[type=text],input[type=search]{border:1px solid #a9b2ab;border-radius:6px;padding:6px;background:#fff;color:var(--ink);max-width:100%}textarea,input.w{width:100%}textarea{resize:vertical}
-:focus-visible{outline:3px solid #7fb59b;outline-offset:1px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tag{display:inline-block;border-radius:4px;padding:0 7px;font-size:13px;background:#edf0ec;white-space:nowrap}
-.tag.good{background:var(--tint);color:var(--good)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
-.note{border-radius:6px;padding:9px 12px;margin-bottom:12px;background:var(--warnbg);color:var(--warn)}.note.err{background:var(--badbg);color:var(--bad)}.note.ok{background:var(--tint);color:var(--good)}
-.steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}.steps li{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:3px 10px;font-size:13px;color:var(--soft)}
-.steps li.done{background:var(--tint);color:var(--good);border-color:var(--tint)}.steps li.now{border-color:var(--brand);color:var(--ink);font-weight:600}
-fieldset{border:0;border-left:3px solid var(--warn);margin:0 0 16px;padding:0 0 0 12px}legend{padding:0;font-weight:600}fieldset label{display:block;margin:3px 0}
-.para{border-left:3px solid var(--line);padding:0 0 0 12px;margin:0 0 12px}.para p{margin:0 0 3px;white-space:pre-wrap}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit;margin:4px 0 12px}
-table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:600;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}.tw{overflow-x:auto}.know table{min-width:600px;table-layout:fixed}
-.f{display:block;margin-bottom:12px}.f>span{display:block;font-weight:600;font-size:14px}
-ul{margin:0 0 10px;padding-left:20px}details summary{cursor:pointer;color:var(--brand)}
-#busy{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:10px 18px;display:none;z-index:5}
-#tip{position:fixed;background:var(--ink);color:#fff;padding:7px 10px;border-radius:6px;font-size:13px;pointer-events:none;display:none;z-index:6;max-width:320px;white-space:pre-wrap}
-/* one look per type, everywhere: colour + shape + word */
-.t-policy{--k:#1f5fa8}.t-skill{--k:#17593f}.t-note{--k:#8a5000}.t-mine{--k:#5c6861}.t-doc{--k:#6f3c86}.t-work{--k:#3a3f3c}
-.g{color:var(--k);font-weight:700}
-.chip{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--k);color:var(--k);background:#fff;border-radius:999px;padding:0 9px;font-size:13px;line-height:22px;cursor:pointer;margin:2px 3px 2px 0;max-width:100%;text-align:left}
-.lib-row{display:flex;gap:6px;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:4px 6px;cursor:pointer;color:inherit;font-size:14px;align-items:baseline}
-.lib-row:hover,.lib-row.on{background:var(--tint)}.lib-row .id{color:var(--k);font-weight:700;min-width:24px}.lib-row .t{flex:1}
-.lib details{margin:2px 0 6px}.lib details details{margin-left:10px}.lib summary{font-size:14px}.lib .grp>summary{font-weight:600;color:var(--ink)}
-.filters{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 8px;font-size:12px;cursor:pointer}.filters button.on{border-color:var(--brand);background:var(--tint)}
-.pack{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 12px}
-.pack button{border:1px solid var(--line);border-top:3px solid var(--k);background:#fff;border-radius:6px;padding:4px 6px;text-align:left;font-size:12px;cursor:pointer;color:var(--ink)}
-.pack button.dim{opacity:.45}.pack b{display:block;font-size:15px}
-.ev{border:1px solid var(--line);border-left:4px solid var(--k);border-radius:6px;padding:8px 10px;margin:0 0 8px;background:#fff}
-.ev.off{opacity:.55}.ev-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}.ev-h .sp{flex:1}.ev p{margin:3px 0}
-.claim{border:1px dashed var(--ink);border-radius:4px;padding:0 6px;font-size:12px}
-.lane-h{display:flex;gap:6px;align-items:center;margin:12px 0 6px;font-size:14px;font-weight:600}
-.lit{outline:3px solid #e0b100;outline-offset:1px}
-.diff{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;border:1px solid var(--line);border-radius:6px;padding:10px;margin:4px 0 10px;font-size:14px}
-ins{background:#d9f0df;color:#0d4a26;text-decoration:underline}del{background:#f8dede;color:#7a1b1b}
-.checks{list-style:none;padding:0}.checks li{font-size:14px;margin:0 0 4px}
-.chat-log{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px;background:#fafbf9;margin-bottom:8px}
-.msg{margin:0 0 8px;font-size:14px}.msg.you{text-align:right}.msg .bub{display:inline-block;border-radius:8px;padding:5px 10px;max-width:92%;text-align:left;white-space:pre-wrap}
-.msg.you .bub{background:var(--tint)}.msg.desk .bub{background:#fff;border:1px solid var(--line)}
-.palette{list-style:none;margin:4px 0 0;padding:4px;border:1px solid var(--line);border-radius:6px;background:#fff}.palette li{padding:3px 8px;border-radius:4px;cursor:pointer;font-size:14px}.palette li.act{background:var(--tint)}
-.key{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
-.mytasks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.mytasks .pick{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px;max-width:260px;text-align:left}.mytasks .pick.on{border-color:var(--brand);background:var(--tint)}
-@media(max-width:1199px){.shell{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"work side"}.p-lib,.p-used{grid-area:side}.p-lib{display:none}.pane-lib .p-lib{display:block}.pane-lib .p-used{display:none}.panebar{display:flex}.pb-work{display:none}}
-@media(max-width:839px){.shell{grid-template-columns:minmax(0,1fr);grid-template-areas:"one";padding:10px}.p-lib,.p-used,.p-work{grid-area:one;display:none;position:static;max-height:none}.pane-work .p-work,.pane-used .p-used,.pane-lib .p-lib{display:block}.pane-lib .p-used{display:none}.pb-work{display:inline-block}.crumb li:not(:last-child){display:none}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:28px;margin:0 0 4px;line-height:1.2}h2{font-size:19px;margin:0}h3{font-size:16px;margin:0}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+.btn{font-weight:600;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid #C9C6BE;background:#fff;cursor:pointer;min-height:44px}
+.btn:hover{background:#F2F1EC}.btn:disabled{opacity:.55;cursor:default}
+.pri{background:var(--pri);border-color:var(--pri);color:#fff}.pri:hover{background:#16304F}
+.link{background:none;border:0;color:var(--pri);font-weight:600;cursor:pointer;padding:8px 0;min-height:44px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:0}
+.mut{color:var(--mut)}.small{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.plain{background:none;border:0;text-align:left;cursor:pointer;width:100%;padding:0}
+.doc{font-family:"Source Serif 4",Georgia,"Times New Roman",serif}
+del{background:#FFE4E6;color:#9F1239}
+ins{background:#DCFCE7;color:#14532D;text-decoration:none;border-bottom:2px solid #15803D}
+textarea,input[type=text]{width:100%;border:1px solid #C9C6BE;border-radius:8px;padding:10px 12px;background:#fff;min-height:44px}
+textarea{resize:vertical}
+:focus-visible{outline:3px solid #2F6FEB;outline-offset:2px}
+.sr{position:absolute;left:-9999px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.nav{background:none;border:0;border-bottom:2px solid transparent;padding:0 2px;font-weight:500;cursor:pointer;min-height:56px;color:var(--mut)}
+.nav[aria-current=page]{color:var(--ink);border-bottom-color:var(--pri);font-weight:600}
+.badge{background:var(--pri);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px}
+.steps{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;min-height:44px}
+.steps button[aria-current=step]{background:#fff;box-shadow:0 0 0 1px #C9D3E3}
+.dot{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid #C9C6BE;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--mut);background:#fff}
+.done .dot{background:#E7ECF3;color:var(--pri);border-color:var(--pri)}.now .dot{background:var(--pri);color:#fff;border-color:var(--pri)}
+.sl{color:var(--mut)}.now .sl{color:var(--ink);font-weight:600}
+.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.pdot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #C9C6BE;background:#fff}
+.pdot.d{background:var(--pri);border-color:var(--pri)}.pdot.n{border:3px solid var(--pri)}
+.paper{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#FBFAF7}
+.prow{display:flex;flex-wrap:wrap;border-top:1px solid #F1EFEA}.prow:first-child{border-top:0}
+.ptext{flex:999 1 520px;min-width:0;background:#fff;padding:14px 40px;font-size:17px;line-height:1.6;border-right:1px solid var(--line)}
+.pside{flex:1 1 300px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.chip{border-radius:8px;padding:7px 10px;min-height:44px;border:1px solid}
+.chip b{display:block;font-size:13px}.chip span{display:block;font-size:12px;color:var(--mut)}
+.quote{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.warn{margin-top:8px;font-family:Inter,system-ui,sans-serif;font-size:13px;color:#881337;background:var(--chkbg);border-radius:6px;padding:6px 10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+.check{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #EFEDE8;align-items:flex-start}
+.mark{width:24px;height:24px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.ok{background:#DCFCE7;color:#14532D}.wait{background:#FEF3C7;color:#8A5A00}
+.flash{padding:12px 16px;border-radius:10px;margin-bottom:16px}.flash.err{background:var(--chkbg);color:#881337}.flash.good{background:#ECFDF3;color:#14532D}
+.bar{position:sticky;bottom:12px;margin-top:16px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+#busy{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:8px 16px;border-radius:20px;display:none;z-index:9}
+@media (max-width:700px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.ptext{padding:14px 18px;border-right:0}h1{font-size:23px}}
 </style>
 </head>
-<body class="pane-work">
-<header><h1>Legal desk</h1><nav class="crumb" aria-label="You are here"><ol id="crumb"></ol></nav><span class="tag" id="role"></span><span class="sp"></span><span class="status" id="status"></span><label>Demo, no login. Working as <select id="who"></select></label><a class="small" href="/">University demo</a></header>
-<nav class="modes" id="modes" aria-label="Mode"></nav>
-<div class="panebar" id="panebar" role="group" aria-label="Show"></div>
-<div class="shell"><aside class="p-lib card lib" id="lib" aria-label="Library"></aside><main class="p-work" id="main"></main><aside class="p-used" id="used" aria-label="What was used, and details"></aside></div>
-<div id="busy" role="status"></div><div id="tip" role="tooltip"></div>
+<body>
+<div id="busy" role="status"></div>
+<header><div class="wrap row" style="gap:28px">
+ <div class="row" style="padding:12px 0;gap:10px">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F3A5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+  <b id="firm" style="font-size:17px"></b><span id="team" class="small mut"></span>
+ </div>
+ <nav aria-label="Main" class="row" style="gap:24px" id="nav"></nav>
+ <div class="row" style="margin-left:auto;padding:8px 0">
+  <label for="who" class="small mut">Signed in as</label>
+  <select id="who" class="btn" style="font-weight:500"></select>
+ </div>
+</div></header>
+<div style="background:#FFF8E6;border-bottom:1px solid #F1E3BC;font-size:13px;color:#6B4E0E;text-align:center;padding:6px 16px">A fictional firm with fictional clients. Every draft is for a lawyer to check. Nothing here is legal advice.</div>
+<main id="main" class="wrap" style="padding-top:28px;padding-bottom:48px"></main>
 <script>
-let S,who="ira",tab="task",cur=null,sel=null,edit=null,stg=null,flash=null,q="",hits=null,ftype="all",fstale=false,busy=false,form=null,text={},pane="work";
-const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const nm=k=>k===S.me?"you":esc(S.people[k]?.name||k),names=l=>l.map(nm).join(", "),T={policy:"Policy",document:"Client document",note:"Shared note",skill:"Skill",override:"My change",work:"Finished work"};
-const PL={policy:"Policies",skill:"Skills",note:"Shared notes",override:"My changes",document:"Client documents",work:"Finished work"};
-const LOOK={policy:["policy","■"],skill:["skill","●"],note:["note","◆"],override:["mine","○"],document:["doc","▲"],work:["work","★"]};
-const isLead=()=>S.people[S.me].role==="lead",team=()=>S.teams[S.people[S.me].dept];
-const short=(t,n=34)=>{t=String(t??"");return t.length>n?t.slice(0,n).replace(/\s+\S*$/,"")+"…":t};
-const wait=()=>S.pending.filter(p=>p.status==="waiting"),flagged=()=>Object.values(S.items).filter(x=>x.may_check&&x.outdated.length),oldWork=()=>S.tasks.filter(t=>t.outdated.length);
-const amber=x=>x.outdated?.length?` <span class="tag warn">Needs review</span>`:"";
-const where=x=>({personal:"Only you",department:S.teams[x.dept],organisation:"Whole firm"})[x.scope];
-function thing(id){return S.items[id]||(S.tasks.find(t=>t.id===id)&&{...S.tasks.find(t=>t.id===id),type:"work"})}
-function chip(id,label){const x=thing(id);if(!x)return `<span class="tag">${esc(label||id)}</span>`;const[c,g]=LOOK[x.type];
- return `<button class="chip t-${c}" data-sel="${esc(id)}" data-key="${esc(id)}" data-tip="${esc(T[x.type]+" "+id+": "+x.title+(x.text?"\n"+short(x.text,240):""))}"><span aria-hidden="true">${g}</span> ${esc(id)} · ${esc(short(label||x.title))}</button>`}
-const open=(id,t)=>chip(id,t);
-async function load(){const r=await fetch("/api/legal/state?who="+who);S=await r.json();
- if(!S.staged||!S.chat){$("#main").innerHTML=`<div class="note err" role="alert">The app is running older code than this page. Stop it (Ctrl+C) and start it again with <b>python run.py</b>. Your saved work is kept.</div>`;return}
- if(sel&&!thing(sel))sel=null;draw()}
-async function post(name,body={},msg="Working"){if(busy)return null;busy=true;flash=null;$("#busy").textContent=msg+"…";$("#busy").style.display="block";$$("button.b").forEach(b=>b.disabled=true);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KIND={must:["Must follow","var(--must)","var(--mustbg)"],usual:["Our usual way","var(--usual)","var(--usualbg)"],client:["Client told us","var(--cli)","var(--clibg)"],you:["You asked","var(--you)","var(--youbg)"],check:["Check this","var(--chk)","var(--chkbg)"]};
+const STEPS=["Meeting notes","Draft","Client's changes","Send"];
+let S=null,who="ira",view="home",k=null,step=1,open={},hl=0,editing={},flash=null,busy=false,txt={},showNotes=false;
+const W=()=>S.work, C=()=>W().clients[k], me=()=>S.people[who];
+const pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+
+async function load(){
+ const r=await fetch("/api/legal/state?who="+who);S=await r.json();
+ if(!S.work){$("#main").innerHTML=`<div class="flash err" role="alert">The app is running older code than this page. Stop it (Ctrl+C) and start it again with <b>python run.py</b>. Your saved work is kept.</div>`;return}
+ if(k&&!W().clients[k]){k=null;view="home"}
+ draw();
+}
+async function post(name,body={},msg="Working"){
+ if(busy)return null;busy=true;flash=null;$("#busy").textContent=msg+"…";$("#busy").style.display="block";
  let j;try{const r=await fetch("/api/legal/"+name,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,who})});j=await r.json()}catch(e){j={error:"The app did not answer. Is it still running?"}}
- busy=false;$("#busy").style.display="none";$$("button.b").forEach(b=>b.disabled=false);if(j.error)flash=["err",j.error];return j.error?null:j}
-async function run(name,body,msg,ok){const j=await post(name,body,msg);if(j&&ok)flash=["ok",typeof ok==="function"?ok(j):ok];if(j||name==="draft")await load();else draw();if(flash)scrollTo(0,0);return j}
+ busy=false;$("#busy").style.display="none";
+ if(j.error){flash=["err",j.error];draw();scrollTo(0,0);return null}
+ return j;
+}
+async function act(name,body,msg,ok){const j=await post(name,{id:k,...body},msg);if(j){if(ok)flash=["good",typeof ok==="function"?ok(j):ok];await load()}return j}
 
-/* ---------- frame: you are here, status, modes ---------- */
-function draw(){const me=S.people[S.me],t=tab==="task"&&S.tasks.find(x=>x.id===cur);
- $("#who").innerHTML=Object.entries(S.people).map(([k,p])=>`<option value="${k}" ${k===who?"selected":""}>${esc(p.name)}, ${p.role==="lead"?"lead, ":""}${esc(S.teams[p.dept])}</option>`).join("");
- const place=t?(S.items[t.skill]?.title||"New task"):{task:"Do a task",know:"What we know",review:"Review",form:"Form"}[tab];
- $("#crumb").innerHTML=`<li>${esc(S.firm)}</li><li>${esc(team())}</li><li aria-current="page">${esc(place)}</li>`;$("#role").textContent=`${me.name} · ${me.role==="lead"?"team lead":"lawyer"}`;
- const nr=flagged().length+oldWork().length,nw=isLead()?wait().length:S.pending.filter(p=>p.by===S.me&&p.status==="waiting").length;
- $("#status").innerHTML=`<button data-tab="review" title="Items affected by a policy change">⚠ ${nr} need${nr===1?"s":""} review</button><button data-tab="review" title="Changes waiting for a lead">⏳ ${nw} waiting</button>`;
- $("#modes").innerHTML=[["task","Do a task"],["know","What we know"],["review","Review"]].map(([k,l])=>`<button data-tab="${k}" class="${k===tab?"on":""}" ${k===tab?'aria-current="page"':""}>${l}</button>`).join("");
- $("#panebar").innerHTML=[["work","Work","pb-work"],["used",cur&&tab==="task"?"What was used":"Details",""],["lib","Library",""]].map(([k,l,c])=>`<button class="${c} ${pane===k?"on":""}" data-pane="${k}" aria-pressed="${pane===k}">${l}</button>`).join("");
- document.body.className="pane-"+pane;
- $("#main").innerHTML=(flash?`<div class="note ${flash[0]}" role="alert">${esc(flash[1])}</div>`:"")+({task,know,review,form:formPage})[tab]()+(tab==="form"?"":chatCard());
- const cl=$("#chatlog");if(cl)cl.scrollTop=cl.scrollHeight;
- $("#lib").innerHTML=lib();$("#used").innerHTML=side()}
+function draw(){
+ $("#firm").textContent=S.firm.replace(" (fictional firm)","");$("#team").textContent=S.teams[me().dept];
+ const appr=W().approvals.filter(a=>a.status==="waiting"&&a.may_decide).length;
+ const tab=(v,label,extra="")=>`<button class="nav" data-do="go" data-v="${v}" ${view===v||(v==="home"&&view==="client")?'aria-current="page"':""}>${label}${extra}</button>`;
+ $("#nav").innerHTML=tab("home","My clients")+tab("appr","To approve",appr?` <span class="badge">${appr}</span>`:"")+(W().usual?tab("guide","Our usual way"):"");
+ $("#who").innerHTML=Object.entries(S.people).map(([id,p])=>`<option value="${id}" ${id===who?"selected":""}>${esc(p.name)} · ${p.role==="lead"?"Team lead":"Lawyer"}, ${esc(S.teams[p.dept].replace(" team",""))}</option>`).join("");
+ const f=flash?`<div class="flash ${flash[0]}" role="${flash[0]==="err"?"alert":"status"}">${esc(flash[1])}</div>`:"";
+ $("#main").innerHTML=f+({home,client,appr:approvals,guide}[view])();
+}
 
-/* ---------- left: the library ---------- */
-const flag=x=>(x.outdated&&x.outdated.length)||(x.type==="override"&&x.behind);
-function usedNow(){const t=tab==="task"&&S.tasks.find(x=>x.id===cur);return new Set(t?(t.draft?t.draft.supplied:t.found).filter(f=>f.use).map(f=>f.id):[])}
-function lib(){const used=usedNow(),ok=x=>(ftype==="all"||x.type===ftype)&&(!fstale||flag(x));
- const row=x=>{const[c,g]=LOOK[x.type];return `<button class="lib-row t-${c} ${sel===x.id?"on":""}" data-sel="${x.id}" data-key="${x.id}" ${sel===x.id?'aria-current="true"':""}><span class="g" aria-hidden="true">${g}</span><span class="id">${esc(x.id)}</span><span class="t">${esc(x.title)}${flag(x)?` <span class="tag warn">⚠ review</span>`:""}${used.has(x.id)?` <span class="tag good">used</span>`:""}</span></button>`};
- const types=["policy","skill","note","override","document"],all=Object.values(S.items);
- const block=(list,label)=>{const by=types.map(t=>[t,list.filter(x=>x.type===t&&ok(x))]).filter(([,l])=>l.length);
-  return by.map(([t,l])=>`<details open><summary><span class="g t-${LOOK[t][0]}" aria-hidden="true">${LOOK[t][1]}</span> ${PL[t]} (${l.length})</summary>${t==="document"?Object.entries(S.matters).map(([i,m])=>{const d=l.filter(x=>x.matter===i);return d.length?`<p class="small soft" style="margin:4px 0 0 6px">${esc(m.title)}</p>${d.map(row).join("")}`:""}).join(""):l.map(row).join("")}</details>`).join("")||`<p class="small soft">Nothing here${ftype!=="all"||fstale?" with these filters":""}.</p>`};
- const done=S.tasks.filter(t=>t.final&&(ftype==="all"||ftype==="work")&&(!fstale||t.outdated.length)).map(t=>({id:t.id,type:"work",title:t.title,outdated:t.outdated}));
- let h=`<form id="search" role="search"><label class="small" for="q">Search everything I may see</label><div class="row"><input type="search" id="q" value="${esc(q)}" style="flex:1;min-width:0"><button class="b alt">Search</button></div></form>
- <div class="filters" role="group" aria-label="Show only">${[["all","All"],...types.map(t=>[t,LOOK[t][1]+" "+PL[t]]),["work","★ Finished work"]].map(([k,l])=>`<button data-ftype="${k}" class="${ftype===k?"on":""}" aria-pressed="${ftype===k}">${esc(l)}</button>`).join("")}<button data-fstale="1" class="${fstale?"on":""}" aria-pressed="${fstale}">⚠ Needs review</button></div>`;
- if(hits){const l=hits.ids.map(thing).filter(Boolean).filter(x=>ok(x)||x.type==="work"&&(ftype==="all"||ftype==="work"));
-  return h+`<div class="row"><h3 style="margin:0">${l.length} result${l.length===1?"":"s"} for “${esc(hits.q)}”</h3><span class="sp"></span><button class="link small" data-clear="1">Clear</button></div>`+(["policy","skill","note","override","document","work"].map(t=>{const r=l.filter(x=>x.type===t);return r.length?`<h4>${LOOK[t][1]} ${T[t]} (${r.length})</h4>${r.map(row).join("")}`:""}).join("")||`<p class="small soft">Nothing found. You only search what you may see.</p>`)}
- h+=`<details class="grp" open><summary>Whole firm</summary>${block(all.filter(x=>x.scope==="organisation"))}</details>`;
- h+=`<details class="grp" open><summary>${esc(team())}</summary>${block(all.filter(x=>x.scope==="department"))}</details>`;
- h+=`<details class="grp" open><summary>Only me</summary>${block(all.filter(x=>x.scope==="personal"))}${done.length?`<details open><summary><span class="g t-work" aria-hidden="true">★</span> Finished work (${done.length})</summary>${done.map(row).join("")}</details>`:""}</details>`;
- h+=Object.entries(S.elsewhere).map(([d,c])=>`<p class="small soft">${esc(S.teams[d])} keeps ${Object.entries(c).map(([t,n])=>`${n} ${(n>1?PL[t]:T[t]).toLowerCase()}`).join(", ")} for its own team. You see the count only.</p>`).join("");
- return h}
+// ---------- My clients ----------
+function dots(c){const st=i=>c.status==="sent"||i<c.step?"d":i===c.step?"n":"";return `<ol aria-label="Progress" class="row" style="list-style:none;margin:0;padding:0;gap:14px;flex:1 1 380px">${STEPS.map((l,i)=>`<li class="row small mut" style="gap:6px"><span class="pdot ${st(i+1)}" aria-hidden="true"></span>${l}<span class="sr">${st(i+1)==="d"?" (done)":st(i+1)==="n"?" (now)":""}</span></li>`).join("")}</ol>`}
+function status(c){
+ const open=c.requests.filter(r=>r.decision===null).length;
+ if(c.status==="sent")return ["Sent. Finished.","Open",""];
+ if(c.step===1)return [c.facts.length?pl(c.asks.length,"question")+" still to ask the client":"Notes not checked yet","Open the notes","pri"];
+ if(c.step===2)return ["Draft ready for you to check","Check the draft","pri"];
+ if(c.step===3)return [open?pl(open,"change")+" waiting for you":"Waiting for the client's reply",open?"Review the changes":"Add the client's reply","pri"];
+ return ["Ready for the final check","Final check","pri"];
+}
+function home(){
+ const cs=Object.entries(W().clients), waiting=cs.filter(([,c])=>c.status!=="sent").length;
+ return `<h1>Hello, ${esc(me().name)}</h1><p class="mut" style="margin-bottom:24px">${cs.length?`${pl(waiting,"client file")} open. Pick up where you left off.`:me().role==="lead"?"You have no client files in this demo. Changes to our usual way wait for you under To approve.":"You have no client files in this demo."}</p>
+ <div style="display:flex;flex-direction:column;gap:14px">${cs.map(([id,c])=>{const [note,action,cls]=status(c),last=c.sent[c.sent.length-1];return `<div class="card row" style="padding:20px 22px;gap:20px">
+  <div style="flex:1 1 280px;min-width:0"><h2 style="font-size:17px">${esc(c.title)}</h2><p class="small mut">${esc(c.contact)} · ${last?`version ${last.v} sent ${esc(last.at.slice(0,10))}`:"not sent yet"}</p></div>
+  ${dots(c)}
+  <div style="flex:0 1 260px;display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="small mut">${esc(note)}</span><button class="btn ${cls}" data-do="open" data-k="${id}">${action}</button></div></div>`}).join("")}</div>
+ ${W().others?`<p class="small mut" style="margin-top:18px">Your colleagues have ${W().others} more client files. You see only your own.</p>`:""}
+ ${me().role==="lead"?`<p style="margin-top:28px"><button class="btn" data-do="reset">Reset the demo</button></p>`:""}`;
+}
 
-/* ---------- right: what was used, or the details of one item ---------- */
-function side(){const st=stg&&S.staged.find(x=>x.id===stg);if(st)return stagedCard(st);if(edit&&S.items[edit])return editForm(S.items[edit]);if(sel&&thing(sel))return details(sel);const t=tab==="task"&&S.tasks.find(x=>x.id===cur);if(t)return used(t);
- return `<div class="card"><h3>Details</h3><p class="soft">Choose an item in the library to see where it comes from and how it links to the rest. When you open a task, this side shows what it uses.</p>${keyRow()}</div>`}
-const keyRow=()=>`<div class="key">${Object.entries(LOOK).map(([t,[c,g]])=>`<span><span class="g t-${c}">${g}</span> ${T[t]}</span>`).join("")}<span>Solid card: supplied by the app</span><span><span class="claim">dashed</span> the AI's own report</span></div>`;
-function used(t){const d=t.draft,l=d?d.supplied:t.found;
- const cited=new Set(d?d.paragraphs.flatMap(p=>p.sources).map(s=>/^F\d+$/.test(s)?d.facts[+s.slice(1)-1]?.from:s):[]);
- const of=k=>l.filter(x=>x.type===k),on=k=>of(k).filter(x=>x.use).length;
- const facts=(d||t).facts||[],asked=S.items[t.skill]?.inputs?.length||0;
- const pack=[["need","Needed facts",`${facts.length} of ${asked}`,"doc",facts.length>0],["policy","Policy",on("policy"),"policy",on("policy")],["skill","Skill",on("skill"),"skill",on("skill")],["note","Shared notes",on("note"),"note",on("note")],["override","My changes",on("override"),"mine",on("override")],["document","Client file",on("document"),"doc",on("document")]];
- const card=x=>{const it=S.items[x.id]||{},c=cited.has(x.id),[k,g]=LOOK[x.type];
-  return `<div class="ev t-${k} ${x.use?"":"off"}" data-key="${x.id}"><div class="ev-h"><span class="g" aria-hidden="true">${g}</span><b>${esc(x.id)}</b><span>${esc(short(x.title,40))}</span><span class="sp"></span>${c?'<span class="claim">the AI cited this</span>':""}${x.outdated.length?'<span class="tag warn">Needs review</span>':""}</div>
-  <p class="small soft">${esc(x.why)}${x.scope!=="personal"?` · from ${names(x.by)}`:""} · version ${x.v} · ${esc(where(it)||"")}</p>
-  ${it.uses?.length?`<p class="small">Follows ${it.uses.map(u=>chip(u.id)).join("")}</p>`:""}${x.outdated.length?`<p class="small"><span class="tag warn">${x.outdated.map(p=>esc(p)+" changed after this was checked").join("; ")}</span></p>`:""}
-  <div class="row small">${!d&&!x.fixed?`<label><input type="checkbox" data-use="${x.id}" ${x.use?"checked":""}> Use</label>`:""}<button class="link" data-sel="${x.id}">Details</button></div></div>`};
- const lane=(id,label,list)=>{if(!list.length)return "";const top=d?list.filter(x=>cited.has(x.id)):list,rest=d?list.filter(x=>!cited.has(x.id)):[];
-  return `<div class="lane-h" id="lane-${id}">${label}</div>${top.map(card).join("")||`<p class="small soft">None of these was cited by the AI.</p>`}${rest.length?`<details><summary class="small">Supplied, not cited (${rest.length})</summary>${rest.map(card).join("")}</details>`:""}`};
- return `<div class="card"><h3>${d?"Supplied to the AI for this draft":"What will be used"}</h3><p class="small soft">Recorded by the app. ${d?"A dashed badge is the AI's own report, not its reasoning.":"Untick an item to leave it out."}</p>
- <div class="pack" role="group" aria-label="This task's pack">${pack.map(([j,lab,n,c,lit])=>`<button class="t-${c} ${lit?"":"dim"}" data-jump="${j}"><b>${esc(n)}</b>${esc(lab)}</button>`).join("")}</div>
- <p class="small soft">The legal desk has no saved test cases and no past exceptions.</p>
- ${lane("policy","Written policy",of("policy"))}${lane("skill","How we do it",[...of("skill"),...of("note"),...of("override")])}
- <div class="lane-h" id="lane-document">Client file${t.matter?`: ${esc(S.matters[t.matter]?.title||"")}`:""}</div>${of("document").map(card).join("")||'<p class="small soft">No client file chosen yet.</p>'}
- ${facts.length?`<div id="lane-need"><table><tr><th scope="col">Fact</th><th scope="col">Value</th><th scope="col">From</th></tr>${facts.map((f,i)=>`<tr><td><span class="g t-doc">▲</span> F${i+1} ${esc(f.label)}</td><td>${esc(f.value)}</td><td>${S.items[f.from]?chip(f.from,short(S.items[f.from].title,14)):"You"}</td></tr>`).join("")}</table></div>`:""}
- ${t.left_out.length?`<details><summary class="small">Left out (${t.left_out.length})</summary>${t.left_out.map(x=>`<p class="small">${esc(x.title)}. <span class="soft">${esc(x.why)}</span></p>`).join("")}</details>`:""}
- ${d?(d.hidden.length?`<p class="small" style="margin-top:8px">The AI saw these labels in place of private names: ${d.hidden.map(esc).join(", ")}</p>`:`<p class="small"><span class="tag warn">No names were hidden</span> in this client file.</p>`):""}
- <p class="small soft">“Supplied” is recorded by the app. “Cited” is the AI's own report. Neither is the AI's reasoning.</p>${keyRow()}</div>`}
-const links=(l,hid,one,many)=>(l.map(x=>chip(x.id)+amber(x)).join(" ")+(hid?`<p class="small soft">${hid} ${hid>1?many:one}</p>`:""))||`<span class="small soft">Nothing</span>`;
-function details(id){const x=thing(id),[k,g]=LOOK[x.type],t=tab==="task"&&S.tasks.find(y=>y.id===cur);
- const back=`<button class="link small" data-unsel="1">← ${t?"Back to what was used":"Close"}</button>`;
- if(x.type==="work")return `<div class="card t-work">${back}<h3 style="margin-top:6px"><span class="g">★</span> ${esc(x.title)}</h3><p class="small soft">Your finished work, approved ${esc(x.final?.at||"")}. Only you can see it.</p>${x.outdated.length?`<p class="tag warn">${x.outdated.map(esc).join(", ")} changed after it was approved</p>`:""}<p><button class="b alt" data-task="${x.id}">Open it</button></p></div>`;
- return `<div class="card t-${k}">${back}<div class="ev-h" style="margin-top:6px"><span class="g" aria-hidden="true">${g}</span><b>${esc(x.id)}</b><span class="tag">${T[x.type]}</span><span class="tag">Seen by: ${esc(where(x))}</span><span class="tag">Version ${x.v}</span>${amber(x)}</div>
- <h3 style="margin-top:6px">${esc(x.title)}</h3>
- ${x.outdated.length?`<div class="note small">${x.outdated.map(p=>`${esc(p)} (${esc(S.items[p]?.title||"a policy")}) changed after this was last checked.`).join(" ")}${x.may_check?` <button class="b alt" data-check="${x.id}">Still correct</button>`:""}</div>`:""}
- ${x.mine?.length?`<p class="note small">You have your own change to this skill: ${x.mine.map(o=>chip(o)).join("")} Your drafts use it, nobody else sees it.</p>`:""}
- ${x.type==="override"?`<p class="small">Your own steps for ${chip(x.of)}. Only you see and use them.</p>${x.behind?`<p class="note small">The team's skill changed to version ${S.items[x.of].v} after you made this. Check that your change still fits.</p>`:""}<h4>Your steps</h4><ol>${x.text.split("\n").map(l=>`<li>${esc(l)}</li>`).join("")}</ol><details><summary class="small">The team's steps when you made it (version ${x.base_v})</summary><pre>${esc(x.base_text)}</pre></details>`:""}
- ${x.description&&x.type!=="override"?`<p>${esc(x.description)}</p>`:""}${x.type==="skill"?`<h4>Steps</h4><ol>${x.text.split("\n").map(l=>`<li>${esc(l)}</li>`).join("")}</ol>${x.inputs.length?`<h4>Must be known before drafting</h4><ul>${x.inputs.map(n=>`<li>${esc(n.label)}: ${esc(n.question)}</li>`).join("")}</ul>`:""}`:x.type==="override"?"":`<pre>${esc(x.text)}</pre>`}
- <h4>Who made it</h4>${x.contributors.map(c=>`<p class="small" style="margin:0 0 2px"><b>${nm(c.who)}</b> <span class="soft">${esc(c.what.toLowerCase())} version ${c.v}, ${esc(c.at.slice(0,10))}</span></p>`).join("")}${x.approved_by?`<p class="small soft">Approved by ${nm(x.approved_by)}</p>`:""}
- ${x.type!=="document"?`<h4>Follows</h4>${links(x.uses,0)}${x.based_on.length||x.private_sources?`<h4>Learned from</h4>${links(x.based_on,x.private_sources,"private document that you cannot open","private documents that you cannot open")}`:""}`:""}
- <h4>Used by</h4>${links(x.used_by,x.used_by_hidden,"more that you cannot open","more that you cannot open")}
- ${x.history.length>1?`<h4>Earlier versions</h4>${x.history.slice(0,-1).reverse().map(h=>`<details><summary class="small">Version ${h.v}, by ${nm(h.by)}</summary><pre>${esc(h.text)}</pre></details>`).join("")}`:""}
- <div class="row" style="margin-top:10px">${x.type==="override"?`<button class="b alt" data-undo="${x.id}">${x.history.length>1?"Undo the last change":"Go back to the team's skill"}</button>`:""}${["skill","note","override"].includes(x.type)||x.may_change?`<button class="b alt" data-edit="${x.id}">Edit</button>`:""}${x.type==="policy"&&!x.may_change?`<span class="small soft">Only ${esc(leadOf(x.dept))} can change this policy.</span>`:""}</div></div>`}
-const leadOf=d=>Object.values(S.people).filter(p=>p.role==="lead"&&p.dept===d).map(p=>p.name).join(", ")||"the lead";
-const lines=x=>x.inputs.map(n=>n.label+": "+n.question).join("\n");
-function editForm(x){const[k,g]=LOOK[x.type],sk=x.type==="skill",own=sk&&x.mine?.length&&S.items[x.mine[0]],start=own?own.text:x.type==="policy"&&S.policy_update.id===x.id&&x.v===1?S.policy_update.text:x.text;
- return `<div class="card t-${k}"><button class="link small" data-do="cancelEdit">← Back to ${esc(x.id)}</button><h3 style="margin-top:6px"><span class="g" aria-hidden="true">${g}</span> Change ${esc(x.id)} · ${esc(x.title)}</h3>
- <p class="small soft">Nothing changes yet. First you see the difference and what it affects, then you decide.</p>${own?`<p class="note small">This starts from your own change ${esc(own.id)}. The difference is shown against the team's skill.</p>`:""}
- <label class="f"><span>${sk?"Steps, one on each line":"Text"}</span><textarea id="e_text" rows="9">${esc(start)}</textarea></label>
- ${sk?`<label class="f"><span>Must be known before drafting</span><textarea id="e_inputs" rows="4">${esc(lines(x))}</textarea><span class="small soft">One on each line, like this: Label: question</span></label>`:""}
- <div class="row"><button class="b" data-do="previewEdit">Preview the change</button><button class="b alt" data-do="cancelEdit">Cancel</button></div>
- ${x.type!=="policy"?`<p class="small" style="margin-top:10px"><button class="link" data-improve="${x.id}">Change the title or linked policies instead</button></p>`:""}</div>`}
-const HOW={mine:["Keep for me","If you keep it for yourself"],team:["Send to the lead","If you send it to the lead"],policy:["Save the new policy","If the policy is saved"]};
-const diffHtml=d=>`<div class="diff">${d.map(([o,t])=>o==="same"?esc(t):o==="add"?`<ins>${esc(t)}</ins>`:`<del>${esc(t)}</del>`).join(" ")}</div>`;
-function stagedCard(s){const x=S.items[s.target],[k,g]=LOOK[s.type],p=s.status==="sent"&&S.pending.find(q=>q.id===s.result);
- const state={staged:"Not saved yet",sent:p?{waiting:"Sent. Waiting for the lead",approved:"Sent and approved. It is live",declined:"Sent and declined: "+(p.reason||"")}[p.status]:"Sent to the lead",kept:"Kept for you. Your next drafts use it",saved:"Saved. "+(s.result?.length||0)+" item(s) now need review",discarded:"Discarded",undone:"Undone"}[s.status];
- return `<div class="card t-${k}" aria-labelledby="st-h"><button class="link small" data-do="closeStaged">← ${s.status==="staged"?"Back without deciding":"Close"}</button>
- <h3 id="st-h" style="margin-top:6px"><span class="g" aria-hidden="true">${g}</span> Change to ${esc(s.target)} · ${esc(s.title)}</h3>
- <p><span class="tag ${s.status==="staged"?"warn":s.status==="discarded"?"":"good"}">${esc(state)}</span> <span class="small soft">${s.source==="chat"?"Prepared from your chat message":"Prepared from your edit"} · from version ${s.base_v}${x&&x.v!==s.base_v?`, now version ${x.v}`:""}</span></p>
- ${s.note?`<p class="small"><span class="tag warn">The AI's note</span> “${esc(s.note)}” <span class="soft">The AI can only prepare a change. Only the buttons below save one.</span></p>`:""}
- <h4>${s.type==="skill"?"Steps":"Text"}: <ins>added</ins> <del>removed</del></h4>${diffHtml(s.diff)}
- ${s.inputs_diff.length?`<h4>Must be known before drafting</h4>${diffHtml(s.inputs_diff)}`:""}
- <h4>Checks by code</h4><ul class="checks">${s.checks.map(c=>`<li>${c.ok===true?"✓":c.ok===false?"✗":"–"} ${esc(c.text)}</li>`).join("")}</ul>
- ${s.status!=="staged"?"":Object.entries(s.effect).map(([h,l])=>`<h4>${HOW[h][1]}</h4><ul>${l.map(t=>`<li class="small">${esc(t)}</li>`).join("")}</ul>`).join("")}
- ${s.status==="staged"?`${s.why_not?`<p class="note small">${esc(s.why_not)}</p>`:""}<div class="row">${s.allowed.map((h,i)=>`<button class="b ${i?"alt":""}" data-confirm="${s.id}" data-how="${h}">${HOW[h][0]}</button>`).join("")}<button class="b alt" data-discard="${s.id}">Discard</button></div>`:""}</div>`}
+// ---------- One client ----------
+function client(){
+ const c=C();
+ const st=STEPS.map((l,i)=>{const n=i+1,cl=n===step?"now":n<step||c.status==="sent"?"done":"";return `<li><button class="plain ${cl}" data-do="step" data-n="${n}" ${n===step?'aria-current="step"':""}><span class="dot">${cl==="done"?"✓":n}</span><span class="sl">${l}</span></button></li>`}).join("");
+ return `<button class="link" data-do="go" data-v="home">← My clients</button>
+ <div class="row" style="align-items:baseline;gap:12px;margin:2px 0 18px"><h1>${esc(c.title)}</h1><span class="small mut">Client contact: ${esc(c.contact)}${c.status==="sent"?" · Finished":""}</span></div>
+ <ol aria-label="Steps" class="steps">${st}</ol>`+[s1,s2,s3,s4][step-1](c);
+}
 
-/* ---------- centre: do a task ---------- */
-function task(){const t=S.tasks.find(x=>x.id===cur);
- const list=`<div class="mytasks"><b class="small">My tasks</b><button class="b ${t?"alt":""}" data-do="new">New task</button>${S.tasks.map(x=>`<button class="pick ${x.id===cur?"on":""}" data-task="${x.id}" title="${esc(x.title)}">${esc(short(x.title,30))} <span class="tag ${{approved:"good",needs:"warn"}[x.status]||""}">${{needs:"Needs information",ready:"Ready",drafted:"To review",approved:"Approved"}[x.status]}</span>${amber(x)}</button>`).join("")}</div>`;
- if(!t)return list+`<div class="card"><h2>What do you need to do?</h2><p class="soft">Write it in your own words. The desk finds your documents, your team's skills and the firm's policies.</p>
- <textarea id="tasktext" rows="4" aria-label="Your task">${esc(text.task||"")}</textarea><p></p><div class="row"><button class="b" data-do="start">Find what I need</button></div><p></p><p class="small soft">Examples</p>${S.examples.map((x,i)=>`<p><button class="link" data-ex="${i}">${esc(x)}</button></p>`).join("")}</div>`;
- const k={needs:2,ready:3,drafted:4,approved:5}[t.status],steps=["Task","Knowledge and skill found","Missing information","Draft","Your review"];
- const bar=`<ol class="steps">${steps.map((s,i)=>`<li class="${i<k?"done":i===k?"now":""}" ${i===k?'aria-current="step"':""}>${i<k?"✓ ":""}${s}</li>`).join("")}</ol>`;
- const sk=S.items[t.skill];let mid=`<div class="card"><h2>${esc(t.title)}</h2>${t.title===t.text?"":`<p>${esc(t.text)}</p>`}
- <p>${sk?`<b>Skill:</b> ${chip(t.skill)} <span class="soft small">${esc(t.why)}</span>`:""}</p>${t.matter?`<p><b>Client file:</b> ${esc(S.matters[t.matter].title)}</p>`:""}
- ${t.status!=="approved"?`<details><summary>Change the skill or client file</summary><div class="row" style="margin-top:8px"><select id="chskill" aria-label="Skill">${Object.values(S.items).filter(x=>x.type==="skill").map(x=>`<option value="${x.id}" ${x.id===t.skill?"selected":""}>${esc(x.title)}</option>`).join("")}</select><select id="chmatter" aria-label="Client file">${Object.entries(S.matters).map(([i,m])=>`<option value="${i}" ${i===t.matter?"selected":""}>${esc(m.title)}</option>`).join("")}</select><button class="b alt" data-do="change">Use these</button></div></details>`:""}</div>`;
- if(t.needs.length)mid+=`<div class="card"><h2>Needed from you</h2><p class="soft">No draft is written until this is filled in.</p>${t.facts.length?`<p class="small">Already found: ${t.facts.map(f=>`${esc(f.label)} (${S.items[f.from]?esc(S.items[f.from].title):"from you"})`).join(", ")}</p>`:""}
- ${t.needs.map((n,i)=>`<fieldset data-need="${esc(n.key)}"><legend>${esc(n.question)}</legend><p class="small soft">${esc(n.reason)}</p>${n.options.map(o=>`<label><input type="radio" name="n${i}" value="${esc(o[0])}"> ${esc(o[1])}</label>`).join("")}${n.key[0]==="_"?(n.options.length?"":`<p>You have no client file yet. <button class="link" data-do="adddoc">Add a document</button></p>`):`<input type="text" class="w" aria-label="${esc(n.question)}" placeholder="${n.options.length?"Or write something else":"Your answer"}">`}</fieldset>`).join("")}
- <button class="b" data-do="supply">Continue</button></div>`;
- else if(t.status==="ready")mid+=`<div class="card"><h2>Everything needed is here</h2><p class="soft">Check “What will be used” on the right. You can leave items out. Only those items, your task and the facts go to the AI.</p><button class="b" data-do="draft">Write the draft</button></div>`;
- else if(t.draft)mid+=draftCard(t);
- return list+bar+mid}
-function draftCard(t){const d=t.draft,src=s=>{const f=/^F\d+$/.test(s)&&d.facts[+s.slice(1)-1];return f?`<span class="chip t-doc" data-key="${esc(f.from)}" data-tip="${esc(f.label+": "+f.value)}"><span aria-hidden="true">▲</span> ${esc(s)} · ${esc(f.label)}</span>`:chip(s,d.supplied.find(x=>x.id===s)?.title)};
- const old=t.outdated.length?`<div class="note">${t.outdated.map(p=>esc(S.items[p]?.title)).join(", ")} changed after this was written. ${t.final?`<button class="b alt" data-check="${t.id}">Still correct</button>`:"Draft it again."}</div>`:"";
- const body=`<h2>${esc(d.title)}</h2><p class="small soft">A draft for a lawyer to check. Under each paragraph are the sources that the AI cited (its own report).</p>${d.paragraphs.map(p=>`<div class="para"><p>${esc(p.text)}</p><div class="row small">${p.sources.map(src).join("")||(p.text.length>25?`<span class="tag warn">No source given</span>`:"")}</div></div>`).join("")}`;
- if(t.final)return `<div class="card">${old}<h2>Approved work</h2><p class="small soft">Approved by ${nm(t.final.by)} on ${esc(t.final.at)}. ${Math.round(t.final.changed*100)}% of the words were changed.${t.final.open_points.length?` Approved with ${t.final.open_points.length} point${t.final.open_points.length>1?"s":""} looked at.`:""}</p><pre>${esc(t.final.text)}</pre><button class="b alt" data-do="share">Share how I did this as a skill or note</button><p></p><details><summary>The AI's draft and its sources</summary>${body}</details></div>`;
- return `<div class="card">${old}${body}</div><div class="card"><h2>Your review</h2>${d.problems.length?`<p><b>Check these points</b></p><ul>${d.problems.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="tag good">The automatic checks found nothing to point out</p>`}${d.gaps.length?`<p><b>The AI says it could not find</b></p><ul>${d.gaps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
- <textarea id="final" rows="14" aria-label="Final text">${esc(text[t.id+d.at]??d.paragraphs.map(p=>p.text).join("\n\n"))}</textarea><p></p><p><label><input type="checkbox" id="looked"> I have checked every point the app raised</label></p><div class="row"><button class="b" data-do="approve">Approve</button><button class="b alt" data-do="draft">Draft again</button></div></div>`}
+function s1(c){
+ const editable=!c.sent.length, list=c.facts.length&&!showNotes;
+ const notes=list?`<ol style="margin:0;padding-left:26px;font-size:15px;line-height:1.6">${c.lines.map((l,i)=>`<li style="padding:3px 6px;border-radius:4px;${hl===i+1?"background:#FFF1B8":""}">${esc(l)}</li>`).join("")}</ol>
+   ${editable?`<p style="margin-top:12px"><button class="btn" data-do="editnotes">Edit the notes</button></p>`:""}`
+  :`<label for="notes" class="sr">Meeting notes</label><textarea id="notes" rows="10" ${editable?"":"disabled"} placeholder="Paste your notes or a transcript from the meeting.">${esc(txt.notes??c.notes)}</textarea>
+   <div class="row" style="margin-top:12px"><button class="btn pri" data-do="facts">Find the facts</button>${c.facts.length?`<button class="btn" data-do="cancelnotes">Cancel</button>`:""}</div>`;
+ const facts=c.facts.map(f=>`<button class="plain row" data-do="hl" data-n="${f.line}" style="gap:12px;padding:9px 8px;border-radius:6px;border-bottom:1px solid #EFEDE8;min-height:44px;flex-wrap:nowrap;${f.line&&hl===f.line?"background:#FFF8D6":""}">
+   <span class="mut" style="flex:0 0 100px;font-size:14px">${esc(f.label)}</span><span style="flex:1">${esc(f.value)}</span><span class="small mut" style="white-space:nowrap">${f.line?"line "+f.line:"you typed it"}</span></button>`).join("");
+ const asks=c.asks.map(a=>`<div style="padding:10px 0;border-bottom:1px solid #EFEDE8"><p style="font-weight:600">${esc(a.question)}</p><p class="small mut">Why: ${esc(a.why)}</p>
+   ${editable?`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><label class="sr" for="ans-${a.label}">Client's answer: ${esc(a.question)}</label><input type="text" id="ans-${a.label}" placeholder="Client's answer, if you have it">
+   <button class="btn" data-do="answer" data-l="${esc(a.label)}">Save</button></div>`:""}</div>`).join("");
+ return `<div class="cols">
+ <section class="card" style="flex:1 1 460px;min-width:0;padding:22px"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 class="lbl">Your notes from the meeting</h2>${list?`<span class="small mut">Click a fact to see its line</span>`:""}</div>${notes}</section>
+ <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:16px">
+  <section class="card" style="padding:22px"><h2 class="lbl" style="margin-bottom:10px">What the client told us</h2>
+   ${facts||`<p class="mut">No facts yet. Paste the notes and press Find the facts.</p>`}
+   ${c.dropped.length?`<details style="margin-top:10px" class="small"><summary class="mut" style="cursor:pointer">${pl(c.dropped.length,"fact")} from the AI left out, because the line it named does not say ${c.dropped.length===1?"it":"them"}</summary><ul>${c.dropped.map(d=>`<li>${esc(d.label)}: ${esc(d.value)} (line ${d.line||"?"})</li>`).join("")}</ul></details>`:""}</section>
+  ${c.facts.length?`<section class="card" style="padding:22px;${c.asks.length?"border-color:#E8C98A":""}"><h2 class="lbl" style="margin-bottom:4px;${c.asks.length?"color:#8A5A00":""}">Still to ask the client · ${c.asks.length}</h2>
+   ${c.asks.length?`<p class="small mut" style="margin-bottom:6px">Worked out by the app from what every shop lease summary needs. The draft can start; these parts will say "to be confirmed".</p>${asks}
+   <div class="row" style="margin-top:14px"><button class="btn" data-do="copyasks">Copy as an email to the client</button></div>`:`<p class="mut">Nothing. Everything the summary needs is known.</p>`}</section>`:""}
+  ${c.facts.length?`<div class="row" style="justify-content:flex-end">${c.paras.length?`<button class="btn pri" data-do="step" data-n="2">Go to the draft →</button>`:`<button class="btn pri" data-do="write">Write the first draft →</button>`}</div>`:""}
+ </div></div>`;
+}
 
-/* ---------- centre: what we know ---------- */
-function know(){const cols=[["personal","Only me"],["department",team()],["organisation","Whole firm"]],rows=[["policy","Policies"],["skill","Skills"],["note","Shared notes"],["override","My changes"],["document","Client documents"]];
- const all=Object.values(S.items);
- const cell=(t,s)=>{if((t==="document"||t==="override")&&s!=="personal")return `<span class="soft small">Never shared</span>`;if(t!=="document"&&t!=="override"&&s==="personal")return `<span class="soft small">–</span>`;
-  const l=all.filter(x=>x.type===t&&x.scope===s);if(t==="document")return Object.entries(S.matters).map(([i,m])=>`<p class="small soft" style="margin:0">${esc(m.title)}</p>${l.filter(x=>x.matter===i).map(x=>chip(x.id)).join("")}`).join("")||`<span class="soft small">None yet</span>`;
-  return l.map(x=>chip(x.id)+amber(x)).join("")||`<span class="soft small">None yet</span>`};
- const done=S.tasks.filter(t=>t.final);
- return `<div class="card know"><div class="row"><h2>What we know</h2><span class="sp"></span><button class="b alt" data-do="adddoc">Add a document</button><button class="b alt" data-do="newshare">Share a skill or note</button></div><p class="soft">Each column says who can see it.</p>
- <div class="tw"><table><tr><td style="width:130px"></td>${cols.map(c=>`<th scope="col">${esc(c[1])}</th>`).join("")}</tr>${rows.map(([t,l])=>`<tr><th scope="row"><span class="g t-${LOOK[t][0]}">${LOOK[t][1]}</span> ${l}</th>${cols.map(c=>`<td>${cell(t,c[0])}</td>`).join("")}</tr>`).join("")}
- <tr><th scope="row"><span class="g t-work">★</span> Finished work</th><td>${done.map(t=>chip(t.id)).join("")||`<span class="soft small">None yet</span>`}</td><td><span class="soft small">Never shared</span></td><td><span class="soft small">Never shared</span></td></tr></table></div>
- ${Object.entries(S.elsewhere).map(([d,c])=>`<p class="small soft" style="margin-top:12px">${esc(S.teams[d])} also keeps ${Object.entries(c).map(([t,n])=>`${n} ${(n>1?PL[t]:T[t]).toLowerCase()}`).join(", ")} for its own team.</p>`).join("")}</div>`}
+function chipHtml(ch,key,i){
+ const [name,col,bg]=KIND[ch.kind],o=open[key]===i;
+ const said=ch.kind==="client"&&ch.name.startsWith("Notes")?"Your notes say":ch.kind==="must"?"The firm rule says":ch.kind==="usual"?"Our usual way says":ch.kind==="check"?"Why this is marked":"What was asked";
+ return `<button class="plain chip" data-do="chip" data-key="${key}" data-i="${i}" aria-expanded="${o}" style="background:${bg};border:1px ${ch.solid?"solid":"dashed"} ${col}${o?`;box-shadow:0 0 0 2px ${col}`:""}"><b style="color:${col}">${name} · ${esc(ch.name)}</b><span>${esc(ch.basis)}</span></button>
+  ${o?`<div class="quote"><p class="small mut" style="margin-bottom:4px">${said}</p><p>“${esc(ch.quote)}”</p></div>`:""}`;
+}
+function paper(c){
+ return `<div class="paper">${c.paras.map((p,i)=>{const chs=p.chips.length?p.chips:[{kind:"check",name:"No source",quote:"Nothing the app gave the AI supports this paragraph. Check it before sending.",basis:"Check before sending",solid:true}];
+  const o=open["p"+i];
+  return `<div class="prow"><div class="ptext doc" style="${o!==undefined&&o!==null?`box-shadow:inset 4px 0 0 ${KIND[chs[o].kind][1]}`:""}">
+   ${i===0?`<p style="margin:18px 0;font-size:22px;font-weight:600">Lease summary for ${esc(c.title.split(" – ")[0])}</p>`:""}
+   <p><b>${p.n}. ${esc(p.title)}.</b> ${esc(p.text)}</p>${p.warn.map(x=>`<p class="warn">${esc(x)}</p>`).join("")}</div>
+   <div class="pside">${chs.map((ch,j)=>chipHtml(ch,"p"+i,j)).join("")}</div></div>`}).join("")}</div>`;
+}
+function legend(){return `<div class="legend" aria-label="What the colours mean">${["must","usual","client","you","check"].map(x=>`<span><i style="background:${KIND[x][1]}"></i>${KIND[x][0]}</span>`).join("")}<span class="mut">Solid border: the app found the words. Dashed: only the AI says so.</span></div>`}
 
-/* ---------- centre: review ---------- */
-function review(){const w=wait(),f=flagged(),o=oldWork(),past=S.pending.filter(p=>p.status!=="waiting"),mine=S.pending.filter(p=>p.by===S.me&&p.status==="waiting");
- const contribution=p=>`<div class="card"><h3>${esc(p.new.title)} <span class="tag">${T[p.new.type]}</span> <span class="tag">${p.item?"Improvement":"New"}</span></h3><p class="small soft">From ${nm(p.by)}. For: ${p.new.scope==="organisation"?"the whole firm":esc(S.teams[p.dept])}. No private names or copied sentences were found.${p.private_sources?` Based on ${p.private_sources} private document${p.private_sources>1?"s":""} that you cannot open.`:""}</p>
- ${p.before?`<details><summary>Text now</summary><pre>${esc(p.before)}</pre></details>`:""}${p.new.description?`<p>${esc(p.new.description)}</p>`:""}<pre>${esc(p.new.text)}</pre>${p.new.inputs.length?`<p class="small">Asks for: ${p.new.inputs.map(n=>esc(n.label)).join(", ")}</p>`:""}${p.new.uses.length?`<p class="small">Follows: ${p.new.uses.map(u=>chip(u)).join("")}</p>`:""}
- ${isLead()?`<div class="row"><button class="b" data-yes="${p.id}">Approve</button><input type="text" id="why_${p.id}" aria-label="Reason for declining" placeholder="Reason, if you decline"><button class="b alt" data-no="${p.id}">Decline</button></div>`:`<p><span class="tag warn">Waiting for the lead</span></p>`}</div>`;
- const yours=S.staged.filter(s=>s.status!=="discarded"),own=Object.values(S.items).filter(x=>x.type==="override");
- const yourCard=yours.length?`<div class="card"><h3>Your changes</h3>${yours.map(s=>{const p=S.pending.find(q=>q.id===s.result);return `<p>${chip(s.target)} <span class="tag ${s.status==="staged"?"warn":"good"}">${s.status==="staged"?"Not saved yet":s.status==="sent"?(p?{waiting:"Waiting for the lead",approved:"Approved",declined:"Declined"}[p.status]:"Sent"):s.status==="saved"?"Saved":s.status==="kept"?"Kept for you":esc(s.status)}</span> <span class="small soft">${esc(s.at)}${p?.reason?" · "+esc(p.reason):""}</span> <button class="link small" data-stg="${s.id}">Show</button></p>`}).join("")}</div>`:"";
- const ownCard=own.length?`<div class="card"><h3>My changes to skills</h3><p class="small soft">Only you see these. Your drafts use them.</p>${own.map(o=>`<div class="ev t-mine">${chip(o.id)} for ${chip(o.of)} <span class="small soft">version ${o.v}</span>${o.behind?` <span class="tag warn">The team's skill changed since</span>`:""}<div class="row" style="margin-top:6px"><button class="b alt" data-edit="${o.id}">Edit</button><button class="b alt" data-undo="${o.id}">${o.history.length>1?"Undo the last change":"Go back to the team's skill"}</button></div></div>`).join("")}</div>`:"";
- return ownCard+yourCard+`<div class="row" style="margin-bottom:12px"><h2>Review</h2><span class="sp"></span>${isLead()?`<button class="b alt" data-do="reset">Reset demo</button>`:""}</div>
- ${f.length+o.length?`<div class="card"><h3>Affected by a policy change</h3>${f.map(x=>`<div class="ev t-${LOOK[x.type][0]}">${chip(x.id)} <span class="tag">${T[x.type]}</span><br><span class="small soft">${x.outdated.map(p=>esc(S.items[p].title)).join(", ")} changed</span><div class="row" style="margin-top:6px"><button class="b alt" data-check="${x.id}">Still correct</button><button class="b alt" data-improve="${x.id}">Change it</button></div></div>`).join("")}${o.map(t=>`<div class="ev t-work">${chip(t.id)} <span class="tag">Your work</span><br><span class="small soft">${t.outdated.map(p=>esc(S.items[p].title)).join(", ")} changed</span></div>`).join("")}</div>`:""}
- ${(isLead()?w:mine).map(contribution).join("")}${f.length+o.length+(isLead()?w:mine).length?"":`<div class="card">Nothing is waiting.</div>`}
- ${past.length?`<div class="card"><h3>Decided</h3>${past.map(p=>`<p>${esc(p.new.title)}, from ${nm(p.by)} <span class="tag ${p.status==="approved"?"good":"bad"}">${p.status}</span> ${esc(p.reason)}</p>`).join("")}</div>`:""}`}
+function s2(c){
+ if(!c.paras.length)return `<div class="card" style="padding:24px"><p style="margin-bottom:12px">No draft yet.</p>${c.facts.length?`<button class="btn pri" data-do="write">Write the first draft</button>`:`<button class="btn" data-do="step" data-n="1">Find the facts in your notes first</button>`}</div>`;
+ const mine=c.requests.filter(r=>r.by==="you"&&r.decision===null),last=c.sent[c.sent.length-1];
+ return `<div style="margin-bottom:12px"><p class="small mut" style="margin-bottom:6px">Version ${c.version}${last?` · version ${last.v} was sent to the client`:" · written from your notes, our usual way and the firm's rules"}</p>${legend()}</div>
+ ${mine.length?`<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px"><p style="font-weight:600">The change you asked for</p>${mine.map(r=>reqCard(c,r)).join("")}</div>`:""}
+ ${paper(c)}
+ ${c.status==="sent"?"":`<div class="card bar row"><label for="ask" class="sr">Ask for a change</label>
+  <input type="text" id="ask" style="flex:1 1 360px;min-width:0" placeholder="Ask for a change, for example “make the repairs part shorter”" value="${esc(txt.ask||"")}">
+  <button class="btn" data-do="ask">Suggest the change</button>
+  ${c.sent.length?`<button class="btn pri" data-do="step" data-n="3">Client's changes →</button>`:`<button class="btn pri" data-do="send">Send to the client for comments →</button>`}
+  <p class="small mut" style="flex-basis:100%">A change you ask for comes back as a marked-up suggestion. Nothing changes until you accept it.</p></div>`}`;
+}
 
-/* ---------- centre: chat ---------- */
-const CMDS=[["/find ","Search everything you may see"],["/open ","Open an item, for example /open P5"],["/why ","Why an item was used for this task, for example /why P5"],["/change ","Open the edit form for an item"],["/mine","Your own changes to skills"],["/help","What you can type"]];
-let pal=[],palAt=0;
-function chatCard(){const log=S.chat.map(m=>`<div class="msg ${m.by==="you"?"you":"desk"}"><div class="bub">${m.by==="you"?"":`<span class="tag ${m.kind==="ai"?"warn":"good"}">${m.kind==="ai"?"The AI's answer. Check it":"From the records"}</span><br>`}${esc(m.text)}${m.chips?.length?`<div>${m.chips.map(c=>chip(c)).join("")}</div>`:""}${m.staged?`<div style="margin-top:4px"><button class="b alt" data-stg="${esc(m.staged)}">Show the proposed change</button></div>`:""}</div></div>`).join("");
- return `<div class="card"><h2 id="chat-h">Ask the desk</h2><p class="small soft">Ask for a change in your own words, or type / for commands. Nothing is changed here: a change is shown to you first, and you decide.</p>
- <div class="chat-log" id="chatlog" role="log" aria-live="polite" aria-labelledby="chat-h">${log||`<p class="small soft">No messages yet. Try “/find letter”, or “/why” and an ID on a drafted task, or describe in your own words what should change in a skill.</p>`}</div>
- <form id="chatform" class="row"><input type="text" id="chatin" role="combobox" aria-expanded="false" aria-controls="palette" aria-autocomplete="list" aria-label="Message to the desk" autocomplete="off" style="flex:1;min-width:0" value="${esc(text.chat||"")}"><button class="b">Send</button></form>
- <ul class="palette" id="palette" role="listbox" aria-label="Commands" hidden></ul></div>`}
-function palette(){const i=$("#chatin"),l=$("#palette");if(!i||!l)return;const v=i.value;pal=v.startsWith("/")&&!v.includes(" ")?CMDS.filter(c=>c[0].trim().startsWith(v)):[];palAt=Math.min(palAt,Math.max(0,pal.length-1));
- l.hidden=!pal.length;i.setAttribute("aria-expanded",String(!!pal.length));l.innerHTML=pal.map((c,k)=>`<li id="cmd-${k}" role="option" class="${k===palAt?"act":""}" aria-selected="${k===palAt}" data-cmd="${k}"><b>${esc(c[0].trim())}</b> <span class="soft">${esc(c[1])}</span></li>`).join("");
- if(pal.length)i.setAttribute("aria-activedescendant","cmd-"+palAt);else i.removeAttribute("aria-activedescendant")}
-function usePal(k){const i=$("#chatin");i.value=pal[k][0];text.chat=i.value;pal=[];palette();i.focus()}
-async function sendChat(){const v=$("#chatin").value.trim();if(!v)return;text.chat="";
- const j=await post("chat",{text:v,task:tab==="task"?cur:null},v.startsWith("/")?"Looking it up":"The AI is reading your message");
- if(!j){text.chat=v;draw();return}const r=j.reply;
- if(r.open){sel=r.open;edit=null;stg=null}if(r.edit){edit=r.edit;sel=r.edit;stg=null}if(r.staged)stg=r.staged;if((r.open||r.edit||r.staged)&&innerWidth<1200)pane="used";
- await load();$("#chatin")?.focus()}
-document.addEventListener("input",e=>{if(e.target.id==="chatin"){text.chat=e.target.value;palAt=0;palette()}});
-document.addEventListener("keydown",e=>{if(e.target.id!=="chatin"||!pal.length)return;
- if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();palAt=(palAt+(e.key==="ArrowDown"?1:pal.length-1))%pal.length;palette()}
- else if(e.key==="Enter"||e.key==="Tab"){e.preventDefault();usePal(palAt)}else if(e.key==="Escape"){pal=[];$("#palette").hidden=true;e.target.setAttribute("aria-expanded","false");e.target.removeAttribute("aria-activedescendant")}});
-document.addEventListener("mousedown",e=>{const li=e.target.closest("[data-cmd]");if(li){e.preventDefault();usePal(+li.dataset.cmd)}});
+function diffHtml(d){return d.map(([op,t])=>op==="same"?esc(t)+" ":op==="del"?`<del>${esc(t)}</del> `:`<ins>${esc(t)}</ins> `).join("")}
+function reqCard(c,r){
+ const d=r.decision,ed=editing[r.id]!==undefined,bad=d===null&&r.conflicts.length;
+ const body=d===null?(ed?`<label class="sr" for="ed-${r.id}">Edit the new text</label><textarea id="ed-${r.id}" rows="3" class="doc" style="font-size:16px">${esc(editing[r.id])}</textarea>`:diffHtml(r.diff)):esc(d==="yes"?r.final:r.before||"(no new paragraph)");
+ const stat=d===null?(bad?["Breaks a firm rule","#9F1239"]:["Waiting for you","#8A5A00"]):d==="yes"?["Accepted","#14532D"]:["Kept as it was","#5B616B"];
+ return `<article class="card" style="padding:18px 20px;${bad?"border-color:#FDA4AF":""}">
+  <div class="row" style="justify-content:space-between"><h3>${esc(r.ask)}</h3><span class="small" style="font-weight:600;color:${stat[1]}">${stat[0]}</span></div>
+  <p class="small mut">${r.by==="client"?`From the client, round ${r.round}`:"You asked"} · ${r.para?`paragraph ${r.para}, ${esc(r.para_title)}`:`new paragraph, ${esc(r.para_title)}`}</p>
+  <div class="doc" style="margin-top:8px;font-size:16px;line-height:1.6">${body}</div>
+  ${bad?`<div class="warn" style="font-size:14px"><b>Can't accept as asked.</b> ${r.conflicts.map(esc).join(" ")} (Checked by the app.)</div>`:""}
+  ${d===null?`<div class="row" style="margin-top:14px">${ed?`<button class="btn pri" data-do="choose" data-r="${r.id}" data-how="yes" data-ed="1">Accept the edited text</button><button class="btn" data-do="noedit" data-r="${r.id}">Cancel</button>`
+   :`${bad?"":`<button class="btn pri" data-do="choose" data-r="${r.id}" data-how="yes">Accept</button>`}<button class="btn ${bad?"pri":""}" data-do="edit" data-r="${r.id}">Edit</button>`}
+   <button class="btn" data-do="choose" data-r="${r.id}" data-how="no">${bad?"Keep as it was":"Reject"}</button></div>`
+  :c.status==="sent"?"":`<div class="row" style="margin-top:10px"><button class="btn" data-do="choose" data-r="${r.id}" data-how="undo">Undo</button></div>`}
+ </article>`;
+}
 
-/* ---------- forms ---------- */
-function formPage(){const F=(id,l,h,v="")=>`<label class="f"><span>${l}</span><input type="text" class="w" id="${id}" value="${esc(v)}">${h?`<span class="small soft">${h}</span>`:""}</label>`,A=(id,l,h,v="",r=6)=>`<label class="f"><span>${l}</span><textarea id="${id}" rows="${r}">${esc(v)}</textarea>${h?`<span class="small soft">${h}</span>`:""}</label>`;
- if(form.doc)return `<div class="card"><h2>Add a document</h2><p class="soft">Only you can see it. It is never shared.</p>${F("f_title","Title","")}<label class="f"><span>Client file</span><select id="f_matter"><option value="">New client file</option>${Object.entries(S.matters).map(([i,m])=>`<option value="${i}">${esc(m.title)}</option>`).join("")}</select></label>${F("f_new","Name of the new client file","Leave empty if you chose one above.")}${A("f_text","Text","Lines such as “Amount owed: Rs 10,000” are found automatically.","",8)}<label class="f"><span>Or read a text file</span><input type="file" id="f_file" accept=".txt,.md"></label>${F("f_hide","Private names to hide from the AI","Separate them with ; for example: Blue Door Ltd; 14 Hill Street. Names not listed here are sent as they are.")}<button class="b" data-do="savedoc">Save</button></div>`;
-  const x=form.item?S.items[form.item]:null,k=x?x.type:form.kind||"skill",old=x||{title:"",description:"",text:"",inputs:[],uses:[],based_on:[]},pol=Object.values(S.items).filter(i=>i.type==="policy"),docs=Object.values(S.items).filter(i=>i.type==="document");
- return `<div class="card"><h2>${x?"Improve “"+esc(x.title)+"”":"Share a skill or note"}</h2><p class="soft">Describe the method, not the client. The app checks for private names and copied sentences, then the team's lead decides. ${x?"The people who made it stay named.":"Your name stays on it."}</p>
- ${x?"":`<p class="row"><label><input type="radio" name="kind" value="skill" ${k==="skill"?"checked":""}> Skill, steps for a task</label><label><input type="radio" name="kind" value="note" ${k==="note"?"checked":""}> Note, something useful to know</label></p>`}
- ${F("f_title","Title","",old.title)}${k==="skill"?F("f_desc","When to use it","",old.description):""}${A("f_text",k==="skill"?"Steps, one on each line":"Text","",old.text)}
- ${k==="skill"?A("f_inputs","Facts that must be known first","One on each line, like this: Amount owed: What exact amount is unpaid?",old.inputs.map(n=>n.label+": "+n.question).join("\n"),4):""}
- <fieldset style="border-color:var(--line)"><legend>Policies it follows</legend>${pol.map(p=>`<label><input type="checkbox" data-uses="${p.id}" ${old.uses.some(u=>u.id===p.id)?"checked":""}> ${esc(p.title)}</label>`).join("")}</fieldset>
- ${docs.length&&!x?`<fieldset style="border-color:var(--line)"><legend>Learned from</legend><p class="small soft">Others see only how many, never the title or text.</p>${docs.map(p=>`<label><input type="checkbox" data-based="${p.id}"> ${esc(p.title)}</label>`).join("")}</fieldset>`:""}
- ${x?"":`<label class="f"><span>Who may use it</span><select id="f_scope"><option value="department">${esc(team())}</option><option value="organisation">Whole firm</option></select></label>`}<button class="b" data-do="sendshare">Send to the lead</button></div>`}
+function s3(c){
+ if(!c.sent.length)return `<div class="card" style="padding:24px"><p style="margin-bottom:12px">Send the draft to the client first. Their reply comes here.</p><button class="btn" data-do="step" data-n="2">Go to the draft</button></div>`;
+ const reqs=c.requests.filter(r=>r.by==="client"),open=c.requests.filter(r=>r.decision===null).length,last=[...c.messages].reverse().find(m=>m.by==="client");
+ const done=reqs.filter(r=>r.decision!==null).length;
+ const paste=c.status==="sent"||open?"":`<label for="reply" class="lbl" style="display:block;margin-bottom:8px">${last?"Another reply from the client":"Paste the client's reply"}</label>
+   <textarea id="reply" rows="6" placeholder="Paste the client's email here.">${esc(txt.reply||"")}</textarea>
+   <div class="row" style="margin-top:12px"><button class="btn pri" data-do="reply">Find the changes</button>${c.sample_reply&&!last?`<button class="btn" data-do="sample">Use the sample reply</button>`:""}</div>`;
+ return `<div class="cols">
+ <section class="card" style="flex:1 1 320px;min-width:0;padding:20px">
+  ${last?`<h2 class="lbl" style="margin-bottom:8px">Email from the client · round ${last.round}</h2><p class="small mut" style="margin-bottom:10px">${esc(c.contact)} · ${esc(last.at)}</p>
+  <p style="white-space:pre-line;color:#2C3036">${esc(last.text)}</p><p class="small mut" style="margin:14px 0 ${paste?"18px":"0"}">The AI found ${pl(last.found,"change")} in this email. Check that none is missing.</p>`:""}${paste}
+ </section>
+ <div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
+  ${reqs.length?`<p><b>${done} of ${reqs.length} decided.</b> <span class="mut">Each change is a marked-up suggestion. The draft changes only when you accept.</span></p>${reqs.map(r=>reqCard(c,r)).join("")}`:`<p class="mut">No changes from the client yet.</p>`}
+  ${reqs.length&&!open?`<div class="row" style="justify-content:flex-end"><button class="btn pri" data-do="step" data-n="4">Go to the final check →</button></div>`:""}
+ </div></div>`;
+}
 
-/* ---------- actions ---------- */
-const go=t=>{tab=t;flash=null;pane="work";draw();scrollTo(0,0)},val=i=>$("#"+i)?.value||"";
+function s4(c){
+ if(!c.paras.length)return `<div class="card" style="padding:24px"><p>There is no draft yet.</p></div>`;
+ const last=c.sent[c.sent.length-1];
+ return `<div class="cols">
+ <section class="card" style="flex:1 1 520px;min-width:0;padding:22px">
+  <h2 class="lbl" style="margin-bottom:12px">${c.status==="sent"?`Version ${last.v} was sent on ${esc(last.at)}`:`Before you send version ${c.version}`}</h2>
+  ${c.checks.map(x=>`<div class="check"><span class="mark ${x.ok?"ok":"wait"}" aria-hidden="true">${x.ok?"✓":"!"}</span><div><p>${esc(x.text)}<span class="sr">${x.ok?": done":": needs a look"}</span></p><p class="small mut">${esc(x.sub)}</p></div></div>`).join("")}
+  <div class="row" style="margin-top:18px"><button class="btn ${c.status==="sent"?"pri":""}" data-do="download">Download for Word</button>${c.status==="sent"?"":`<button class="btn pri" data-do="final">Send the final version</button>`}</div>
+  <p class="small mut" style="margin-top:10px">The checks point you to things to look at. They do not prove the rest is right.</p>
+ </section>
+ ${W().asking.map(a=>`<section class="card" style="flex:1 1 360px;min-width:0;padding:22px;background:#FFFCF6;border-color:#EAD9B8">
+  <p class="lbl" style="color:#8A5A00;margin-bottom:8px">Clients keep asking for this</p>
+  <p style="font-size:16px"><b>${a.count} clients</b> asked for a change about the ${esc(a.topic)}, and their lawyer accepted it.</p>
+  <p class="small mut" style="margin-top:4px">${a.who.map(esc).join(", ")}</p>
+  <p class="small" style="margin-top:12px">Our usual way, step ${a.step}, says: <span class="doc">“${esc(a.text)}”</span></p>
+  <label for="sug-${a.topic}" class="small mut" style="display:block;margin-top:10px">How should step ${a.step} read?</label>
+  <textarea id="sug-${a.topic}" rows="2" class="doc">${esc(txt["sug-"+a.topic]??a.text)}</textarea>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-do="suggest" data-t="${a.topic}">Suggest it to ${esc(W().lead)}</button></div>
+  <p class="small mut" style="margin-top:8px">Nothing changes for the team until ${esc(W().lead)} approves.</p></section>`).join("")}
+ </div>`;
+}
+
+// ---------- To approve ----------
+function approvals(){
+ const a=W().approvals;
+ return `<h1>To approve</h1><p class="mut" style="margin-bottom:22px">Changes to our usual way. Only the team lead${W().lead?` (${esc(W().lead)})`:""} decides.</p>
+ ${a.length?"":`<div class="card" style="padding:20px">${me().role==="lead"?"Nothing is waiting for you.":`Nothing yet. When you suggest a change, it shows here until ${esc(W().lead||"the lead")} decides.`}</div>`}
+ <div style="display:flex;flex-direction:column;gap:14px;max-width:880px">${a.map(x=>`<article class="card" style="padding:22px">
+  <div class="row" style="justify-content:space-between"><h2>${esc(x.why)}</h2><span class="small mut">Suggested by ${esc(x.by)} · ${esc(x.at)}</span></div>
+  <p class="doc" style="margin:14px 0;font-size:16px;line-height:1.6;padding:12px 14px;background:#FBFAF7;border-radius:8px;white-space:pre-line">${diffHtml(x.diff)}</p>
+  <p class="small mut">Not tested on earlier leases: the desk has no saved leases to test on yet. The firm's rules are still checked on every draft.</p>
+  ${x.status==="waiting"?(x.may_decide?`<div class="row" style="margin-top:16px"><button class="btn pri" data-do="decide" data-id="${x.id}" data-yes="1">Approve for the team</button><button class="btn" data-do="decide" data-id="${x.id}">Not now</button></div>`
+   :`<p style="margin-top:14px">Waiting for ${esc(W().lead)}. Only the team lead can approve.</p>`)
+   :`<p style="margin-top:14px;font-weight:600;color:${x.status==="approved"?"#14532D":"#5B616B"}">${x.status==="approved"?"Approved. Everyone's next drafts use it.":"Not now."}</p>`}
+ </article>`).join("")}</div>`;
+}
+
+// ---------- Our usual way ----------
+function guide(){
+ const u=W().usual;
+ return `<h1>Our usual way</h1><p class="mut" style="margin-bottom:22px">How the ${esc(S.teams[me().dept].toLowerCase())} writes a shop lease summary. The AI follows these steps. The firm's rules always win.</p>
+ <div class="cols"><section class="card" style="flex:2 1 520px;min-width:0;padding:24px 28px"><h2>${esc(u.title)}</h2><p class="small mut" style="margin:2px 0 14px">Version ${u.v}${u.approved_by?` · last approved by ${esc(u.approved_by)}`:""}</p>
+  <ol class="doc" style="margin:0;padding-left:22px;font-size:16px;line-height:1.55">${u.steps.map(s=>`<li style="padding:8px 0;border-bottom:1px solid #EFEDE8">${esc(s)}</li>`).join("")}</ol>
+  <h3 style="margin-top:20px" class="lbl">History</h3><ul class="small" style="padding-left:18px;margin:8px 0 0">${u.history.map(h=>`<li>Version ${h.v}: ${esc(h.what.toLowerCase())} by ${esc(h.who)}, ${esc(h.at)}</li>`).join("")}</ul></section>
+ <div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px">
+  <section class="card" style="padding:20px;border-top:4px solid var(--must)"><h2 style="font-size:16px;margin-bottom:10px">Must follow · firm rules</h2>${W().rules.map(r=>`<p style="font-size:14px;margin-bottom:8px"><b>${esc(r.title)}.</b> ${esc(r.text)}</p>`).join("")}<p class="small mut">Checked by the app on every draft and every change.</p></section>
+  ${u.mine?`<section class="card" style="padding:20px"><h2 style="font-size:16px;margin-bottom:6px">Just for me</h2><p class="small" style="white-space:pre-line">${esc(u.mine)}</p></section>`:""}
+ </div></div>`;
+}
+
+// ---------- events ----------
+function download(){
+ const c=C(),title="Lease summary for "+c.title.split(" – ")[0];
+ const html=`<html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body style="font-family:Georgia,serif"><h1>${esc(title)}</h1>${c.paras.map(p=>`<p><b>${p.n}. ${esc(p.title)}.</b> ${esc(p.text)}</p>`).join("")}<p><i>Draft for a lawyer to check. Fictional client.</i></p></body></html>`;
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"application/msword"}));a.download=title.replace(/[^\w ]+/g,"")+".doc";a.click();
+}
 const DO={
- new(){cur=null;sel=null;go("task")},
- async start(){text.task=val("tasktext");const j=await run("start",{text:text.task},"Finding your skill and knowledge");if(j){cur=j.id;sel=null;text.task="";draw()}},
- supply(){const a={};$$("[data-need]").forEach(f=>{const v=f.querySelector("input[type=text]")?.value.trim()||f.querySelector("input:checked")?.value;if(v)a[f.dataset.need]=v});if(!Object.keys(a).length){flash=["err","Please answer at least one question."];return draw()}return run("supply",{id:cur,answers:a},"Saving")},
- change(){return run("supply",{id:cur,answers:{_skill:val("chskill"),_matter:val("chmatter")}},"Looking again")},
- draft(){return run("draft",{id:cur},"The AI is writing the draft")},
- approve(){const t=S.tasks.find(x=>x.id===cur);text[t.id+t.draft.at]=val("final");return run("approve",{id:cur,text:val("final"),looked:$("#looked").checked},"Saving","Approved and saved. Only you can see it.")},
- adddoc(){form={doc:1};go("form")},newshare(){form={kind:"skill"};go("form")},share(){form={kind:"skill"};go("form")},
- async savedoc(){if(await post("add_document",{title:val("f_title"),text:val("f_text"),matter:val("f_matter"),matter_title:val("f_new"),hide:val("f_hide")},"Saving")){tab="know";flash=["ok","Saved. Only you can see it."];await load()}else note()},
- async sendshare(){const k=form.item?undefined:$("[name=kind]:checked").value;if(await post("contribute",{item:form.item,kind:k,title:val("f_title"),description:val("f_desc"),text:val("f_text"),inputs:val("f_inputs"),scope:val("f_scope")||"department",uses:$$("[data-uses]:checked").map(x=>x.dataset.uses),based_on:$$("[data-based]:checked").map(x=>x.dataset.based)},"Checking for private information")){tab="review";flash=["ok","Sent to the lead. It is not live yet."];await load()}else note()},
- async previewEdit(){const id=edit,b={id,text:val("e_text")};if($("#e_inputs"))b.inputs=val("e_inputs");const j=await post("preview",b,"Working out what it changes");if(j){stg=j.id;edit=null;await load()}else{note();sidenote()}},
- cancelEdit(){edit=null;draw()},closeStaged(){stg=null;draw()},
- async reset(){if(confirm("Delete all tasks, documents and shared skills added on this legal desk?")){cur=null;sel=null;text={};await run("reset",{},"Resetting","The legal desk is back to its start.")}}};
-async function confirmIt(id,how){const j=await post("confirm",{id,as:how},"Saving");if(!j){draw();return}await load();const s=S.staged.find(x=>x.id===id);
- flash=["ok",{team:"Sent to the lead. Nothing changes until they approve it.",mine:"Kept for you. Only your next drafts use it.",policy:`Saved. ${s?.result?.length||0} item(s) that depend on it now need a review.`}[how]];draw()}
-function sidenote(){$("#used").insertAdjacentHTML("afterbegin",`<div class="note err" role="alert">${esc(flash[1])}</div>`)}
-function note(){$$("#main>.note").forEach(n=>n.remove());$("#main").insertAdjacentHTML("afterbegin",`<div class="note err" role="alert">${esc(flash[1])}</div>`);scrollTo(0,0)} /* keeps what was typed */
-function pick(id){sel=id;if(innerWidth<1200)pane="used";draw();const el=$(`#used`);if(el)el.scrollTop=0}
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||busy)return;const d=b.dataset;
- if(d.tab)go(d.tab);else if(d.pane){pane=d.pane;draw()}else if(d.sel){const x=thing(d.sel);if(!x){flash=["err","That item was not found."];return draw()}edit=null;stg=null;pick(d.sel)}else if(d.unsel){sel=null;draw()}
- else if(d.task){cur=d.task;sel=null;go("task")}else if(d.ex){$("#tasktext").value=S.examples[d.ex];$("#tasktext").focus()}
- else if(d.ftype){ftype=d.ftype;draw()}else if(d.fstale){fstale=!fstale;draw()}else if(d.clear){hits=null;q="";draw()}
- else if(d.jump){const el=$("#lane-"+d.jump);if(el)el.scrollIntoView({block:"start"})}
- else if(d.check)run("still_correct",{id:d.check},"Saving","Marked as still correct.");else if(d.improve){form={item:d.improve};go("form")}else if(d.edit){edit=d.edit;sel=d.edit;stg=null;if(innerWidth<1200)pane="used";draw();$("#e_text")?.focus()}
- else if(d.undo)run("undo_mine",{id:d.undo},"Undoing","Undone. Your next drafts use the version shown now.").then(()=>{stg=null;edit=null;draw()})
- else if(d.stg){stg=d.stg;if(innerWidth<1200)pane="used";draw()}
- else if(d.confirm)confirmIt(d.confirm,d.how);else if(d.discard)run("discard",{id:d.discard},"Discarding","Discarded. Nothing was changed.").then(()=>{stg=null;draw()})
- else if(d.yes)run("decide",{id:d.yes,yes:true},"Saving","Approved. It is live now.");else if(d.no)run("decide",{id:d.no,yes:false,reason:val("why_"+d.no)},"Saving","Declined.");else if(d.do)DO[d.do]()});
-document.addEventListener("change",async e=>{const t=e.target;if(t.id==="who"){who=t.value;cur=null;sel=null;edit=null;stg=null;flash=null;text={};hits=null;q="";if(tab==="form")tab="know";load()}
- else if(t.dataset.use)run("supply",{id:cur,off:$$("[data-use]").filter(x=>!x.checked).map(x=>x.dataset.use)},"Saving");else if(t.name==="kind"){form.kind=t.value;draw()}
- else if(t.id==="f_file"&&t.files[0])$("#f_text").value=await t.files[0].text()});
-document.addEventListener("submit",async e=>{if(e.target.id==="chatform"){e.preventDefault();return sendChat()}if(e.target.id!=="search")return;e.preventDefault();q=$("#q").value.trim();if(!q){hits=null;return draw()}const j=await post("find",{q},"Searching");if(j)hits={q,ids:j.ids};pane="lib";draw()});
-/* linked views: hovering or focusing one item lights it up in every pane */
-function tip(el){const t=$("#tip");if(!el||!el.dataset.tip){t.style.display="none";return}t.textContent=el.dataset.tip;t.style.display="block";const r=el.getBoundingClientRect();t.style.left=Math.max(4,Math.min(r.left,innerWidth-330))+"px";t.style.top=(r.bottom+6+t.offsetHeight>innerHeight?r.top-t.offsetHeight-6:r.bottom+6)+"px"}
-function lite(k,on){if(!k)return;$$("[data-key]").forEach(x=>x.classList.toggle("lit",on&&x.dataset.key===k))}
-for(const[on,off]of[["mouseover","mouseout"],["focusin","focusout"]]){
- document.addEventListener(on,e=>{const el=e.target.closest?.("[data-key],[data-tip]");if(!el)return;tip(el);lite(el.dataset.key,true)});
- document.addEventListener(off,e=>{const el=e.target.closest?.("[data-key],[data-tip]");if(!el)return;tip(null);lite(el.dataset.key,false)})}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")tip(null)});
+ go:e=>{view=e.dataset.v;flash=null;draw();scrollTo(0,0)},
+ open:e=>{k=e.dataset.k;view="client";step=C().step;open={};hl=0;editing={};txt={};showNotes=false;flash=null;draw();scrollTo(0,0)},
+ step:e=>{step=+e.dataset.n;flash=null;draw();scrollTo(0,0)},
+ hl:e=>{hl=+e.dataset.n;draw()},
+ chip:e=>{const key=e.dataset.key,i=+e.dataset.i;open[key]=open[key]===i?null:i;draw()},
+ editnotes:()=>{showNotes=true;draw()},
+ cancelnotes:()=>{showNotes=false;delete txt.notes;draw()},
+ facts:async()=>{const t=$("#notes").value;txt.notes=t;if(!await post("client_notes",{id:k,text:t},"Saving"))return;delete txt.notes;showNotes=false;await act("client_facts",{},"Reading your notes","Facts found. Click one to see the line it came from.")},
+ answer:e=>{const l=e.dataset.l;act("client_answer",{label:l,value:$("#ans-"+l).value},"Saving","Saved as the client's answer.")},
+ copyasks:async()=>{const c=C(),t=`Dear ${c.contact.split(" ")[0]},\n\nThank you for meeting us. To finish the lease summary we need to know:\n`+c.asks.map(a=>"- "+a.question).join("\n")+"\n\nKind regards";try{await navigator.clipboard.writeText(t);flash=["good","Copied. Paste it into your email."]}catch(e){flash=["err","Could not copy: the browser blocked it."]}draw()},
+ write:async()=>{if(await act("client_write",{},"Writing the draft")){step=2;draw();scrollTo(0,0)}},
+ ask:async()=>{const t=$("#ask").value;txt.ask=t;if(await act("client_ask",{text:t},"Preparing the change",j=>j.found?"The suggested change is above the draft. Nothing is changed yet.":"No change found in what you wrote.")){txt.ask="";draw()}},
+ send:async()=>{if(await act("client_send",{},"Sending","Version 1 is marked as sent. Add the client's reply here when it comes.")){step=3;draw()}},
+ sample:()=>{txt.reply=C().sample_reply;draw();$("#reply").focus()},
+ reply:async()=>{const t=$("#reply").value;txt.reply=t;if(await act("client_reply",{text:t},"Reading the email",j=>pl(j.found,"change")+" found. Decide each one.")){txt.reply="";draw()}},
+ edit:e=>{const r=C().requests.find(x=>x.id===e.dataset.r);editing[r.id]=r.after;draw();$("#ed-"+r.id).focus()},
+ noedit:e=>{delete editing[e.dataset.r];draw()},
+ choose:async e=>{const id=e.dataset.r,body={req:id,how:e.dataset.how};if(e.dataset.ed){editing[id]=$("#ed-"+id).value;body.text=editing[id]}
+  if(await act("client_choose",body,"Saving")){delete editing[id];draw()}},
+ final:()=>act("client_send",{final:true},"Sending","The final version is marked as sent."),
+ download:()=>download(),
+ suggest:e=>{const t=e.dataset.t,v=$("#sug-"+t).value;txt["sug-"+t]=v;act("client_suggest",{topic:t,text:v},"Sending",`Sent to ${W().lead}. Nothing changes for the team until it is approved.`)},
+ decide:async e=>{const yes=!!e.dataset.yes;if(await post("decide",{id:e.dataset.id,yes,reason:""},"Saving")){flash=["good",yes?"Approved. Our usual way has a new version.":"Marked as not now."];await load()}},
+ reset:async()=>{if(confirm("Put the legal desk back to its start? All work added in the demo is deleted.")){if(await post("reset",{},"Resetting")){k=null;view="home";txt={};flash=["good","The demo is back to its start."];await load()}}}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(b&&DO[b.dataset.do]){e.preventDefault();DO[b.dataset.do](b)}});
+document.addEventListener("input",e=>{const id=e.target.id||"";if(["ask","reply","notes"].includes(id)||id.startsWith("sug-"))txt[id]=e.target.value});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ask"){e.preventDefault();DO.ask()}});
+$("#who").addEventListener("change",e=>{who=e.target.value;view="home";k=null;flash=null;txt={};load()});
 load();
 </script>
 </body>
