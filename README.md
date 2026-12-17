@@ -15,33 +15,39 @@ Free limits are low: we measured 100 requests a day for each Groq model and 500 
 
 Other providers: set `OPENROUTER_API_KEY`, or `LLM_BASE_URL`, `LLM_API_KEY` and `AGENT_MODEL` for any OpenAI-compatible API. `AGENT_MODEL` and `EDITOR_MODEL` change the models.
 
-## Legal desk (second demo)
+## Legal desk: client work (second demo)
 
-Open http://127.0.0.1:8765/legal. A lawyer describes a task, and the desk finds their own documents, shared skills and policies, asks for what is missing, and drafts with sources. Steps, design and limits: [docs/LEGAL_MVP.md](docs/LEGAL_MVP.md). The workspace design: [docs/LEGAL_UI_PLAN.md](docs/LEGAL_UI_PLAN.md).
+Open http://127.0.0.1:8765/legal. It follows a lawyer's real work after a client meeting: **meeting notes → draft → client's changes → send**. The meeting itself stays human; the app helps with the document.
 
 The firm, the people and the clients are fictional. The desk does not give legal advice: every draft is for a lawyer to check.
 
-**The page.** Left: the library (everything you may see, by firm, team and "only me", with search and filters). Centre: your task, "Needed from you", the draft, and a chat. Right: what was supplied to the AI for this draft (solid cards, recorded by the app) and what the AI says it cited (dashed badge, the AI's own report, not its reasoning), or the details of one item.
+**The page.**
+- *My clients*: one card per client file, with its progress and one next action.
+- *Meeting notes*: paste the notes. The AI lists the facts with their line number, and **the app keeps a fact only if that line really says it**. *Still to ask the client* is worked out by the app from what every shop lease summary needs, not by the AI.
+- *Draft*: the document, with the source of each paragraph beside it. **Solid border**: the app found the source's words in the paragraph. **Dashed**: only the AI says it used it. *Check this*: no source. A box at the bottom takes a change you ask for, which comes back as a marked-up suggestion.
+- *Client's changes*: paste the client's email. The AI splits it into changes, each shown marked up with *Accept*, *Edit* and *Reject*. **The app checks the firm's rules, and a change that breaks one cannot be accepted.** Every choice can be undone.
+- *Send*: a checklist worked out by the app. When 3 clients' accepted changes point at the same step of *Our usual way*, a card offers to suggest a new wording to the team lead.
+- *To approve* (team lead) and *Our usual way* (the team's steps, the firm's rules, the history).
 
-**Legal demo (about 5 minutes, works offline from `var/answers.db`).** Start with *Reset demo* as Nandini (Review tab), then:
+**Demo (about 5 minutes, works offline from `var/answers.db`).** As **Nandini**, press *Reset the demo* on *My clients*. Then:
 
-1. As **Ira**: click the example "Review the Bluebird Studio lease…" → *Find what I need* → choose "The tenant" → *Continue* → *Write the draft*.
-2. Point at a paragraph's chips, then the right side: P5 has the dashed badge "the AI cited this"; "Supplied, not cited" holds the rest. Hover a chip: the same item lights up in every pane.
-3. In the chat, type `/why P5`. The answer comes from the records: why the app supplied it, and the paragraph the AI says it used it in.
-4. In the chat, type exactly: `Add that the summary must say who pays for insurance`. A proposed change to S2 opens on the right: the difference, the checks by code, and what each choice does. Nothing has changed yet. Click *Send to the lead*.
-5. Switch to **Nandini** → Review → *Approve*. S2 is now version 2, with Ira named as a contributor.
-6. As Nandini, open P5 in the library → *Edit* → change "repairs and deposit" to "repairs, insurance and deposit" → *Preview the change* (it lists what will be flagged) → *Save the new policy*. S2 and Ira's draft are flagged "Needs review".
-7. Switch to **Farid** (employment team): he sees the property team's items only as counts.
+1. As **Ira**, open *Bluebird Café – shop lease* → *Find the facts* (the notes are already there). Click a fact: its line lights up. *Still to ask* lists insurance and the guarantee, with the reason for each.
+2. *Write the first draft →*. Click the sources beside a paragraph: each shows the exact words it points to.
+3. In the box at the bottom, type exactly `Make the repairs part shorter` → *Suggest the change* → *Accept*.
+4. *Send to the client for comments →* → *Use the sample reply* → *Find the changes*. Three changes appear.
+5. The deposit change *breaks a firm rule* and has no *Accept* button. *Edit* it to two months' rent → *Accept the edited text*. *Accept* the break change and the fittings change.
+6. *Go to the final check →*. The checklist still flags who insures the building and the guarantee: the app does not guess them. The card *Clients keep asking for this* shows 3 clients (one is "a client of Joseph": other lawyers' clients are not named). *Suggest it to Nandini*.
+7. Switch to **Nandini** → *To approve* → *Approve for the team*. *Our usual way* is now version 2.
+8. Switch to **Farid** (employment team): he sees no client files and no *Our usual way* tab, because both belong to the property team.
 
-Also try *Edit* → *Keep for me* on a skill: a personal change that only your drafts use, with *Undo* under Review.
-
-**Limits of the legal workspace.**
-- Offline, only these chat messages replay: the one in step 4, "Which skill do I use to review a lease?" and "Change the lease review policy so it also covers insurance", each typed as Ira from a reset desk. Any other free text needs the API key; without it the desk says so and changes nothing. Commands starting with `/` always work.
-- A draft that uses a personal change ("Keep for me") sends a different prompt, so it needs the API key.
+**Limits.**
+- Offline, only the steps above replay, typed exactly as written, from a reset desk. Any other notes, draft or email needs the API key; without it the desk says so and changes nothing.
 - The saved answers live in `var/answers.db`, which is not in git: a fresh copy of the project has no offline demo.
-- The chat can change the text of one skill, note or policy at a time. Changes to the facts a skill asks for go through *Edit*, and always need the lead.
-- "Checks by code" find client names, long numbers and copied sentences. They do not check that the legal content is right. The legal desk has no saved test cases.
-- Saving a policy and approving a contribution are checked on the server (HTTP 403 for anyone but the team's lead). There is no login: the "Working as" menu is for the demo.
+- The rule checks are simple checks for two invented rules (deposit, insurance). They do not check that the legal content is right.
+- A suggestion to the lead is not tested on earlier leases: the desk has no saved leases to test on. The approval card says so.
+- "Sent" only records the version. No email leaves the app. *Download for Word* saves the text as a `.doc` file.
+- Approving is checked on the server (HTTP 403 for anyone but the team's lead). There is no login: the "Signed in as" menu is for the demo.
+- The earlier task workspace (library, chat, `/why`) is still in the code and its API, but no longer on this page. Its design: [docs/LEGAL_UI_PLAN.md](docs/LEGAL_UI_PLAN.md).
 
 ## Demo (about 7 minutes)
 
@@ -99,6 +105,7 @@ An edit passes only if it fixes at least 3 saved cases and breaks none. A policy
 | `core/llm.py` | Model calls, retries and saved answers |
 | `core/data.py` | Fictional data, policies and test emails |
 | `core/desk.py`, `core/desk_data.py`, `web/legal.html` | The legal desk, with its own state in `var/legal.db` |
+| `core/flow.py`, `core/flow_data.py` | Client work on the legal desk: notes, draft, client's changes, send |
 | `run.py`, `web/index.html` | Local web app and permissions |
 | `evals/search_test.py` | Search test with 40 questions |
 | `docs/` | How it works, decisions, plan and results |
