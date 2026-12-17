@@ -707,7 +707,8 @@ def say(w, who, text, kind="code", **more):
     return m
 
 
-def chat(w, who, text, task=None, item=None):
+def chat(w, who, text, task=None):
+    """The prompt depends only on the message and on what this person may read, so a recorded answer replays."""
     text = str(text).strip()
     if not text:
         raise ValueError("Write a message or a command.")
@@ -742,12 +743,11 @@ def chat(w, who, text, task=None, item=None):
         items = {i: x for i, x in readable(w, who).items() if x["type"] in ("skill", "note", "policy", "override")}
         hide = {f"[NAME {k + 1}]": s for k, s in enumerate(sorted(secrets(w, who)))}
         menu = "\n\n".join(f"[{i}] {x['type']}: {x['title']}\n{x['text']}" for i, x in sorted(items.items()))
-        looking = f"\n\nTHE LAWYER IS LOOKING AT\n{item}" if item in items else ""
     schema = {"type": "object", "required": ["intent", "item", "new_text", "reply"], "properties": {
         "intent": {"type": "string", "enum": ["change", "question", "unclear"]}, "item": {"type": "string", "enum": [*sorted(items), "none"]},
         "new_text": {"type": "string"}, "reply": {"type": "string"}}}
     try:
-        out = ask("agent", CHAT, f"ITEMS\n{menu}{looking}\n\n<message>\n{mask(text, hide)}\n</message>", schema)
+        out = ask("agent", CHAT, f"ITEMS\n{menu}\n\n<message>\n{mask(text, hide)}\n</message>", schema)
     except LLMError:
         with lock:
             m = say(w, who, "The AI cannot be reached, so nothing was changed. Commands that start with / still work, and so does Edit.")
@@ -812,7 +812,7 @@ ACTIONS = {
     "confirm": lambda w, who, b: {"id": confirm(w, who, str(b["id"]), str(b["as"]))["id"]},
     "discard": lambda w, who, b: discard(w, who, str(b["id"])),
     "undo_mine": lambda w, who, b: undo_mine(w, who, str(b["id"])),
-    "chat": lambda w, who, b: {"reply": chat(w, who, b["text"], b.get("task"), b.get("item"))}}
+    "chat": lambda w, who, b: {"reply": chat(w, who, b["text"], b.get("task"))}}
 
 
 def act(w, name, b):

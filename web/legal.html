@@ -256,7 +256,7 @@ function palette(){const i=$("#chatin"),l=$("#palette");if(!i||!l)return;const v
  if(pal.length)i.setAttribute("aria-activedescendant","cmd-"+palAt);else i.removeAttribute("aria-activedescendant")}
 function usePal(k){const i=$("#chatin");i.value=pal[k][0];text.chat=i.value;pal=[];palette();i.focus()}
 async function sendChat(){const v=$("#chatin").value.trim();if(!v)return;text.chat="";
- const j=await post("chat",{text:v,task:tab==="task"?cur:null,item:sel},v.startsWith("/")?"Looking it up":"The AI is reading your message");
+ const j=await post("chat",{text:v,task:tab==="task"?cur:null},v.startsWith("/")?"Looking it up":"The AI is reading your message");
  if(!j){text.chat=v;draw();return}const r=j.reply;
  if(r.open){sel=r.open;edit=null;stg=null}if(r.edit){edit=r.edit;sel=r.edit;stg=null}if(r.staged)stg=r.staged;if((r.open||r.edit||r.staged)&&innerWidth<1200)pane="used";
  await load();$("#chatin")?.focus()}
