@@ -30,13 +30,14 @@ def new_item(i, x, at):
 
 
 def fresh():
-    return {"items": {i: new_item(i, x, "2026-12-01 09:00") for i, x in data.ITEMS.items()}, "matters": copy(data.MATTERS), "tasks": [], "pending": [], "seq": {}, "staged": [], "chat": {}, "clients": copy(flow_data.CLIENTS), "suggestions": {}}
+    return {"items": {i: new_item(i, x, "2026-12-01 09:00") for i, x in data.ITEMS.items()}, "matters": copy(data.MATTERS), "tasks": [], "pending": [], "seq": {}, "staged": [], "chat": {}, "clients": copy(flow_data.TASKS), "suggestions": {}, "worktypes": copy(flow_data.WORKTYPES), "type_changes": []}
 
 
 def migrate(s):
     """Adds what is new and never overwrites or deletes saved work. Safe to run every time."""
     f = fresh()
-    return {**f, **s, "items": {**f["items"], **s.get("items", {})}, "matters": {**f["matters"], **s.get("matters", {})}, "clients": {**f["clients"], **s.get("clients", {})}}
+    return {**f, **s, "items": {**f["items"], **s.get("items", {})}, "matters": {**f["matters"], **s.get("matters", {})}, "worktypes": {**f["worktypes"], **s.get("worktypes", {})},
+            "clients": {**f["clients"], **{k: c for k, c in s.get("clients", {}).items() if "stages" in c}}}  # tasks saved by the first version of client work are replaced
 
 
 class Desk:

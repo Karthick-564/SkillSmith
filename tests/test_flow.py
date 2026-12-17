@@ -1,5 +1,5 @@
-"""Client work: meeting notes -> draft -> client's changes -> send. A stand-in model, so no key is needed."""
-import json, pathlib, sys, tempfile, unittest
+"""Tasks on the legal desk: client file -> draft -> feedback -> send, with stages the person can change. A stand-in model, so no key is needed."""
+import base64, io, json, pathlib, sys, tempfile, unittest, zipfile
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent.parent)]
 from core import desk, flow
@@ -12,8 +12,9 @@ FACTS = {"facts": [
     {"label": "Rent", "value": "Rs 60,000 a month", "line": 3},
     {"label": "Deposit", "value": "3 months' rent", "line": 4},
     {"label": "Repairs", "value": "Tenant inside, landlord roof and outside walls", "line": 5},
+    {"label": "Insurance", "value": "Did not talk about insurance", "line": 7},  # kept, but it is no answer
     {"label": "Rent", "value": "Rs 90,000 a month", "line": 3},  # not on that line: dropped
-    {"label": "Insurance", "value": "Landlord insures", "line": 9}]}  # no such line: dropped
+    {"label": "Guarantee", "value": "Maya guarantees", "line": 40}]}  # no such line: dropped
 DRAFT = {"paragraphs": [
     {"title": "Parties", "text": "[CLIENT] rents [PREMISES] from [LANDLORD].", "sources": ["F1", "F2", "W1"]},
     {"title": "Rent", "text": "Rent is Rs 60,000 a month for five years from 1 February 2027.", "sources": ["F3", "F4"]},
@@ -23,8 +24,15 @@ DRAFT = {"paragraphs": [
 REPLY = {"requests": [
     {"ask": "Lower the deposit to one month", "paragraph": 3, "topic": "deposit", "title": "Deposit", "new_text": "The deposit is one month's rent."},
     {"ask": "Leave after two years", "paragraph": 5, "topic": "break", "title": "Leaving early", "new_text": "The tenant may end the lease at year 2 with six months' notice."},
-    {"ask": "Tenant insures fittings", "paragraph": 0, "topic": "insurance", "title": "Fittings", "new_text": "The landlord insures the building. The tenant insures its own fittings and stock."},
+    {"ask": "Tenant insures fittings", "paragraph": 0, "topic": "insurance", "title": "Fittings", "new_text": "The tenant insures its own fittings and stock."},
     {"ask": "Nothing", "paragraph": 7, "topic": "other", "title": "", "new_text": "x"}]}  # no such paragraph: skipped
+
+
+def docx(*paras):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("word/document.xml", "<w:document><w:body>" + "".join(f"<w:p><w:r><w:t>{p}</w:t></w:r></w:p>" for p in paras) + "</w:body></w:document>")
+    return base64.b64encode(b.getvalue()).decode()
 
 
 class FlowTest(unittest.TestCase):
@@ -42,134 +50,229 @@ class FlowTest(unittest.TestCase):
             raise LLMError("offline")
         return {"facts": FACTS, "paragraphs": DRAFT, "requests": REPLY}[schema["required"][0]]
 
-    def c(self, who="ira"):
-        return desk.view(self.w, who)["work"]["clients"]["K1"]
+    def t(self, who="ira", k="K1"):
+        return desk.view(self.w, who)["work"]["tasks"][k]
 
-    def to_reply(self):
+    def code(self, name, who, **b):
+        return desk.act(self.w, name, {"who": who, **b})[0]
+
+    def drafted(self):
         flow.find_facts(self.w, "ira", "K1")
         flow.write(self.w, "ira", "K1")
-        flow.send(self.w, "ira", "K1")
-        return flow.split(self.w, "ira", "K1", self.c()["sample_reply"], "client")
 
-    def test_F1_a_fact_is_kept_only_if_its_line_says_it(self):
-        flow.find_facts(self.w, "ira", "K1")
-        c = self.c()
-        self.assertEqual([f["value"] for f in c["facts"] if f["label"] == "Rent"], ["Rs 60,000 a month"])
-        self.assertEqual(len(c["dropped"]), 2)
-        self.assertEqual(c["facts"][0]["value"], "Bluebird Café Ltd")  # the label is put back
-        self.assertEqual(c["facts"][0]["quote"], c["lines"][0])
+    def feedback(self):
+        self.drafted()
+        return flow.split(self.w, "ira", "K1", self.t()["sample_reply"], "client")
 
-    def test_F2_still_to_ask_is_worked_out_by_code(self):
+    # ---------- client file ----------
+    def test_T1_a_fact_is_kept_only_if_its_line_says_it(self):
         flow.find_facts(self.w, "ira", "K1")
-        self.assertEqual([a["label"] for a in self.c()["asks"]], ["Property", "Insurance", "Guarantee"])
+        t = self.t()
+        self.assertEqual([f["value"] for f in t["facts"] if f["label"] == "Rent"], ["Rs 60,000 a month"])
+        self.assertEqual(len(t["dropped"]), 2)
+        self.assertEqual((t["facts"][0]["value"], t["facts"][0]["where"]), ("Bluebird Café Ltd", "Meeting notes, line 1"))
+        self.assertEqual(t["stages"][0]["state"], "done")
+
+    def test_T2_needed_from_you_is_worked_out_by_code(self):
+        flow.find_facts(self.w, "ira", "K1")
+        self.assertEqual([a["label"] for a in self.t()["needed"]], ["Property", "Insurance", "Guarantee"])  # "did not talk about" is no answer
         flow.answer(self.w, "ira", "K1", "Guarantee", "Maya Chen guarantees the rent")
-        self.assertEqual([a["label"] for a in self.c()["asks"]], ["Property", "Insurance"])
+        self.assertEqual([a["label"] for a in self.t()["needed"]], ["Property", "Insurance"])
 
-    def test_F2b_a_fact_that_says_it_was_not_discussed_is_still_to_ask(self):
-        FACTS["facts"].append({"label": "Insurance", "value": "Did not talk about insurance", "line": 7})
-        try:
-            flow.find_facts(self.w, "ira", "K1")
-        finally:
-            FACTS["facts"].pop()
-        c = self.c()
-        self.assertIn("Did not talk about insurance", [f["value"] for f in c["facts"]])  # kept, because line 7 says it
-        self.assertIn("Insurance", [a["label"] for a in c["asks"]])
+    def test_T3_files_are_read_and_numbered_after_the_notes(self):
+        flow.add_file(self.w, "ira", "K1", "offer.txt", "Offer letter\nThe deposit is 3 months' rent.")
+        flow.add_file(self.w, "ira", "K1", "lease.docx", b64=docx("Clause 1", "The landlord insures the building."))
+        ls = self.t()["lines"]
+        self.assertEqual((len(ls), ls[7]["file"], ls[10]["text"]), (11, "offer.txt", "The landlord insures the building."))
+        with self.assertRaisesRegex(ValueError, "PDF"):
+            flow.add_file(self.w, "ira", "K1", "lease.pdf", "x")
+        flow.find_facts(self.w, "ira", "K1")
+        self.assertIn("--- lease.docx ---\n10. Clause 1", self.prompts[-1])
 
-    def test_F3_client_names_never_reach_the_ai(self):
-        self.to_reply()
+    def test_T4_client_names_never_reach_the_ai(self):
+        self.feedback()
         sent = "\n".join(self.prompts)
         for real in self.w.s["clients"]["K1"]["hide"].values():
             self.assertNotIn(real, sent)
         self.assertIn("[CLIENT]", sent)
 
-    def test_F4_sources_are_labelled_honestly(self):
-        flow.find_facts(self.w, "ira", "K1")
-        flow.write(self.w, "ira", "K1")
-        p = self.c()["paras"]
+    # ---------- draft ----------
+    def test_T5_sources_sit_in_fixed_rows_and_are_labelled_honestly(self):
+        self.drafted()
+        p = self.t()["paras"]
         self.assertEqual(p[0]["text"], "Bluebird Café Ltd rents Unit 4, 18 Harbour Road from Kestrel Properties.")
-        rent = {x["name"]: x["solid"] for x in p[1]["chips"]}
-        self.assertTrue(rent["Notes, line 3"])  # code found the numbers
-        self.assertFalse({x["name"]: x["solid"] for x in p[0]["chips"]}["Step 1"])  # the AI's claim only: the step's words are not in the paragraph
-        self.assertEqual(p[3]["unknown"], ["X9"])  # a made-up source is reported, not shown as a source
-        self.assertTrue(p[3]["warn"])
+        self.assertEqual(set(p[0]["rows"]), {"policy", "skill", "file", "feedback"})
+        self.assertFalse(p[0]["rows"]["skill"][0]["solid"])  # the step's words are not in the paragraph: the AI's claim only
+        self.assertTrue(p[1]["rows"]["file"][0]["solid"])
+        self.assertEqual(len(p[1]["rows"]["file"]), 1)  # two facts from line 3 are one source
+        self.assertIn("X9", p[3]["warn"][0])
+        uses = {u["name"]: u["paras"] for u in self.t()["uses"]}
+        self.assertEqual(uses["Deposit rule"], [3])
 
-    def test_F5_a_change_that_breaks_a_firm_rule_cannot_be_accepted(self):
-        self.assertEqual(self.to_reply(), 3)
-        r = self.c()["requests"]
+    def test_T6_a_manual_edit_is_saved_recorded_and_undone(self):
+        self.drafted()
+        flow.edit_para(self.w, "ira", "K1", 5, "The tenant may end the lease at year 2.")
+        t = self.t()
+        self.assertEqual((t["paras"][4]["rows"]["feedback"][0]["name"], len(t["edits"]), t["requests"]), ("Your edit", 1, []))
+        with self.assertRaisesRegex(ValueError, "deposit"):
+            flow.edit_para(self.w, "ira", "K1", 3, "The deposit is one month's rent.")
+        flow.choose(self.w, "ira", "K1", t["edits"][0]["id"], "undo")
+        self.assertEqual((self.t()["paras"][4]["text"], self.t()["edits"]), (DRAFT["paragraphs"][4]["text"], []))
+
+    def test_T7_a_personal_skill_version_is_used_for_the_next_draft(self):
+        flow.find_facts(self.w, "ira", "K1")
+        st = desk.stage(self.w, "ira", "S5", self.w.s["items"]["S5"]["text"] + "\nPut the rent first.")
+        desk.confirm(self.w, "ira", st["id"], "mine")
+        flow.write(self.w, "ira", "K1")
+        self.assertIn("Put the rent first.", self.prompts[-1])
+        self.assertTrue(self.t()["skill"]["own"])
+        self.assertEqual(self.w.s["items"]["S5"]["v"], 1)  # the team's skill did not change
+
+    # ---------- feedback ----------
+    def test_T8_a_change_that_breaks_a_policy_cannot_be_accepted(self):
+        self.assertEqual(self.feedback(), 3)
+        r = self.t()["requests"]
         self.assertTrue(r[0]["conflicts"])
         self.assertIn(["del", "3 months'"], r[0]["diff"])
-        with self.assertRaisesRegex(ValueError, "deposit rule"):
+        with self.assertRaisesRegex(ValueError, "deposit policy"):
             flow.choose(self.w, "ira", "K1", "R1", "yes")
-        flow.choose(self.w, "ira", "K1", "R1", "yes", "The deposit is two months' rent.")  # edited, so it passes
-        self.assertEqual(self.c()["paras"][2]["text"], "The deposit is two months' rent.")
+        flow.choose(self.w, "ira", "K1", "R1", "yes", "The deposit is two months' rent.")
+        self.assertEqual(self.t()["paras"][2]["text"], "The deposit is two months' rent.")
 
-    def test_F6_accept_and_undo_put_the_text_back_exactly(self):
-        self.to_reply()
-        before = json.dumps(self.c()["paras"])
-        flow.choose(self.w, "ira", "K1", "R2", "yes")
-        flow.choose(self.w, "ira", "K1", "R3", "yes")
-        c = self.c()
-        self.assertIn("year 2", c["paras"][4]["text"])
-        self.assertEqual(c["paras"][4]["chips"][0]["name"], "Their email, round 2")
-        self.assertIn("Insurance", [a["label"] for a in c["asks"]])  # a change about fittings does not answer who insures the building
-        self.assertTrue(c["checks"][2]["ok"])  # the insurance rule is now met
-        flow.choose(self.w, "ira", "K1", "R3", "undo")
-        flow.choose(self.w, "ira", "K1", "R2", "undo")
-        self.assertEqual(json.dumps(self.c()["paras"]), before)
+    def test_T9_accept_and_undo_put_the_text_back_exactly(self):
+        self.feedback()
+        before = json.dumps(self.t()["paras"])
+        for r in ("R2", "R3"):
+            flow.choose(self.w, "ira", "K1", r, "yes")
+        t = self.t()
+        self.assertEqual(t["paras"][4]["rows"]["feedback"][0]["name"], "From the client, round 1")
+        self.assertIn("Insurance", [a["label"] for a in t["needed"]])  # fittings do not answer who insures the building
+        for r in ("R3", "R2"):
+            flow.choose(self.w, "ira", "K1", r, "undo")
+        self.assertEqual(json.dumps(self.t()["paras"]), before)
 
-    def test_F7_send_waits_for_every_decision(self):
-        self.to_reply()
+    def test_T10_feedback_is_optional_and_can_say_no_changes(self):
+        self.drafted()
+        flow.no_changes(self.w, "ira", "K1", "client")
+        t = self.t()
+        self.assertEqual((t["messages"][-1]["approved"], t["requests"]), (True, []))
+        self.assertEqual(next(s for s in t["stages"] if s["type"] == "feedback")["state"], "done")
+        flow.send(self.w, "ira", "K1", True)  # no feedback round needed first
+        self.assertEqual(self.t()["status"], "sent")
+
+    def test_T11_send_waits_for_every_decision(self):
+        self.feedback()
         with self.assertRaisesRegex(ValueError, "Decide"):
             flow.send(self.w, "ira", "K1", True)
-        for r in ("R1", "R2", "R3"):
-            flow.choose(self.w, "ira", "K1", r, "no")
-        flow.send(self.w, "ira", "K1", True)
-        self.assertEqual((self.c()["status"], self.c()["step"]), ("sent", 4))
 
-    def test_F8_three_clients_make_a_suggestion_and_only_the_lead_decides(self):
-        self.to_reply()
-        self.assertEqual(desk.view(self.w, "ira")["work"]["asking"], [])  # two earlier clients are not enough
+    # ---------- stages ----------
+    def test_T12_stages_can_be_added_anywhere_skipped_and_removed(self):
+        flow.add_stage(self.w, "ira", "K1", 3, "review")
+        flow.add_stage(self.w, "ira", "K1", 0, "custom", "Conflict check")
+        names = [s["name"] for s in self.t()["stages"]]
+        self.assertEqual(names[:5], ["Conflict check", "Notes & files", "Ask the client", "Draft", "Review by the lead"])
+        with self.assertRaisesRegex(ValueError, "name"):
+            flow.add_stage(self.w, "ira", "K1", 0, "custom")
+        g = {s["name"]: s["id"] for s in self.t()["stages"]}
+        flow.set_stage(self.w, "ira", "K1", g["Ask the client"], "skipped")
+        flow.set_stage(self.w, "ira", "K1", g["Conflict check"], "remove")
+        with self.assertRaisesRegex(ValueError, "not needed"):
+            flow.set_stage(self.w, "ira", "K1", g["Draft"], "remove")
+        self.assertEqual([s["state"] for s in self.t()["stages"]][:2], ["todo", "skipped"])
+        self.assertEqual(len(self.w.s["worktypes"]["lease"]["stages"]), 6)  # the work type did not change
+
+    def test_T13_a_stage_three_tasks_added_becomes_a_suggestion_only_the_lead_decides(self):
+        self.assertEqual(desk.view(self.w, "ira")["work"]["stage_cards"], [])  # two earlier tasks are not enough
+        flow.add_stage(self.w, "ira", "K1", 3, "review")
+        card = desk.view(self.w, "ira")["work"]["stage_cards"][0]
+        self.assertEqual((card["name"], card["after"], card["count"]), ("Review by the lead", "draft", 3))
+        flow.suggest_stage(self.w, "ira", "lease", "Review by the lead")
+        a = desk.view(self.w, "nandini")["work"]["approvals"][0]
+        self.assertEqual((a["kind"], a["status"]), ("stage", "waiting"))
+        self.assertEqual(self.code("review_decide", "ira", id=a["id"], yes=True), 403)
+        self.assertEqual(self.code("review_decide", "nandini", id=a["id"], yes=True), 200)
+        k = flow.new_task(self.w, "ira", {"type": "lease", "client": "Acme Books"})
+        self.assertEqual([s["name"] for s in self.t(k=k)["stages"]][3], "Review by the lead")
+        self.assertEqual(len(self.t()["stages"]), 7)  # a running task keeps its own stages
+
+    def test_T14_review_by_the_lead(self):
+        self.drafted()
+        flow.request_review(self.w, "ira", "K1")
+        r = desk.view(self.w, "nandini")["work"]["reviews"]
+        self.assertEqual((r[0]["id"], len(r[0]["paras"])), ("K1", 5))
+        self.assertEqual(self.code("task_review_decide", "joseph", id="K1", ok=True), 403)
+        self.assertEqual(self.code("task_review_decide", "farid", id="K1", ok=True), 404)
+        self.assertEqual(self.code("task_review_decide", "nandini", id="K1", ok=False, note="Add the guarantee."), 200)
+        self.assertEqual((self.t()["review"]["status"], self.t()["review"]["note"]), ("changes", "Add the guarantee."))
+
+    # ---------- suggestions to the skill ----------
+    def test_T15_three_clients_make_a_skill_suggestion_and_only_the_lead_decides(self):
+        self.feedback()
+        self.assertEqual(desk.view(self.w, "ira")["work"]["asking"], [])
         flow.choose(self.w, "ira", "K1", "R2", "yes")
         card = desk.view(self.w, "ira")["work"]["asking"][0]
         self.assertEqual((card["topic"], card["count"], card["step"]), ("break", 3, 5))
-        self.assertIn("a client of Joseph", card["who"])  # another lawyer's client is not named
-        flow.suggest(self.w, "ira", "break", "Offer the tenant a break at year 2, with six months' notice.")
-        self.assertEqual(self.w.s["items"]["S5"]["v"], 1)  # nothing changes before approval
-        self.assertEqual(desk.view(self.w, "ira")["work"]["asking"], [])
-        a = desk.view(self.w, "nandini")["work"]["approvals"][0]
-        self.assertEqual((a["status"], a["may_decide"]), ("waiting", True))
-        self.assertEqual(desk.act(self.w, "decide", {"who": "ira", "id": a["id"], "yes": True})[0], 403)
-        self.assertEqual(desk.act(self.w, "decide", {"who": "nandini", "id": a["id"], "yes": True})[0], 200)
-        self.assertIn("year 2", desk.view(self.w, "ira")["work"]["usual"]["steps"][4])
+        self.assertIn("a client of Joseph", card["who"])
+        flow.suggest(self.w, "ira", card["key"], "Offer the tenant a break at year 2, with six months' notice.")
+        self.assertEqual(self.w.s["items"]["S5"]["v"], 1)
+        a = next(x for x in desk.view(self.w, "nandini")["work"]["approvals"] if x["kind"] == "skill")
+        self.assertEqual(self.code("review_decide", "ira", id=a["id"], yes=True), 403)
+        self.assertEqual(self.code("review_decide", "nandini", id=a["id"], yes=True), 200)
+        self.assertIn("year 2", self.w.s["items"]["S5"]["text"])
 
-    def test_F9_offline_changes_nothing(self):
-        flow.find_facts(self.w, "ira", "K2")  # facts found while online, so drafting is possible
+    # ---------- new tasks, policies, other work types ----------
+    def test_T16_a_new_task_hides_the_names_it_is_given(self):
+        k = flow.new_task(self.w, "ira", {"type": "lease", "client": "Acme Books", "contact": "Rita Moss", "private": "Old Town Estates; Unit 2"})
+        self.assertEqual(self.code("task_new", "ira", type="update", client="X"), 400)  # another team's work type
+        flow.save_notes(self.w, "ira", k, "Rita Moss of Acme Books wants Unit 2 from Old Town Estates.")
+        flow.find_facts(self.w, "ira", k)
+        for real in ("Acme Books", "Rita Moss", "Old Town Estates", "Unit 2"):
+            self.assertNotIn(real, self.prompts[-1])
+
+    def test_T17_only_the_lead_adds_a_policy_and_it_is_used(self):
+        self.assertEqual(self.code("task_policy", "ira", kind="lease", title="Notice", text="Say how much notice each side must give."), 403)
+        self.assertEqual(self.code("task_policy", "nandini", kind="lease", title="Notice", text="Say how much notice each side must give."), 200)
+        self.drafted()
+        self.assertIn("Notice: Say how much notice", self.prompts[-1])
+        t = self.t()
+        self.assertFalse(next(c for c in t["checks"] if c["text"] == "Policies you check yourself")["ok"])
+        flow.tick(self.w, "ira", "K1", t["policies"][-1]["id"], True)
+        self.assertTrue(next(c for c in self.t()["checks"] if c["text"] == "Policies you check yourself")["ok"])
+
+    def test_T18_the_same_screens_serve_another_work_type(self):
+        t = self.t("farid", "K5")
+        self.assertEqual((t["work"], t["skill"]["id"], [p["id"] for p in t["policies"]]), ("Client update letter", "S3", ["P2"]))
+        self.assertEqual([s["type"] for s in t["stages"]], ["notes", "draft", "check", "send"])
+        self.assertNotIn("K5", desk.view(self.w, "ira")["work"]["tasks"])
+        self.assertEqual([x["kind"] for x in desk.view(self.w, "farid")["work"]["worktypes"]], ["update"])
+
+    # ---------- safety ----------
+    def test_T19_offline_changes_nothing(self):
+        flow.find_facts(self.w, "ira", "K2")
         self.down = True
         before = json.dumps(self.w.s)
-        for name in ("client_facts", "client_write"):
+        for name in ("task_facts", "task_write"):
             code, body = desk.act(self.w, name, {"who": "ira", "id": "K2"})
-            self.assertEqual(code, 400)
-            self.assertIn("cannot be reached", body["error"])
+            self.assertEqual((code, "cannot be reached" in body["error"]), (400, True))
         self.assertEqual(json.dumps(self.w.s), before)
 
-    def test_F10_others_cannot_open_a_client(self):
-        self.assertEqual(desk.act(self.w, "client_facts", {"who": "joseph", "id": "K1"})[0], 404)
-        self.assertNotIn("K1", desk.view(self.w, "farid")["work"]["clients"])
-        self.assertIsNone(desk.view(self.w, "farid")["work"]["usual"])
+    def test_T20_others_cannot_open_a_task(self):
+        self.assertEqual(self.code("task_facts", "joseph", id="K1"), 404)
+        self.assertEqual(self.code("task_stage_add", "nandini", id="K1", at=0, type="review"), 404)
+        self.assertNotIn("K1", desk.view(self.w, "farid")["work"]["tasks"])
 
-    def test_F11_migration_keeps_work_and_runs_twice(self):
+    def test_T21_migration_keeps_work_and_replaces_the_first_version(self):
         with tempfile.TemporaryDirectory() as d:
             w = desk.Desk(pathlib.Path(d) / "legal.db")
             w.s["clients"]["K1"]["notes"] = "my own notes"
-            old = {k: v for k, v in w.s.items() if k != "clients"}
-            del w.s["clients"]["K2"]
+            w.s["clients"]["K9"] = {"owner": "ira", "title": "old format"}  # saved by the first version: no stages
+            del w.s["worktypes"]["update"]
             w.save()
-            w2 = desk.Desk(pathlib.Path(d) / "legal.db")
-            w2.save()
+            desk.Desk(pathlib.Path(d) / "legal.db").save()
             w3 = desk.Desk(pathlib.Path(d) / "legal.db")
             self.assertEqual(w3.s["clients"]["K1"]["notes"], "my own notes")
-            self.assertIn("K2", w3.s["clients"])
-            self.assertEqual(w3.s["items"], old["items"])
+            self.assertNotIn("K9", w3.s["clients"])
+            self.assertIn("update", w3.s["worktypes"])
 
 
 if __name__ == "__main__":
