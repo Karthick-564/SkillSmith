@@ -59,6 +59,9 @@ ul{margin:0 0 10px;padding-left:20px}details summary{cursor:pointer;color:var(--
 .claim{border:1px dashed var(--ink);border-radius:4px;padding:0 6px;font-size:12px}
 .lane-h{display:flex;gap:6px;align-items:center;margin:12px 0 6px;font-size:14px;font-weight:600}
 .lit{outline:3px solid #e0b100;outline-offset:1px}
+.diff{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;border:1px solid var(--line);border-radius:6px;padding:10px;margin:4px 0 10px;font-size:14px}
+ins{background:#d9f0df;color:#0d4a26;text-decoration:underline}del{background:#f8dede;color:#7a1b1b}
+.checks{list-style:none;padding:0}.checks li{font-size:14px;margin:0 0 4px}
 .key{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
 .mytasks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.mytasks .pick{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px;max-width:260px;text-align:left}.mytasks .pick.on{border-color:var(--brand);background:var(--tint)}
 @media(max-width:1199px){.shell{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"work side"}.p-lib,.p-used{grid-area:side}.p-lib{display:none}.pane-lib .p-lib{display:block}.pane-lib .p-used{display:none}.panebar{display:flex}.pb-work{display:none}}
@@ -72,7 +75,7 @@ ul{margin:0 0 10px;padding-left:20px}details summary{cursor:pointer;color:var(--
 <div class="shell"><aside class="p-lib card lib" id="lib" aria-label="Library"></aside><main class="p-work" id="main"></main><aside class="p-used" id="used" aria-label="What was used, and details"></aside></div>
 <div id="busy" role="status"></div><div id="tip" role="tooltip"></div>
 <script>
-let S,who="ira",tab="task",cur=null,sel=null,flash=null,q="",hits=null,ftype="all",fstale=false,busy=false,form=null,text={},pane="work";
+let S,who="ira",tab="task",cur=null,sel=null,edit=null,stg=null,flash=null,q="",hits=null,ftype="all",fstale=false,busy=false,form=null,text={},pane="work";
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nm=k=>k===S.me?"you":esc(S.people[k]?.name||k),names=l=>l.map(nm).join(", "),T={policy:"Policy",document:"Client document",note:"Shared note",skill:"Skill",override:"My change",work:"Finished work"};
 const PL={policy:"Policies",skill:"Skills",note:"Shared notes",override:"My changes",document:"Client documents",work:"Finished work"};
@@ -125,7 +128,7 @@ function lib(){const used=usedNow(),ok=x=>(ftype==="all"||x.type===ftype)&&(!fst
  return h}
 
 /* ---------- right: what was used, or the details of one item ---------- */
-function side(){if(sel&&thing(sel))return details(sel);const t=tab==="task"&&S.tasks.find(x=>x.id===cur);if(t)return used(t);
+function side(){const st=stg&&S.staged.find(x=>x.id===stg);if(st)return stagedCard(st);if(edit&&S.items[edit])return editForm(S.items[edit]);if(sel&&thing(sel))return details(sel);const t=tab==="task"&&S.tasks.find(x=>x.id===cur);if(t)return used(t);
  return `<div class="card"><h3>Details</h3><p class="soft">Choose an item in the library to see where it comes from and how it links to the rest. When you open a task, this side shows what it uses.</p>${keyRow()}</div>`}
 const keyRow=()=>`<div class="key">${Object.entries(LOOK).map(([t,[c,g]])=>`<span><span class="g t-${c}">${g}</span> ${T[t]}</span>`).join("")}<span>Solid card: supplied by the app</span><span><span class="claim">dashed</span> the AI's own report</span></div>`;
 function used(t){const d=t.draft,l=d?d.supplied:t.found;
@@ -161,7 +164,29 @@ function details(id){const x=thing(id),[k,g]=LOOK[x.type],t=tab==="task"&&S.task
  ${x.type!=="document"?`<h4>Follows</h4>${links(x.uses,0)}${x.based_on.length||x.private_sources?`<h4>Learned from</h4>${links(x.based_on,x.private_sources,"private document that you cannot open","private documents that you cannot open")}`:""}`:""}
  <h4>Used by</h4>${links(x.used_by,x.used_by_hidden,"more that you cannot open","more that you cannot open")}
  ${x.history.length>1?`<h4>Earlier versions</h4>${x.history.slice(0,-1).reverse().map(h=>`<details><summary class="small">Version ${h.v}, by ${nm(h.by)}</summary><pre>${esc(h.text)}</pre></details>`).join("")}`:""}
- <div class="row" style="margin-top:10px">${["skill","note"].includes(x.type)?`<button class="b alt" data-improve="${x.id}">Suggest an improvement</button>`:""}${x.may_change?`<button class="b alt" data-policyform="${x.id}">Change this policy</button>`:""}</div></div>`}
+ <div class="row" style="margin-top:10px">${["skill","note"].includes(x.type)||x.may_change?`<button class="b alt" data-edit="${x.id}">Edit</button>`:""}${x.type==="policy"&&!x.may_change?`<span class="small soft">Only ${esc(leadOf(x.dept))} can change this policy.</span>`:""}</div></div>`}
+const leadOf=d=>Object.values(S.people).filter(p=>p.role==="lead"&&p.dept===d).map(p=>p.name).join(", ")||"the lead";
+const lines=x=>x.inputs.map(n=>n.label+": "+n.question).join("\n");
+function editForm(x){const[k,g]=LOOK[x.type],sk=x.type==="skill",start=x.type==="policy"&&S.policy_update.id===x.id&&x.v===1?S.policy_update.text:x.text;
+ return `<div class="card t-${k}"><button class="link small" data-do="cancelEdit">← Back to ${esc(x.id)}</button><h3 style="margin-top:6px"><span class="g" aria-hidden="true">${g}</span> Change ${esc(x.id)} · ${esc(x.title)}</h3>
+ <p class="small soft">Nothing changes yet. First you see the difference and what it affects, then you decide.</p>
+ <label class="f"><span>${sk?"Steps, one on each line":"Text"}</span><textarea id="e_text" rows="9">${esc(start)}</textarea></label>
+ ${sk?`<label class="f"><span>Must be known before drafting</span><textarea id="e_inputs" rows="4">${esc(lines(x))}</textarea><span class="small soft">One on each line, like this: Label: question</span></label>`:""}
+ <div class="row"><button class="b" data-do="previewEdit">Preview the change</button><button class="b alt" data-do="cancelEdit">Cancel</button></div>
+ ${x.type!=="policy"?`<p class="small" style="margin-top:10px"><button class="link" data-improve="${x.id}">Change the title or linked policies instead</button></p>`:""}</div>`}
+const HOW={mine:["Keep for me","If you keep it for yourself"],team:["Send to the lead","If you send it to the lead"],policy:["Save the new policy","If the policy is saved"]};
+const diffHtml=d=>`<div class="diff">${d.map(([o,t])=>o==="same"?esc(t):o==="add"?`<ins>${esc(t)}</ins>`:`<del>${esc(t)}</del>`).join(" ")}</div>`;
+function stagedCard(s){const x=S.items[s.target],[k,g]=LOOK[s.type],p=s.status==="sent"&&S.pending.find(q=>q.id===s.result);
+ const state={staged:"Not saved yet",sent:p?{waiting:"Sent. Waiting for the lead",approved:"Sent and approved. It is live",declined:"Sent and declined: "+(p.reason||"")}[p.status]:"Sent to the lead",kept:"Kept for you. Your next drafts use it",saved:"Saved. "+(s.result?.length||0)+" item(s) now need review",discarded:"Discarded",undone:"Undone"}[s.status];
+ return `<div class="card t-${k}" aria-labelledby="st-h"><button class="link small" data-do="closeStaged">← ${s.status==="staged"?"Back without deciding":"Close"}</button>
+ <h3 id="st-h" style="margin-top:6px"><span class="g" aria-hidden="true">${g}</span> Change to ${esc(s.target)} · ${esc(s.title)}</h3>
+ <p><span class="tag ${s.status==="staged"?"warn":s.status==="discarded"?"":"good"}">${esc(state)}</span> <span class="small soft">${s.source==="chat"?"Prepared from your chat message":"Prepared from your edit"} · from version ${s.base_v}${x&&x.v!==s.base_v?`, now version ${x.v}`:""}</span></p>
+ ${s.note?`<p class="small">${esc(s.note)}</p>`:""}
+ <h4>${s.type==="skill"?"Steps":"Text"}: <ins>added</ins> <del>removed</del></h4>${diffHtml(s.diff)}
+ ${s.inputs_diff.length?`<h4>Must be known before drafting</h4>${diffHtml(s.inputs_diff)}`:""}
+ <h4>Checks by code</h4><ul class="checks">${s.checks.map(c=>`<li>${c.ok===true?"✓":c.ok===false?"✗":"–"} ${esc(c.text)}</li>`).join("")}</ul>
+ ${Object.entries(s.effect).map(([h,l])=>`<h4>${HOW[h][1]}</h4><ul>${l.map(t=>`<li class="small">${esc(t)}</li>`).join("")}</ul>`).join("")}
+ ${s.status==="staged"?`${s.why_not?`<p class="note small">${esc(s.why_not)}</p>`:""}<div class="row">${s.allowed.map((h,i)=>`<button class="b ${i?"alt":""}" data-confirm="${s.id}" data-how="${h}">${HOW[h][0]}</button>`).join("")}<button class="b alt" data-discard="${s.id}">Discard</button></div>`:""}</div>`}
 
 /* ---------- centre: do a task ---------- */
 function task(){const t=S.tasks.find(x=>x.id===cur);
@@ -203,7 +228,9 @@ function review(){const w=wait(),f=flagged(),o=oldWork(),past=S.pending.filter(p
  const contribution=p=>`<div class="card"><h3>${esc(p.new.title)} <span class="tag">${T[p.new.type]}</span> <span class="tag">${p.item?"Improvement":"New"}</span></h3><p class="small soft">From ${nm(p.by)}. For: ${p.new.scope==="organisation"?"the whole firm":esc(S.teams[p.dept])}. No private names or copied sentences were found.${p.private_sources?` Based on ${p.private_sources} private document${p.private_sources>1?"s":""} that you cannot open.`:""}</p>
  ${p.before?`<details><summary>Text now</summary><pre>${esc(p.before)}</pre></details>`:""}${p.new.description?`<p>${esc(p.new.description)}</p>`:""}<pre>${esc(p.new.text)}</pre>${p.new.inputs.length?`<p class="small">Asks for: ${p.new.inputs.map(n=>esc(n.label)).join(", ")}</p>`:""}${p.new.uses.length?`<p class="small">Follows: ${p.new.uses.map(u=>chip(u)).join("")}</p>`:""}
  ${isLead()?`<div class="row"><button class="b" data-yes="${p.id}">Approve</button><input type="text" id="why_${p.id}" aria-label="Reason for declining" placeholder="Reason, if you decline"><button class="b alt" data-no="${p.id}">Decline</button></div>`:`<p><span class="tag warn">Waiting for the lead</span></p>`}</div>`;
- return `<div class="row" style="margin-bottom:12px"><h2>Review</h2><span class="sp"></span>${isLead()?`<button class="b alt" data-do="reset">Reset demo</button>`:""}</div>
+ const yours=S.staged.filter(s=>s.status!=="discarded");
+ const yourCard=yours.length?`<div class="card"><h3>Your changes</h3>${yours.map(s=>{const p=S.pending.find(q=>q.id===s.result);return `<p>${chip(s.target)} <span class="tag ${s.status==="staged"?"warn":"good"}">${s.status==="staged"?"Not saved yet":s.status==="sent"?(p?{waiting:"Waiting for the lead",approved:"Approved",declined:"Declined"}[p.status]:"Sent"):s.status==="saved"?"Saved":s.status==="kept"?"Kept for you":esc(s.status)}</span> <span class="small soft">${esc(s.at)}${p?.reason?" · "+esc(p.reason):""}</span> <button class="link small" data-stg="${s.id}">Show</button></p>`}).join("")}</div>`:"";
+ return yourCard+`<div class="row" style="margin-bottom:12px"><h2>Review</h2><span class="sp"></span>${isLead()?`<button class="b alt" data-do="reset">Reset demo</button>`:""}</div>
  ${f.length+o.length?`<div class="card"><h3>Affected by a policy change</h3>${f.map(x=>`<div class="ev t-${LOOK[x.type][0]}">${chip(x.id)} <span class="tag">${T[x.type]}</span><br><span class="small soft">${x.outdated.map(p=>esc(S.items[p].title)).join(", ")} changed</span><div class="row" style="margin-top:6px"><button class="b alt" data-check="${x.id}">Still correct</button><button class="b alt" data-improve="${x.id}">Change it</button></div></div>`).join("")}${o.map(t=>`<div class="ev t-work">${chip(t.id)} <span class="tag">Your work</span><br><span class="small soft">${t.outdated.map(p=>esc(S.items[p].title)).join(", ")} changed</span></div>`).join("")}</div>`:""}
  ${(isLead()?w:mine).map(contribution).join("")}${f.length+o.length+(isLead()?w:mine).length?"":`<div class="card">Nothing is waiting.</div>`}
  ${past.length?`<div class="card"><h3>Decided</h3>${past.map(p=>`<p>${esc(p.new.title)}, from ${nm(p.by)} <span class="tag ${p.status==="approved"?"good":"bad"}">${p.status}</span> ${esc(p.reason)}</p>`).join("")}</div>`:""}`}
@@ -211,8 +238,7 @@ function review(){const w=wait(),f=flagged(),o=oldWork(),past=S.pending.filter(p
 /* ---------- forms ---------- */
 function formPage(){const F=(id,l,h,v="")=>`<label class="f"><span>${l}</span><input type="text" class="w" id="${id}" value="${esc(v)}">${h?`<span class="small soft">${h}</span>`:""}</label>`,A=(id,l,h,v="",r=6)=>`<label class="f"><span>${l}</span><textarea id="${id}" rows="${r}">${esc(v)}</textarea>${h?`<span class="small soft">${h}</span>`:""}</label>`;
  if(form.doc)return `<div class="card"><h2>Add a document</h2><p class="soft">Only you can see it. It is never shared.</p>${F("f_title","Title","")}<label class="f"><span>Client file</span><select id="f_matter"><option value="">New client file</option>${Object.entries(S.matters).map(([i,m])=>`<option value="${i}">${esc(m.title)}</option>`).join("")}</select></label>${F("f_new","Name of the new client file","Leave empty if you chose one above.")}${A("f_text","Text","Lines such as “Amount owed: Rs 10,000” are found automatically.","",8)}<label class="f"><span>Or read a text file</span><input type="file" id="f_file" accept=".txt,.md"></label>${F("f_hide","Private names to hide from the AI","Separate them with ; for example: Blue Door Ltd; 14 Hill Street. Names not listed here are sent as they are.")}<button class="b" data-do="savedoc">Save</button></div>`;
- if(form.policy){const x=S.items[form.policy];return `<div class="card"><h2>Change the policy “${esc(x.title)}”</h2><p class="soft">Only the team's lead can do this. Everything that follows it is flagged for review.</p><textarea id="ptext" rows="3" aria-label="New policy text">${esc(S.policy_update.id===x.id&&x.v===1?S.policy_update.text:x.text)}</textarea><p></p><button class="b" data-do="policy">Save the new policy</button></div>`}
- const x=form.item?S.items[form.item]:null,k=x?x.type:form.kind||"skill",old=x||{title:"",description:"",text:"",inputs:[],uses:[],based_on:[]},pol=Object.values(S.items).filter(i=>i.type==="policy"),docs=Object.values(S.items).filter(i=>i.type==="document");
+  const x=form.item?S.items[form.item]:null,k=x?x.type:form.kind||"skill",old=x||{title:"",description:"",text:"",inputs:[],uses:[],based_on:[]},pol=Object.values(S.items).filter(i=>i.type==="policy"),docs=Object.values(S.items).filter(i=>i.type==="document");
  return `<div class="card"><h2>${x?"Improve “"+esc(x.title)+"”":"Share a skill or note"}</h2><p class="soft">Describe the method, not the client. The app checks for private names and copied sentences, then the team's lead decides. ${x?"The people who made it stay named.":"Your name stays on it."}</p>
  ${x?"":`<p class="row"><label><input type="radio" name="kind" value="skill" ${k==="skill"?"checked":""}> Skill, steps for a task</label><label><input type="radio" name="kind" value="note" ${k==="note"?"checked":""}> Note, something useful to know</label></p>`}
  ${F("f_title","Title","",old.title)}${k==="skill"?F("f_desc","When to use it","",old.description):""}${A("f_text",k==="skill"?"Steps, one on each line":"Text","",old.text)}
@@ -233,18 +259,24 @@ const DO={
  adddoc(){form={doc:1};go("form")},newshare(){form={kind:"skill"};go("form")},share(){form={kind:"skill"};go("form")},
  async savedoc(){if(await post("add_document",{title:val("f_title"),text:val("f_text"),matter:val("f_matter"),matter_title:val("f_new"),hide:val("f_hide")},"Saving")){tab="know";flash=["ok","Saved. Only you can see it."];await load()}else note()},
  async sendshare(){const k=form.item?undefined:$("[name=kind]:checked").value;if(await post("contribute",{item:form.item,kind:k,title:val("f_title"),description:val("f_desc"),text:val("f_text"),inputs:val("f_inputs"),scope:val("f_scope")||"department",uses:$$("[data-uses]:checked").map(x=>x.dataset.uses),based_on:$$("[data-based]:checked").map(x=>x.dataset.based)},"Checking for private information")){tab="review";flash=["ok","Sent to the lead. It is not live yet."];await load()}else note()},
- async policy(){const id=form.policy;if(await run("change_policy",{id,text:val("ptext")},"Saving",j=>`Saved. ${j.flagged} item${j.flagged===1?"":"s"} that depend on it now need${j.flagged===1?"s":""} a review.`)){sel=id;tab="know";draw()}},
+ async previewEdit(){const id=edit,b={id,text:val("e_text")};if($("#e_inputs"))b.inputs=val("e_inputs");const j=await post("preview",b,"Working out what it changes");if(j){stg=j.id;edit=null;await load()}else{note();sidenote()}},
+ cancelEdit(){edit=null;draw()},closeStaged(){stg=null;draw()},
  async reset(){if(confirm("Delete all tasks, documents and shared skills added on this legal desk?")){cur=null;sel=null;text={};await run("reset",{},"Resetting","The legal desk is back to its start.")}}};
+async function confirmIt(id,how){const j=await post("confirm",{id,as:how},"Saving");if(!j){draw();return}await load();const s=S.staged.find(x=>x.id===id);
+ flash=["ok",{team:"Sent to the lead. Nothing changes until they approve it.",mine:"Kept for you. Only your next drafts use it.",policy:`Saved. ${s?.result?.length||0} item(s) that depend on it now need a review.`}[how]];draw()}
+function sidenote(){$("#used").insertAdjacentHTML("afterbegin",`<div class="note err" role="alert">${esc(flash[1])}</div>`)}
 function note(){$$("#main>.note").forEach(n=>n.remove());$("#main").insertAdjacentHTML("afterbegin",`<div class="note err" role="alert">${esc(flash[1])}</div>`);scrollTo(0,0)} /* keeps what was typed */
 function pick(id){sel=id;if(innerWidth<1200)pane="used";draw();const el=$(`#used`);if(el)el.scrollTop=0}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||busy)return;const d=b.dataset;
- if(d.tab)go(d.tab);else if(d.pane){pane=d.pane;draw()}else if(d.sel){const x=thing(d.sel);if(!x){flash=["err","That item was not found."];return draw()}pick(d.sel)}else if(d.unsel){sel=null;draw()}
+ if(d.tab)go(d.tab);else if(d.pane){pane=d.pane;draw()}else if(d.sel){const x=thing(d.sel);if(!x){flash=["err","That item was not found."];return draw()}edit=null;stg=null;pick(d.sel)}else if(d.unsel){sel=null;draw()}
  else if(d.task){cur=d.task;sel=null;go("task")}else if(d.ex){$("#tasktext").value=S.examples[d.ex];$("#tasktext").focus()}
  else if(d.ftype){ftype=d.ftype;draw()}else if(d.fstale){fstale=!fstale;draw()}else if(d.clear){hits=null;q="";draw()}
  else if(d.jump){const el=$("#lane-"+d.jump);if(el)el.scrollIntoView({block:"start"})}
- else if(d.check)run("still_correct",{id:d.check},"Saving","Marked as still correct.");else if(d.improve){form={item:d.improve};go("form")}else if(d.policyform){form={policy:d.policyform};go("form")}
+ else if(d.check)run("still_correct",{id:d.check},"Saving","Marked as still correct.");else if(d.improve){form={item:d.improve};go("form")}else if(d.edit){edit=d.edit;sel=d.edit;stg=null;if(innerWidth<1200)pane="used";draw();$("#e_text")?.focus()}
+ else if(d.stg){stg=d.stg;if(innerWidth<1200)pane="used";draw()}
+ else if(d.confirm)confirmIt(d.confirm,d.how);else if(d.discard)run("discard",{id:d.discard},"Discarding","Discarded. Nothing was changed.").then(()=>{stg=null;draw()})
  else if(d.yes)run("decide",{id:d.yes,yes:true},"Saving","Approved. It is live now.");else if(d.no)run("decide",{id:d.no,yes:false,reason:val("why_"+d.no)},"Saving","Declined.");else if(d.do)DO[d.do]()});
-document.addEventListener("change",async e=>{const t=e.target;if(t.id==="who"){who=t.value;cur=null;sel=null;flash=null;text={};hits=null;q="";if(tab==="form")tab="know";load()}
+document.addEventListener("change",async e=>{const t=e.target;if(t.id==="who"){who=t.value;cur=null;sel=null;edit=null;stg=null;flash=null;text={};hits=null;q="";if(tab==="form")tab="know";load()}
  else if(t.dataset.use)run("supply",{id:cur,off:$$("[data-use]").filter(x=>!x.checked).map(x=>x.dataset.use)},"Saving");else if(t.name==="kind"){form.kind=t.value;draw()}
  else if(t.id==="f_file"&&t.files[0])$("#f_text").value=await t.files[0].text()});
 document.addEventListener("submit",async e=>{if(e.target.id!=="search")return;e.preventDefault();q=$("#q").value.trim();if(!q){hits=null;return draw()}const j=await post("find",{q},"Searching");if(j)hits={q,ids:j.ids};pane="lib";draw()});

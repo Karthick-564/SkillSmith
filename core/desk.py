@@ -5,7 +5,7 @@ Two rules hold everywhere:
 - can_read() runs before any search, count or prompt.
 - The AI gets the task text, the names of the skills this person may use, and what the lawyer sees under 'What will be used'.
   Client names listed in the client file are replaced by labels first."""
-import json, pathlib, re, sqlite3, threading, time
+import difflib, json, pathlib, re, sqlite3, threading, time
 from . import desk_data as data, search
 from .engine import copy, edit_cost
 from .llm import LLMError, ask
@@ -30,7 +30,7 @@ def new_item(i, x, at):
 
 
 def fresh():
-    return {"items": {i: new_item(i, x, "2026-12-01 09:00") for i, x in data.ITEMS.items()}, "matters": copy(data.MATTERS), "tasks": [], "pending": [], "seq": {}}
+    return {"items": {i: new_item(i, x, "2026-12-01 09:00") for i, x in data.ITEMS.items()}, "matters": copy(data.MATTERS), "tasks": [], "pending": [], "seq": {}, "staged": []}
 
 
 def migrate(s):
@@ -428,6 +428,18 @@ def add_document(w, who, title, text, matter="", matter_title="", hide=""):
         return i
 
 
+def parse_inputs(old, lines):
+    """'Label: question' lines -> needed facts. A label that already exists keeps its key, so earlier answers still match."""
+    inputs = []
+    for line in filter(str.strip, lines.splitlines()):
+        label, _, question = (p.strip() for p in line.partition(":"))
+        if not label or not question:
+            raise ValueError("Write each needed fact like this: Label: question")
+        same = next((n for n in (old or {}).get("inputs", []) if n["label"] == label), {"key": "k_" + re.sub(r"\W+", "_", label.lower()), "reason": "This skill needs it.", "options": []})
+        inputs.append({**same, "label": label, "question": question})
+    return inputs
+
+
 def contribute(w, who, f):
     """Offer a new skill or note, or an improvement. It goes live only after the team's lead approves it."""
     with lock:
@@ -443,13 +455,7 @@ def contribute(w, who, f):
             raise ValueError("Only policies can be linked here.")
         if any(get(w, who, x)["type"] != "document" for x in based):
             raise ValueError("Only documents can be named as the source.")
-        inputs = []
-        for line in filter(str.strip, lines.splitlines()):
-            label, _, question = (p.strip() for p in line.partition(":"))
-            if not label or not question:
-                raise ValueError("Write each needed fact like this: Label: question")
-            same = next((n for n in (old or {}).get("inputs", []) if n["label"] == label), {"key": "k_" + re.sub(r"\W+", "_", label.lower()), "reason": "This skill needs it.", "options": []})
-            inputs.append({**same, "label": label, "question": question})
+        inputs = parse_inputs(old, lines)
         found = leaks(w, who, "\n".join([title, desc, text, lines]))
         if found:
             raise ValueError("Not shared. It would reveal private information: " + "; ".join(found) + ". Please write it in general words.")
@@ -492,6 +498,112 @@ def decide(w, who, i, yes, reason=""):
         w.save()
 
 
+# ---------- a change is prepared first, and applied only when the person confirms ----------
+def diff(a, b):
+    """Word by word: [["same" | "del" | "add", text], ...]. Line breaks count as words."""
+    x, y, out = re.findall(r"\S+|\n", a), re.findall(r"\S+|\n", b), []
+    join = lambda l: " ".join(l).replace(" \n ", "\n").replace("\n ", "\n").replace(" \n", "\n")
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes():
+        if op == "equal":
+            out.append(["same", join(x[i1:i2])])
+        else:
+            out += [["del", join(x[i1:i2])]] * (i2 > i1) + [["add", join(y[j1:j2])]] * (j2 > j1)
+    return out
+
+
+def input_lines(inputs):
+    return "\n".join(f"{n['label']}: {n['question']}" for n in inputs)
+
+
+def lead_names(dept):
+    return [p["name"] for p in data.PEOPLE.values() if p["role"] == "lead" and p["dept"] == dept]
+
+
+def stage(w, who, target, text, inputs=None, source="edit", note=""):
+    """Works out what a change would do. Changes nothing: the person sees the result and then confirms or discards it."""
+    with lock:
+        x = get(w, who, target)
+        if x["type"] not in ("skill", "note", "policy"):
+            raise ValueError("Only skills, notes and policies can be changed. A client document stays as you added it.")
+        text = str(text).strip()
+        if not text:
+            raise ValueError("The new text is empty.")
+        if len(text) > 8000:
+            raise ValueError("Please keep it under 8,000 characters.")
+        new_inputs = parse_inputs(x, str(inputs)) if x["type"] == "skill" and inputs is not None else x["inputs"]
+        before_lines, after_lines = input_lines(x["inputs"]), input_lines(new_inputs)
+        if text == x["text"] and before_lines == after_lines:
+            raise ValueError("Nothing would change.")
+        found = leaks(w, who, text + "\n" + after_lines)
+        checks = [{"ok": not found, "text": "Would reveal private information: " + "; ".join(found) + ". Write it in general words." if found else "No client names, long numbers or copied sentences were found."},
+                  {"ok": None, "text": "Not tested on saved cases: the legal desk has none."}]
+        allowed, why_not, effect = [], "", {}
+        mine = [t for t in w.s["tasks"] if t["owner"] == who and t["draft"] and target in [u["id"] for u in t["draft"]["supplied"]]]
+        added = [n["label"] for n in new_inputs if n["label"] not in [o["label"] for o in x["inputs"]]]
+        gone = [n["label"] for n in x["inputs"] if n["label"] not in [o["label"] for o in new_inputs]]
+        asks = [f"Before drafting, “Needed from you” will also ask: {', '.join(added)}."] * bool(added) + [f"It will no longer ask: {', '.join(gone)}."] * bool(gone)
+        if x["type"] == "policy":
+            deps = [d for d in dependents(w, target)]
+            seen = [d["id"] for d in deps if may_open(who, d)]
+            if leads(who, x["dept"]):
+                allowed = ["policy"]
+            else:
+                why_not = f"Only the lead of the team that owns this policy can change it ({', '.join(lead_names(x['dept']))}). You can show them this change."
+            effect["policy"] = ["It changes at once, as version " + str(x["v"] + 1) + ".",
+                                f"{len(deps)} item{'s' if len(deps) != 1 else ''} that rel{'y' if len(deps) != 1 else 'ies'} on it will be flagged for review" + (f": {', '.join(seen)}" if seen else "") + (f", and {len(deps) - len(seen)} that you cannot open" if len(deps) > len(seen) else "") + "."]
+        else:
+            allowed = ["team"]
+            who_sees = "the whole firm" if x["scope"] == "organisation" else data.TEAMS[x["dept"]]
+            effect["team"] = [f"It goes to {', '.join(lead_names(x['dept']))} for approval. Until then nothing changes, for you or anyone else.",
+                              f"After approval, everyone in {who_sees} who uses it gets version {x['v'] + 1}."] + asks
+        if mine:
+            for k in effect:
+                effect[k].append(f"{len(mine)} of your earlier drafts used it. They are not changed.")
+        if found:
+            allowed, why_not = [], "It cannot be saved while it would reveal private information."
+        st = {"id": w.new_id("X"), "owner": who, "at": now(), "target": target, "type": x["type"], "title": x["title"], "base_v": x["v"],
+              "text": text, "inputs": after_lines, "before": x["text"], "diff": diff(x["text"], text), "inputs_diff": diff(before_lines, after_lines) if before_lines != after_lines else [],
+              "effect": effect, "checks": checks, "allowed": allowed, "why_not": why_not, "source": source, "note": str(note)[:500], "status": "staged", "result": None}
+        w.s["staged"] = [s for s in w.s["staged"] if not (s["owner"] == who and s["status"] == "staged" and s["target"] == target)] + [st]  # one open change per item
+        w.save()
+        return st
+
+
+def my_staged(w, who, i):
+    s = next((s for s in w.s["staged"] if s["id"] == i and s["owner"] == who), None)
+    if not s:
+        raise Hidden("That change was not found.")
+    if s["status"] != "staged":
+        raise ValueError("This change was already " + s["status"] + ".")
+    return s
+
+
+def confirm(w, who, i, how):
+    """The person's choice for a staged change. Team changes go to the lead; a policy is changed only by its lead (checked again here)."""
+    with lock:
+        s = my_staged(w, who, i)
+        x = get(w, who, s["target"])
+        if how == "policy" and (x["type"] != "policy" or not leads(who, x["dept"])):
+            raise PermissionError("Only the lead of the team that owns this policy can change it.")
+        if how not in s["allowed"]:
+            raise ValueError("This change cannot be saved that way. " + s["why_not"])
+        if x["v"] != s["base_v"]:
+            raise ValueError("The item changed since you prepared this. Please discard it and start again.")
+        if how == "policy":
+            s.update(status="saved", result=change_policy(w, who, s["target"], s["text"]))
+        elif how == "team":
+            p = contribute(w, who, {"item": x["id"], "title": x["title"], "description": x["description"], "text": s["text"], "inputs": s["inputs"] if x["type"] == "skill" else "", "uses": x["uses"], "based_on": []})
+            s.update(status="sent", result=p["id"])
+        w.save()
+        return s
+
+
+def discard(w, who, i):
+    with lock:
+        my_staged(w, who, i).update(status="discarded")
+        w.save()
+
+
 # ---------- what one person sees ----------
 def find(w, who, q):
     """Keyword search over everything this person may read, and their own work."""
@@ -516,7 +628,7 @@ def view(w, who):
                 pend.append({**p, "new": {**p["new"], "based_on": seen}, "private_sources": len(src) - len(seen), "before": w.s["items"][p["item"]]["history"][p["base"] - 1]["text"] if p["base"] else ""})
         return copy({"firm": data.FIRM, "me": who, "people": data.PEOPLE, "teams": data.TEAMS, "examples": data.EXAMPLES, "policy_update": data.POLICY_UPDATE,
                      "items": {i: show(w, who, x) for i, x in items.items()}, "matters": {i: m for i, m in w.s["matters"].items() if m["owner"] == who},
-                     "tasks": tasks[::-1], "pending": pend[::-1], "elsewhere": other})
+                     "tasks": tasks[::-1], "pending": pend[::-1], "elsewhere": other, "staged": [x for x in w.s["staged"] if x["owner"] == who][-20:][::-1]})
 
 
 ACTIONS = {
@@ -529,7 +641,10 @@ ACTIONS = {
     "add_document": lambda w, who, b: {"id": add_document(w, who, *(str(b.get(k, "")) for k in ("title", "text", "matter", "matter_title", "hide")))},
     "contribute": lambda w, who, b: {"id": contribute(w, who, b)["id"]},
     "decide": lambda w, who, b: decide(w, who, b["id"], b.get("yes") is True, str(b.get("reason", ""))),
-    "find": lambda w, who, b: {"ids": find(w, who, str(b["q"]))}}
+    "find": lambda w, who, b: {"ids": find(w, who, str(b["q"]))},
+    "preview": lambda w, who, b: {"id": stage(w, who, str(b["id"]), b["text"], b.get("inputs"), "edit")["id"]},
+    "confirm": lambda w, who, b: {"id": confirm(w, who, str(b["id"]), str(b["as"]))["id"]},
+    "discard": lambda w, who, b: discard(w, who, str(b["id"]))}
 
 
 def act(w, name, b):
