@@ -93,7 +93,9 @@ function thing(id){return S.items[id]||(S.tasks.find(t=>t.id===id)&&{...S.tasks.
 function chip(id,label){const x=thing(id);if(!x)return `<span class="tag">${esc(label||id)}</span>`;const[c,g]=LOOK[x.type];
  return `<button class="chip t-${c}" data-sel="${esc(id)}" data-key="${esc(id)}" data-tip="${esc(T[x.type]+" "+id+": "+x.title+(x.text?"\n"+short(x.text,240):""))}"><span aria-hidden="true">${g}</span> ${esc(id)} · ${esc(short(label||x.title))}</button>`}
 const open=(id,t)=>chip(id,t);
-async function load(){const r=await fetch("/api/legal/state?who="+who);S=await r.json();if(sel&&!thing(sel))sel=null;draw()}
+async function load(){const r=await fetch("/api/legal/state?who="+who);S=await r.json();
+ if(!S.staged||!S.chat){$("#main").innerHTML=`<div class="note err" role="alert">The app is running older code than this page. Stop it (Ctrl+C) and start it again with <b>python run.py</b>. Your saved work is kept.</div>`;return}
+ if(sel&&!thing(sel))sel=null;draw()}
 async function post(name,body={},msg="Working"){if(busy)return null;busy=true;flash=null;$("#busy").textContent=msg+"…";$("#busy").style.display="block";$$("button.b").forEach(b=>b.disabled=true);
  let j;try{const r=await fetch("/api/legal/"+name,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,who})});j=await r.json()}catch(e){j={error:"The app did not answer. Is it still running?"}}
  busy=false;$("#busy").style.display="none";$$("button.b").forEach(b=>b.disabled=false);if(j.error)flash=["err",j.error];return j.error?null:j}
