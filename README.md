@@ -7,7 +7,7 @@ The university, people, emails and policies are all fictional.
 ## Start
 
 1. Create a file named `.env` in this folder with `GEMINI_API_KEY=your_key`, or `GROQ_API_KEY=your_key`, or both. With both, Gemini is used. Add `PROVIDER=groq` to switch the agent to Groq; search stays on Gemini.
-2. Double-click `start.bat`, or run `python run.py` from this folder. It opens http://127.0.0.1:8765
+2. Double-click `start.bat`, or run `python run.py` from this folder. It opens http://127.0.0.1:8765, a page that explains the product. The legal desk is at `/legal` and the university email demo at `/app`.
 
 It needs Python 3.10 or newer and nothing else. Every model answer is saved in `var/answers.db`, so steps you have already run are instant and work offline. **Rehearse the whole demo once before presenting.**
 
@@ -56,7 +56,7 @@ The firm, the people and the clients are fictional. The desk does not give legal
 
 ## Demo (about 7 minutes)
 
-Follow the steps in this order and each one replays from saved answers. Between rehearsals, choose **Leena, lead** and press **Reset demo**; the results in tab 7 stay. On a fresh copy of the project, run the steps once with an API key first (about 300 model calls).
+Open http://127.0.0.1:8765/app. Follow the steps in this order and each one replays from saved answers. Between rehearsals, choose **Leena, lead** and press **Reset demo**; the results in tab 7 stay. On a fresh copy of the project, run the steps once with an API key first (about 300 model calls).
 
 | Step | Do this | Say this |
 |---|---|---|
@@ -112,7 +112,8 @@ An edit passes only if it fixes at least 3 saved cases and breaks none. A policy
 | `core/desk.py`, `core/desk_data.py`, `web/legal.html` | The legal desk, with its own state in `var/legal.db` |
 | `core/flow.py`, `core/flow_data.py` | Client work on the legal desk: tasks, stages, client file, draft, feedback, review, send |
 | `samples/` | A fictional file for the client work demo |
-| `run.py`, `web/index.html` | Local web app and permissions |
+| `run.py`, `web/index.html` | Local web app and permissions; the email demo is served at `/app` |
+| `web/landing.html`, `web/img/`, `docs/DESIGN.md` | The page at `/`, its screenshots (real captures of the recorded demo) and its design rules |
 | `evals/search_test.py` | Search test with 40 questions |
 | `docs/` | How it works, decisions, plan and results |
 

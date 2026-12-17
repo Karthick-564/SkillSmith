@@ -155,6 +155,8 @@ def work(name, b):
         job["running"] = False
 
 
+IMAGES = {p.name for p in (HERE / "web" / "img").glob("*.png")}  # only these files are served
+
 class Handler(BaseHTTPRequestHandler):
     def out(self, code, body, kind="application/json"):
         body = body if isinstance(body, bytes) else json.dumps(body).encode()
@@ -167,7 +169,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/":
+            return self.out(200, (HERE / "web" / "landing.html").read_bytes(), "text/html")
+        if self.path == "/app":
             return self.out(200, (HERE / "web" / "index.html").read_bytes(), "text/html")
+        if self.path.startswith("/img/") and self.path[5:] in IMAGES:
+            return self.out(200, (HERE / "web" / "img" / self.path[5:]).read_bytes(), "image/png")
         if self.path == "/legal":
             return self.out(200, (HERE / "web" / "legal.html").read_bytes(), "text/html")
         if self.path.startswith("/api/legal/state"):

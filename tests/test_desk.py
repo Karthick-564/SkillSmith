@@ -222,7 +222,12 @@ class DeskTest(unittest.TestCase):
                 return ex.code, ex.read().decode()
         try:
             self.assertIn("Legal desk", call("/legal")[1])
-            self.assertIn("SkillSmith", call("/")[1])
+            self.assertIn("Open the legal desk demo", call("/")[1])  # the landing page
+            self.assertIn("SkillSmith", call("/app")[1])  # the email demo moved here
+            with urllib.request.urlopen(base + "/img/draft.png") as r:
+                self.assertEqual(r.read(4), b"\x89PNG")
+            for bad in ("/img/../run.py", "/img/nothing.png", "/web/landing.html"):
+                self.assertEqual(call(bad)[0], 404)
             self.assertEqual(call("/api/legal/state?who=nobody")[0], 403)
             self.assertEqual(json.loads(call("/api/legal/state?who=ira")[1])["me"], "ira")
             self.assertEqual(call("/api/legal/change_policy", {"who": "ira", "id": "P3", "text": "x"})[0], 403)
