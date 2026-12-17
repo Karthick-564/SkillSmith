@@ -189,6 +189,24 @@ class DeskTest(unittest.TestCase):
         self.assertEqual(self.w.s["tasks"][0]["status"], "drafted")
         self.assertEqual(desk.start(self.w, "ira", "Write a rent arrears notice to a tenant")["skill"], "S1")
 
+    def test_lp_prompts_are_unchanged(self):
+        """Every prompt the demo sends today must stay byte for byte the same, or its saved answer is lost.
+        Recorded on main (6eaa30a) before the workspace was built."""
+        import hashlib
+        got = []
+
+        def capture(role, system, user, schema, sample=0):
+            got.append(hashlib.sha256(json.dumps([role, system, user, schema]).encode()).hexdigest()[:16])
+            return self.fake(role, system, user, schema)
+        desk.ask = capture
+        a = desk.start(self.w, "ira", data.EXAMPLES[0])
+        desk.supply(self.w, "ira", a["id"], {"pay": "Bank transfer to the account on the last invoice", "next": "Nothing yet"})
+        desk.draft(self.w, "ira", a["id"])
+        b = desk.start(self.w, "ira", data.EXAMPLES[1])
+        desk.supply(self.w, "ira", b["id"], {"side": "The tenant"})
+        desk.draft(self.w, "ira", b["id"])
+        self.assertEqual(got, ["0d714f461b03fab6", "db0e128ad676312d", "08131f6f634dd8cf", "14eccf979374398e"])
+
     def test_server(self):
         import run
         old, run.DESK = run.DESK, self.w
