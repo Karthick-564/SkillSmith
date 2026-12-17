@@ -139,7 +139,9 @@ def show(w, who, x):
     return {**x, "based_on": [brief(w, s) for s in src if can_read(who, s)], "private_sources": sum(not can_read(who, s) for s in src),
             "uses": [brief(w, items[i]) for i in x["uses"] if can_read(who, items[i])], "used_by": [brief(w, d) for d in dep if may_open(who, d)],
             "used_by_hidden": sum(not may_open(who, d) for d in dep), "outdated": outdated(w, x),
-            "may_check": x["type"] in SHARED and leads(who, x["dept"]), "may_change": x["type"] == "policy" and leads(who, x["dept"])}
+            "may_check": x["type"] in SHARED and leads(who, x["dept"]), "may_change": x["type"] == "policy" and leads(who, x["dept"]),
+            "behind": x["type"] == "override" and items[x["of"]]["v"] > x["base_v"],
+            "mine": [o["id"] for o in items.values() if o["type"] == "override" and o["owner"] == who and o.get("of") == x["id"]]}
 
 
 # ---------- keep private words private ----------
@@ -213,6 +215,9 @@ def prepare(w, t):
                              "why": why, "fixed": fixed, "use": fixed or i not in t["off"], "outdated": outdated(w, x)})
     if sk:
         add(t["skill"], "The skill for this task", True)
+        for i, x in items.items():
+            if x["type"] == "override" and x["of"] == t["skill"]:
+                add(i, "Your own change to this skill. Only you use it")
         for p in sk["uses"]:
             add(p, "This skill must follow it", True)
     for i, x in items.items():
@@ -310,7 +315,9 @@ def material(w, t):
     def part(kind):
         return "\n\n".join(f"[{f['id']}] {items[f['id']]['title']}\n{items[f['id']]['text']}" for f in used if f["type"] == kind) or "(none)"
     facts = "\n".join(f"[F{k + 1}] {f['label']}: {f['value']}" for k, f in enumerate(t["facts"])) or "(none)"
-    return f"TASK\n{t['text']}\n\nSKILL\n{part('skill')}\n\nFIRM POLICY\n{part('policy')}\n\nCONFIRMED FACTS\n{facts}\n\nCLIENT FILE\n{part('document')}\n\nSHARED KNOWLEDGE\n{part('note')}"
+    own = "".join(f"\n\nTHE LAWYER'S OWN STEPS FOR THIS SKILL (follow these instead of the skill's steps; the firm policy still wins)\n[{f['id']}] {items[f['id']]['title']}\n{items[f['id']]['text']}"
+                  for f in used if f["type"] == "override")  # only when there is one, so every other prompt stays the same
+    return f"TASK\n{t['text']}\n\nSKILL\n{part('skill')}{own}\n\nFIRM POLICY\n{part('policy')}\n\nCONFIRMED FACTS\n{facts}\n\nCLIENT FILE\n{part('document')}\n\nSHARED KNOWLEDGE\n{part('note')}"
 
 
 def numbers(text):
@@ -523,7 +530,7 @@ def stage(w, who, target, text, inputs=None, source="edit", note=""):
     """Works out what a change would do. Changes nothing: the person sees the result and then confirms or discards it."""
     with lock:
         x = get(w, who, target)
-        if x["type"] not in ("skill", "note", "policy"):
+        if x["type"] not in ("skill", "note", "policy", "override"):
             raise ValueError("Only skills, notes and policies can be changed. A client document stays as you added it.")
         text = str(text).strip()
         if not text:
@@ -551,8 +558,17 @@ def stage(w, who, target, text, inputs=None, source="edit", note=""):
                 why_not = f"Only the lead of the team that owns this policy can change it ({', '.join(lead_names(x['dept']))}). You can show them this change."
             effect["policy"] = ["It changes at once, as version " + str(x["v"] + 1) + ".",
                                 f"{len(deps)} item{'s' if len(deps) != 1 else ''} that rel{'y' if len(deps) != 1 else 'ies'} on it will be flagged for review" + (f": {', '.join(seen)}" if seen else "") + (f", and {len(deps) - len(seen)} that you cannot open" if len(deps) > len(seen) else "") + "."]
+        elif x["type"] == "override":
+            allowed = ["mine"]
+            effect["mine"] = ["Only your next drafts with this skill use it. Nobody else sees it."]
         else:
             allowed = ["team"]
+            if x["type"] == "skill" and before_lines == after_lines:
+                allowed = ["mine", "team"]
+                effect["mine"] = ["It is saved at once, for you only. Your next drafts with this skill use it.",
+                                  "Nobody else sees it, not even the lead. The team's skill does not change.", "You can undo it at any time under Review."]
+            elif x["type"] == "skill":
+                checks.append({"ok": None, "text": "“Keep for me” is not offered: a change to what must be known first needs the lead's approval."})
             who_sees = "the whole firm" if x["scope"] == "organisation" else data.TEAMS[x["dept"]]
             effect["team"] = [f"It goes to {', '.join(lead_names(x['dept']))} for approval. Until then nothing changes, for you or anyone else.",
                               f"After approval, everyone in {who_sees} who uses it gets version {x['v'] + 1}."] + asks
@@ -591,11 +607,55 @@ def confirm(w, who, i, how):
             raise ValueError("The item changed since you prepared this. Please discard it and start again.")
         if how == "policy":
             s.update(status="saved", result=change_policy(w, who, s["target"], s["text"]))
+        elif how == "mine":
+            s.update(status="kept", result=keep_mine(w, who, x, s["text"])["id"])
         elif how == "team":
             p = contribute(w, who, {"item": x["id"], "title": x["title"], "description": x["description"], "text": s["text"], "inputs": s["inputs"] if x["type"] == "skill" else "", "uses": x["uses"], "based_on": []})
             s.update(status="sent", result=p["id"])
         w.save()
         return s
+
+
+def keep_mine(w, who, x, text):
+    """A personal change to a skill. It lives in the person's own space, like a document."""
+    sk = w.s["items"][x["of"]] if x["type"] == "override" else x
+    o = x if x["type"] == "override" else next((o for o in w.s["items"].values() if o["type"] == "override" and o["owner"] == who and o["of"] == sk["id"]), None)
+    if o:
+        o.update(text=text, v=o["v"] + 1, base_text=sk["text"], base_v=sk["v"])
+        o["history"].append({"v": o["v"], "text": text, "by": who, "at": now()})
+        o["contributors"].append({"who": who, "what": "Changed", "v": o["v"], "at": now()})
+    else:
+        n = w.new_id("O")
+        o = w.s["items"][n] = new_item(n, {"type": "override", "title": f"My change to {sk['title']}", "description": f"Your own steps for {sk['id']}. Only you see and use them.",
+                                           "text": text, "base_text": sk["text"], "base_v": sk["v"], "of": sk["id"], "scope": "personal", "owner": who, "dept": data.PEOPLE[who]["dept"]}, now())
+    refresh(w, who)
+    return o
+
+
+def refresh(w, who):
+    """Tasks not yet drafted show what will be used now. A written draft keeps its record of what was supplied."""
+    for t in w.s["tasks"]:
+        if t["owner"] == who and t["status"] in ("needs", "ready"):
+            prepare(w, t)
+
+
+def undo_mine(w, who, i):
+    """Back to the earlier version of a personal change, or to the team's skill if there is none."""
+    with lock:
+        o = get(w, who, i)
+        if o["type"] != "override":
+            raise Hidden("That personal change was not found.")
+        if len(o["history"]) > 1:
+            o["history"].pop()
+            o.update(text=o["history"][-1]["text"], v=o["history"][-1]["v"])
+            o["contributors"].append({"who": who, "what": "Went back to", "v": o["v"], "at": now()})
+        else:
+            del w.s["items"][i]
+        last = [s for s in w.s["staged"] if s["owner"] == who and s["status"] == "kept" and s["result"] == i]
+        if last:
+            last[-1]["status"] = "undone"  # the change that made the version just removed
+        refresh(w, who)
+        w.save()
 
 
 def discard(w, who, i):
@@ -644,7 +704,8 @@ ACTIONS = {
     "find": lambda w, who, b: {"ids": find(w, who, str(b["q"]))},
     "preview": lambda w, who, b: {"id": stage(w, who, str(b["id"]), b["text"], b.get("inputs"), "edit")["id"]},
     "confirm": lambda w, who, b: {"id": confirm(w, who, str(b["id"]), str(b["as"]))["id"]},
-    "discard": lambda w, who, b: discard(w, who, str(b["id"]))}
+    "discard": lambda w, who, b: discard(w, who, str(b["id"])),
+    "undo_mine": lambda w, who, b: undo_mine(w, who, str(b["id"]))}
 
 
 def act(w, name, b):

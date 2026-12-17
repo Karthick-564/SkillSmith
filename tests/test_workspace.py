@@ -39,7 +39,7 @@ class WorkspaceTest(unittest.TestCase):
     # ---------- stage 2: a change is shown first and applied only when confirmed ----------
     def test_L1_a_team_change_waits_for_the_lead(self):
         st = desk.stage(self.w, "ira", "S2", S2_NEW)
-        self.assertEqual((st["status"], st["allowed"]), ("staged", ["team"]))
+        self.assertEqual((st["status"], st["allowed"]), ("staged", ["mine", "team"]))
         self.assertIn(["add", "\nSay who pays for insurance."], st["diff"])
         self.assertEqual(self.w.s["items"]["S2"]["v"], 1)
         desk.confirm(self.w, "ira", st["id"], "team")
@@ -96,6 +96,62 @@ class WorkspaceTest(unittest.TestCase):
         self.assertEqual(self.code("confirm", "joseph", id=st["id"], **{"as": "team"}), 404)
         self.assertEqual(self.code("preview", "farid", id="S2", text=S2_NEW), 404)  # cannot read another team's skill
         self.assertEqual(self.code("preview", "ira", id="D1", text="x"), 400)  # documents are not changed here
+
+    # ---------- stage 3: personal changes ----------
+    def keep(self, who="ira", text=S2_NEW):
+        st = desk.stage(self.w, who, "S2", text)
+        self.assertEqual(st["allowed"], ["mine", "team"])
+        return self.w.s["items"][desk.confirm(self.w, who, st["id"], "mine")["result"]]
+
+    def test_L3_a_personal_change_reaches_only_its_owner(self):
+        t = self.lease()
+        before = desk.material(self.w, t)
+        o = self.keep()
+        self.assertEqual((o["id"][0], o["scope"], o["of"], self.w.s["items"]["S2"]["v"], self.w.s["pending"]), ("O", "personal", "S2", 1, []))
+        t = desk.my_task(self.w, "ira", t["id"])  # "What will be used" shows it at once
+        self.assertIn(o["id"], [f["id"] for f in t["found"]])
+        self.assertIn("Say who pays for insurance.", desk.material(self.w, t))
+        j = desk.start(self.w, "joseph", data.EXAMPLES[1])
+        self.assertNotIn(o["id"], [f["id"] for f in j["found"]])
+        self.assertNotIn(o["id"], desk.view(self.w, "nandini")["items"])  # not even the lead
+        self.assertEqual(self.code("undo_mine", "joseph", id=o["id"]), 404)
+        desk.undo_mine(self.w, "ira", o["id"])
+        self.assertEqual(desk.material(self.w, desk.my_task(self.w, "ira", t["id"])), before)
+        self.assertEqual(desk.view(self.w, "ira")["staged"][0]["status"], "undone")
+
+    def test_L3b_a_second_change_updates_it_and_undo_goes_back_one_step(self):
+        o = self.keep()
+        o2 = self.keep(text=S2_NEW + "\nKeep it under one page.")
+        self.assertEqual((o2["id"], o2["v"]), (o["id"], 2))
+        desk.undo_mine(self.w, "ira", o["id"])
+        self.assertEqual((self.w.s["items"][o["id"]]["v"], self.w.s["items"][o["id"]]["text"]), (1, S2_NEW))
+
+    def test_L3c_changing_what_must_be_known_needs_the_lead(self):
+        st = desk.stage(self.w, "ira", "S2", S2_NEW, "Our client is: Tenant or landlord?")
+        self.assertEqual(st["allowed"], ["team"])
+        self.assertEqual(self.code("confirm", "ira", id=st["id"], **{"as": "mine"}), 400)
+
+    def test_L3d_the_team_skill_moving_on_is_shown(self):
+        o = self.keep()
+        p = desk.contribute(self.w, "joseph", {"item": "S2", "title": "Lease review summary", "description": "Review a lease.", "text": "New team steps.", "inputs": "Our client is: Who?"})
+        desk.decide(self.w, "nandini", p["id"], True)
+        self.assertTrue(desk.view(self.w, "ira")["items"][o["id"]]["behind"])
+
+    def test_L5_search_finds_every_type_and_only_what_is_allowed(self):
+        o = self.keep()
+        t = desk.draft(self.w, "ira", self.lease()["id"])
+        for i, q in [("P5", "lease review points"), ("S2", "lease review summary"), ("N1", "tone rent paid"), ("D3", "Bluebird draft lease"), (o["id"], "insurance"), (t["id"], "main risks")]:
+            self.assertIn(i, desk.find(self.w, "ira", q), q)
+        self.assertNotIn(o["id"], desk.find(self.w, "joseph", "insurance"))
+        self.assertNotIn("D3", desk.find(self.w, "joseph", "Bluebird draft lease"))
+        self.assertNotIn("S4", desk.find(self.w, "ira", "final warning letter"))
+
+    def test_L7_migration_adds_the_new_parts_and_keeps_old_work(self):
+        old = desk.fresh()
+        del old["staged"]
+        old["tasks"].append({"id": "T9", "owner": "ira"})
+        m = desk.migrate(desk.migrate(old))
+        self.assertEqual((m["staged"], m["tasks"]), ([], [{"id": "T9", "owner": "ira"}]))
 
 
 if __name__ == "__main__":
