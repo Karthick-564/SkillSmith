@@ -61,3 +61,26 @@ Your understanding in section 3 is adopted as written.
 | One extra department as "knowledge only" | Only two departments | The view needs enough content. Keeping it out of the router leaves saved answers valid |
 | Show names of contributors to their own team, counts to others [A] | Names to everyone | Respects the people who made corrections |
 | Keep the person picker, and say that it is not a login | Build a login | It does not help the reviewers' main point |
+
+---
+
+# Decisions for the /legal workspace (planned, not built)
+
+See `LEGAL_UI_PLAN.md`. L-, R- and I-numbers refer to `RESEARCH_LEGAL_UI.md`.
+
+| Choice | Other option | Reason |
+|---|---|---|
+| Three panes: library, work, what was used | Two panes with tabs; a pack strip with a palette | Keeps the organisation of the data in view on both sides, and linked highlighting needs both views visible (L11). Below 1200 px the side panes become tabs (L1) |
+| Change only `/legal` files; no `run.py` change | A new route for the chat | `/api/legal/<name>` already reaches every desk action, so the normal endpoint stays byte for byte the same |
+| The chat model only **drafts** a proposal; code checks it; a person confirms | Let the chat apply changes | A plain request can be misread. Changes stay visible and reversible (L3, I2) |
+| A proposal names exactly one item | Allow multi-item changes | Like the "working set" in code tools (L3). Easier to read and to check |
+| "Why did you use X?" is answered by code from the records | Ask the model to explain | The model's account of itself is not reliable (R8). We show what was supplied and what it cited, nothing else |
+| Slash commands run without the AI | Everything through the model | Works offline and costs no calls (L12) |
+| Chips per paragraph, not per sentence | Sentence chips | The AI reports sources per paragraph. Finer chips would be our invention (I1) |
+| Disagreement is shown only as an existing link, or as "this policy changed after the skill was checked" | Say "policy and practice disagree" | Code cannot judge meaning. It can prove a version is out of date |
+| New personal change item `O`, live at once for its owner, with Undo | Send everything to the lead | The request asks for personal overrides. Undo is better than a confirmation dialog for a reversible change (L8) |
+| Team changes use the existing `contribute()` and `decide()` | A new pipeline | One approval path. Its privacy check and named contributors stay |
+| No "test result" for legal changes; the card says "not tested on saved cases" | Invent a test | The legal desk has no saved cases (I3). "Checks by code" lists what is really checked |
+| New prompt text appears only when a personal change exists | Always add the section | Existing saved answers stay valid; checked by a prompt-identity test |
+| The demo uses the lease review | The rent notice from `LEGAL_MVP.md` | Only the lease review draft replays offline on this computer today |
+| Effort estimates are for one developer [A] | Split across three people | The build is done here, stage by stage |
