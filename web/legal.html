@@ -8,132 +8,210 @@
 :root{--bg:#f4f5f2;--card:#fff;--ink:#1c2420;--soft:#5c6861;--line:#dce0da;--brand:#17593f;--tint:#e6f0ea;--good:#176b3a;--bad:#a82a2a;--warn:#8a5a00;--badbg:#fbeaea;--warnbg:#fdf3dd}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
-header{background:var(--brand);color:#fff;padding:12px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header h1{font-size:20px;margin:0}header a{color:#fff}header label{font-size:13px}.sp{flex:1}
-nav{background:var(--card);border-bottom:1px solid var(--line);padding:0 16px;display:flex;align-items:center;flex-wrap:wrap}
-nav button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font:inherit;color:var(--soft);cursor:pointer}
-nav button.on{color:var(--ink);border-color:var(--brand);font-weight:600}nav form{margin:6px 0 6px auto;display:flex;gap:6px}
-main{max-width:1320px;margin:0 auto;padding:20px 24px 70px}
-h2{font-size:20px;margin:0 0 4px}h3{font-size:15px;margin:0 0 8px}p{margin:0 0 10px}.soft{color:var(--soft)}.small{font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px;min-width:0}
-.desk{display:grid;gap:14px;grid-template-columns:230px minmax(0,1fr) 340px;align-items:start}.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+header{background:var(--brand);color:#fff;padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}header a{color:#fff}header label{font-size:13px}.sp{flex:1}
+.crumb{font-size:14px}.crumb ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px}.crumb li+li::before{content:"›";margin-right:4px;opacity:.8}.crumb [aria-current]{font-weight:600}
+header .tag{color:var(--ink);background:#fff}
+.status button{background:#fff;color:var(--ink);border:0;border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer;margin-left:4px}
+nav.modes{background:var(--card);border-bottom:1px solid var(--line);padding:0 12px;display:flex;align-items:center;flex-wrap:wrap}
+nav.modes button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;color:var(--soft);cursor:pointer}
+nav.modes button.on{color:var(--ink);border-color:var(--brand);font-weight:600}
+.panebar{display:none;gap:6px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.panebar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;font:inherit;font-size:14px;cursor:pointer}.panebar button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.shell{display:grid;gap:14px;grid-template-columns:250px minmax(0,1fr) 350px;grid-template-areas:"lib work used";align-items:start;max-width:1560px;margin:0 auto;padding:16px 16px 70px}
+.p-lib{grid-area:lib}.p-work{grid-area:work;min-width:0}.p-used{grid-area:used}
+.p-lib,.p-used{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+h2{font-size:19px;margin:0 0 4px}h3{font-size:15px;margin:0 0 8px}h4{font-size:14px;margin:10px 0 6px}p{margin:0 0 10px}.soft{color:var(--soft)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;min-width:0}
 button,select,textarea,input{font:inherit}
-button.b{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:6px;padding:7px 14px;cursor:pointer}
+button.b{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:6px;padding:6px 13px;cursor:pointer}
 button.b.alt{background:#fff;color:var(--brand)}button:disabled{opacity:.5;cursor:default}
 button.link{background:none;border:0;padding:0;color:var(--brand);text-decoration:underline;cursor:pointer;text-align:left}
-select,textarea,input[type=text],input[type=search]{border:1px solid #a9b2ab;border-radius:6px;padding:7px;background:#fff;color:var(--ink);max-width:100%}textarea,input[type=text].w{width:100%}textarea{resize:vertical}
+select,textarea,input[type=text],input[type=search]{border:1px solid #a9b2ab;border-radius:6px;padding:6px;background:#fff;color:var(--ink);max-width:100%}textarea,input.w{width:100%}textarea{resize:vertical}
 :focus-visible{outline:3px solid #7fb59b;outline-offset:1px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pick{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 10px;cursor:pointer;color:inherit}.pick.on{background:var(--tint)}
-.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;background:#edf0ec;white-space:nowrap}
+.tag{display:inline-block;border-radius:4px;padding:0 7px;font-size:13px;background:#edf0ec;white-space:nowrap}
 .tag.good{background:var(--tint);color:var(--good)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
 .note{border-radius:6px;padding:9px 12px;margin-bottom:12px;background:var(--warnbg);color:var(--warn)}.note.err{background:var(--badbg);color:var(--bad)}.note.ok{background:var(--tint);color:var(--good)}
-.steps{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}.steps li{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 10px;font-size:13px;color:var(--soft)}
+.steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}.steps li{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:3px 10px;font-size:13px;color:var(--soft)}
 .steps li.done{background:var(--tint);color:var(--good);border-color:var(--tint)}.steps li.now{border-color:var(--brand);color:var(--ink);font-weight:600}
 fieldset{border:0;border-left:3px solid var(--warn);margin:0 0 16px;padding:0 0 0 12px}legend{padding:0;font-weight:600}fieldset label{display:block;margin:3px 0}
-.item{border-bottom:1px solid var(--line);padding:8px 0}.item:last-child{border:0}
 .para{border-left:3px solid var(--line);padding:0 0 0 12px;margin:0 0 12px}.para p{margin:0 0 3px;white-space:pre-wrap}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit;margin:4px 0 12px}
-table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}th{text-align:left;font-weight:600;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}.tw{overflow-x:auto}.tw table{min-width:640px}
-td .link{display:block;margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:600;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}.tw{overflow-x:auto}.know table{min-width:600px;table-layout:fixed}
 .f{display:block;margin-bottom:12px}.f>span{display:block;font-weight:600;font-size:14px}
 ul{margin:0 0 10px;padding-left:20px}details summary{cursor:pointer;color:var(--brand)}
 #busy{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:10px 18px;display:none;z-index:5}
-@media(max-width:1080px){.desk{grid-template-columns:200px minmax(0,1fr)}.desk>:last-child{grid-column:1/-1}}
-@media(max-width:720px){.desk,.two{grid-template-columns:minmax(0,1fr)}main{padding:14px}}
+#tip{position:fixed;background:var(--ink);color:#fff;padding:7px 10px;border-radius:6px;font-size:13px;pointer-events:none;display:none;z-index:6;max-width:320px;white-space:pre-wrap}
+/* one look per type, everywhere: colour + shape + word */
+.t-policy{--k:#1f5fa8}.t-skill{--k:#17593f}.t-note{--k:#8a5000}.t-mine{--k:#5c6861}.t-doc{--k:#6f3c86}.t-work{--k:#3a3f3c}
+.g{color:var(--k);font-weight:700}
+.chip{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--k);color:var(--k);background:#fff;border-radius:999px;padding:0 9px;font-size:13px;line-height:22px;cursor:pointer;margin:2px 3px 2px 0;max-width:100%;text-align:left}
+.lib-row{display:flex;gap:6px;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:4px 6px;cursor:pointer;color:inherit;font-size:14px;align-items:baseline}
+.lib-row:hover,.lib-row.on{background:var(--tint)}.lib-row .id{color:var(--k);font-weight:700;min-width:24px}.lib-row .t{flex:1}
+.lib details{margin:2px 0 6px}.lib details details{margin-left:10px}.lib summary{font-size:14px}.lib .grp>summary{font-weight:600;color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 8px;font-size:12px;cursor:pointer}.filters button.on{border-color:var(--brand);background:var(--tint)}
+.pack{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 12px}
+.pack button{border:1px solid var(--line);border-top:3px solid var(--k);background:#fff;border-radius:6px;padding:4px 6px;text-align:left;font-size:12px;cursor:pointer;color:var(--ink)}
+.pack button.dim{opacity:.45}.pack b{display:block;font-size:15px}
+.ev{border:1px solid var(--line);border-left:4px solid var(--k);border-radius:6px;padding:8px 10px;margin:0 0 8px;background:#fff}
+.ev.off{opacity:.55}.ev-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}.ev-h .sp{flex:1}.ev p{margin:3px 0}
+.claim{border:1px dashed var(--ink);border-radius:4px;padding:0 6px;font-size:12px}
+.lane-h{display:flex;gap:6px;align-items:center;margin:12px 0 6px;font-size:14px;font-weight:600}
+.lit{outline:3px solid #e0b100;outline-offset:1px}
+.key{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.mytasks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.mytasks .pick{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px;max-width:260px;text-align:left}.mytasks .pick.on{border-color:var(--brand);background:var(--tint)}
+@media(max-width:1199px){.shell{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"work side"}.p-lib,.p-used{grid-area:side}.p-lib{display:none}.pane-lib .p-lib{display:block}.pane-lib .p-used{display:none}.panebar{display:flex}.pb-work{display:none}}
+@media(max-width:839px){.shell{grid-template-columns:minmax(0,1fr);grid-template-areas:"one";padding:10px}.p-lib,.p-used,.p-work{grid-area:one;display:none;position:static;max-height:none}.pane-work .p-work,.pane-used .p-used,.pane-lib .p-lib{display:block}.pane-lib .p-used{display:none}.pb-work{display:inline-block}.crumb li:not(:last-child){display:none}}
 </style>
 </head>
-<body>
-<header><h1>Legal desk</h1><span id="firm"></span><span class="sp"></span><a class="small" href="/">University demo</a><label>Demo, no login. Working as <select id="who"></select></label></header>
-<nav><div id="tabs"></div><form id="search" role="search"><input type="search" id="q" aria-label="Search everything I may see" placeholder="Search what I may see"><button class="b alt">Search</button></form></nav>
-<main id="main"></main>
-<div id="busy" role="status"></div>
+<body class="pane-work">
+<header><h1>Legal desk</h1><nav class="crumb" aria-label="You are here"><ol id="crumb"></ol></nav><span class="tag" id="role"></span><span class="sp"></span><span class="status" id="status"></span><label>Demo, no login. Working as <select id="who"></select></label><a class="small" href="/">University demo</a></header>
+<nav class="modes" id="modes" aria-label="Mode"></nav>
+<div class="panebar" id="panebar" role="group" aria-label="Show"></div>
+<div class="shell"><aside class="p-lib card lib" id="lib" aria-label="Library"></aside><main class="p-work" id="main"></main><aside class="p-used" id="used" aria-label="What was used, and details"></aside></div>
+<div id="busy" role="status"></div><div id="tip" role="tooltip"></div>
 <script>
-let S,who="ira",tab="task",cur=null,item=null,flash=null,hits=null,busy=false,form=null,text={};
+let S,who="ira",tab="task",cur=null,sel=null,flash=null,q="",hits=null,ftype="all",fstale=false,busy=false,form=null,text={},pane="work";
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const nm=k=>k===S.me?"you":esc(S.people[k]?.name||k),names=l=>l.map(nm).join(", "),T={policy:"Policy",document:"Document",note:"Shared note",skill:"Skill",work:"Finished work"};
-const isLead=()=>S.people[S.me].role==="lead",open=(id,t)=>`<button class="link" data-open="${id}">${esc(t||S.items[id]?.title||id)}</button>`;
+const nm=k=>k===S.me?"you":esc(S.people[k]?.name||k),names=l=>l.map(nm).join(", "),T={policy:"Policy",document:"Client document",note:"Shared note",skill:"Skill",override:"My change",work:"Finished work"};
+const PL={policy:"Policies",skill:"Skills",note:"Shared notes",override:"My changes",document:"Client documents",work:"Finished work"};
+const LOOK={policy:["policy","■"],skill:["skill","●"],note:["note","◆"],override:["mine","○"],document:["doc","▲"],work:["work","★"]};
+const isLead=()=>S.people[S.me].role==="lead",team=()=>S.teams[S.people[S.me].dept];
+const short=(t,n=34)=>{t=String(t??"");return t.length>n?t.slice(0,n).replace(/\s+\S*$/,"")+"…":t};
 const wait=()=>S.pending.filter(p=>p.status==="waiting"),flagged=()=>Object.values(S.items).filter(x=>x.may_check&&x.outdated.length),oldWork=()=>S.tasks.filter(t=>t.outdated.length);
-const amber=x=>x.outdated.length?` <span class="tag warn">Needs review</span>`:"";
-async function load(){const r=await fetch("/api/legal/state?who="+who);S=await r.json();draw()}
+const amber=x=>x.outdated?.length?` <span class="tag warn">Needs review</span>`:"";
+const where=x=>({personal:"Only you",department:S.teams[x.dept],organisation:"Whole firm"})[x.scope];
+function thing(id){return S.items[id]||(S.tasks.find(t=>t.id===id)&&{...S.tasks.find(t=>t.id===id),type:"work"})}
+function chip(id,label){const x=thing(id);if(!x)return `<span class="tag">${esc(label||id)}</span>`;const[c,g]=LOOK[x.type];
+ return `<button class="chip t-${c}" data-sel="${esc(id)}" data-key="${esc(id)}" data-tip="${esc(T[x.type]+" "+id+": "+x.title+(x.text?"\n"+short(x.text,240):""))}"><span aria-hidden="true">${g}</span> ${esc(id)} · ${esc(short(label||x.title))}</button>`}
+const open=(id,t)=>chip(id,t);
+async function load(){const r=await fetch("/api/legal/state?who="+who);S=await r.json();if(sel&&!thing(sel))sel=null;draw()}
 async function post(name,body={},msg="Working"){if(busy)return null;busy=true;flash=null;$("#busy").textContent=msg+"…";$("#busy").style.display="block";$$("button.b").forEach(b=>b.disabled=true);
  let j;try{const r=await fetch("/api/legal/"+name,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,who})});j=await r.json()}catch(e){j={error:"The app did not answer. Is it still running?"}}
  busy=false;$("#busy").style.display="none";$$("button.b").forEach(b=>b.disabled=false);if(j.error)flash=["err",j.error];return j.error?null:j}
 async function run(name,body,msg,ok){const j=await post(name,body,msg);if(j&&ok)flash=["ok",typeof ok==="function"?ok(j):ok];if(j||name==="draft")await load();else draw();if(flash)scrollTo(0,0);return j}
 
-function draw(){$("#firm").textContent=S.firm;$("#who").innerHTML=Object.entries(S.people).map(([k,p])=>`<option value="${k}" ${k===who?"selected":""}>${esc(p.name)}, ${p.role==="lead"?"lead, ":""}${esc(S.teams[p.dept])}</option>`).join("");
- const n=(isLead()?wait().length:0)+flagged().length+oldWork().length;
- $("#tabs").innerHTML=[["task","Do a task"],["know","What we know"],["review","Review"]].map(([k,t])=>`<button data-tab="${k}" class="${k===tab?"on":""}" ${k===tab?'aria-current="page"':""}>${t}${k==="review"&&n?` <span class="tag warn">${n}</span>`:""}</button>`).join("");
- $("#main").innerHTML=(flash?`<div class="note ${flash[0]}" role="alert">${esc(flash[1])}</div>`:"")+({task,know,review,item:itemPage,find:findPage,form:formPage})[tab]()}
+/* ---------- frame: you are here, status, modes ---------- */
+function draw(){const me=S.people[S.me],t=tab==="task"&&S.tasks.find(x=>x.id===cur);
+ $("#who").innerHTML=Object.entries(S.people).map(([k,p])=>`<option value="${k}" ${k===who?"selected":""}>${esc(p.name)}, ${p.role==="lead"?"lead, ":""}${esc(S.teams[p.dept])}</option>`).join("");
+ const place=t?(S.items[t.skill]?.title||"New task"):{task:"Do a task",know:"What we know",review:"Review",form:"Form"}[tab];
+ $("#crumb").innerHTML=`<li>${esc(S.firm)}</li><li>${esc(team())}</li><li aria-current="page">${esc(place)}</li>`;$("#role").textContent=`${me.name} · ${me.role==="lead"?"team lead":"lawyer"}`;
+ const nr=flagged().length+oldWork().length,nw=isLead()?wait().length:S.pending.filter(p=>p.by===S.me&&p.status==="waiting").length;
+ $("#status").innerHTML=`<button data-tab="review" title="Items affected by a policy change">⚠ ${nr} need${nr===1?"s":""} review</button><button data-tab="review" title="Changes waiting for a lead">⏳ ${nw} waiting</button>`;
+ $("#modes").innerHTML=[["task","Do a task"],["know","What we know"],["review","Review"]].map(([k,l])=>`<button data-tab="${k}" class="${k===tab?"on":""}" ${k===tab?'aria-current="page"':""}>${l}</button>`).join("");
+ $("#panebar").innerHTML=[["work","Work","pb-work"],["used",cur&&tab==="task"?"What was used":"Details",""],["lib","Library",""]].map(([k,l,c])=>`<button class="${c} ${pane===k?"on":""}" data-pane="${k}" aria-pressed="${pane===k}">${l}</button>`).join("");
+ document.body.className="pane-"+pane;
+ $("#main").innerHTML=(flash?`<div class="note ${flash[0]}" role="alert">${esc(flash[1])}</div>`:"")+({task,know,review,form:formPage})[tab]();
+ $("#lib").innerHTML=lib();$("#used").innerHTML=side()}
 
-/* ---------- do a task ---------- */
+/* ---------- left: the library ---------- */
+const flag=x=>(x.outdated&&x.outdated.length)||(x.type==="override"&&x.behind);
+function usedNow(){const t=tab==="task"&&S.tasks.find(x=>x.id===cur);return new Set(t?(t.draft?t.draft.supplied:t.found).filter(f=>f.use).map(f=>f.id):[])}
+function lib(){const used=usedNow(),ok=x=>(ftype==="all"||x.type===ftype)&&(!fstale||flag(x));
+ const row=x=>{const[c,g]=LOOK[x.type];return `<button class="lib-row t-${c} ${sel===x.id?"on":""}" data-sel="${x.id}" data-key="${x.id}" ${sel===x.id?'aria-current="true"':""}><span class="g" aria-hidden="true">${g}</span><span class="id">${esc(x.id)}</span><span class="t">${esc(x.title)}${flag(x)?` <span class="tag warn">⚠ review</span>`:""}${used.has(x.id)?` <span class="tag good">used</span>`:""}</span></button>`};
+ const types=["policy","skill","note","override","document"],all=Object.values(S.items);
+ const block=(list,label)=>{const by=types.map(t=>[t,list.filter(x=>x.type===t&&ok(x))]).filter(([,l])=>l.length);
+  return by.map(([t,l])=>`<details open><summary><span class="g t-${LOOK[t][0]}" aria-hidden="true">${LOOK[t][1]}</span> ${PL[t]} (${l.length})</summary>${t==="document"?Object.entries(S.matters).map(([i,m])=>{const d=l.filter(x=>x.matter===i);return d.length?`<p class="small soft" style="margin:4px 0 0 6px">${esc(m.title)}</p>${d.map(row).join("")}`:""}).join(""):l.map(row).join("")}</details>`).join("")||`<p class="small soft">Nothing here${ftype!=="all"||fstale?" with these filters":""}.</p>`};
+ const done=S.tasks.filter(t=>t.final&&(ftype==="all"||ftype==="work")&&(!fstale||t.outdated.length)).map(t=>({id:t.id,type:"work",title:t.title,outdated:t.outdated}));
+ let h=`<form id="search" role="search"><label class="small" for="q">Search everything I may see</label><div class="row"><input type="search" id="q" value="${esc(q)}" style="flex:1;min-width:0"><button class="b alt">Search</button></div></form>
+ <div class="filters" role="group" aria-label="Show only">${[["all","All"],...types.map(t=>[t,LOOK[t][1]+" "+PL[t]]),["work","★ Finished work"]].map(([k,l])=>`<button data-ftype="${k}" class="${ftype===k?"on":""}" aria-pressed="${ftype===k}">${esc(l)}</button>`).join("")}<button data-fstale="1" class="${fstale?"on":""}" aria-pressed="${fstale}">⚠ Needs review</button></div>`;
+ if(hits){const l=hits.ids.map(thing).filter(Boolean).filter(x=>ok(x)||x.type==="work"&&(ftype==="all"||ftype==="work"));
+  return h+`<div class="row"><h3 style="margin:0">${l.length} result${l.length===1?"":"s"} for “${esc(hits.q)}”</h3><span class="sp"></span><button class="link small" data-clear="1">Clear</button></div>`+(["policy","skill","note","override","document","work"].map(t=>{const r=l.filter(x=>x.type===t);return r.length?`<h4>${LOOK[t][1]} ${T[t]} (${r.length})</h4>${r.map(row).join("")}`:""}).join("")||`<p class="small soft">Nothing found. You only search what you may see.</p>`)}
+ h+=`<details class="grp" open><summary>Whole firm</summary>${block(all.filter(x=>x.scope==="organisation"))}</details>`;
+ h+=`<details class="grp" open><summary>${esc(team())}</summary>${block(all.filter(x=>x.scope==="department"))}</details>`;
+ h+=`<details class="grp" open><summary>Only me</summary>${block(all.filter(x=>x.scope==="personal"))}${done.length?`<details open><summary><span class="g t-work" aria-hidden="true">★</span> Finished work (${done.length})</summary>${done.map(row).join("")}</details>`:""}</details>`;
+ h+=Object.entries(S.elsewhere).map(([d,c])=>`<p class="small soft">${esc(S.teams[d])} keeps ${Object.entries(c).map(([t,n])=>`${n} ${T[t].toLowerCase()}${n>1?"s":""}`).join(", ")} for its own team. You see the count only.</p>`).join("");
+ return h}
+
+/* ---------- right: what was used, or the details of one item ---------- */
+function side(){if(sel&&thing(sel))return details(sel);const t=tab==="task"&&S.tasks.find(x=>x.id===cur);if(t)return used(t);
+ return `<div class="card"><h3>Details</h3><p class="soft">Choose an item in the library to see where it comes from and how it links to the rest. When you open a task, this side shows what it uses.</p>${keyRow()}</div>`}
+const keyRow=()=>`<div class="key">${Object.entries(LOOK).map(([t,[c,g]])=>`<span><span class="g t-${c}">${g}</span> ${T[t]}</span>`).join("")}<span>Solid card: supplied by the app</span><span><span class="claim">dashed</span> the AI's own report</span></div>`;
+function used(t){const d=t.draft,l=d?d.supplied:t.found;
+ const cited=new Set(d?d.paragraphs.flatMap(p=>p.sources).map(s=>/^F\d+$/.test(s)?d.facts[+s.slice(1)-1]?.from:s):[]);
+ const of=k=>l.filter(x=>x.type===k),on=k=>of(k).filter(x=>x.use).length;
+ const facts=(d||t).facts||[],asked=S.items[t.skill]?.inputs?.length||0;
+ const pack=[["need","Needed facts",`${facts.length} of ${asked}`,"doc",facts.length>0],["policy","Policy",on("policy"),"policy",on("policy")],["skill","Skill",on("skill"),"skill",on("skill")],["note","Shared notes",on("note"),"note",on("note")],["override","My changes",on("override"),"mine",on("override")],["document","Client file",on("document"),"doc",on("document")]];
+ const card=x=>{const it=S.items[x.id]||{},c=cited.has(x.id),[k,g]=LOOK[x.type];
+  return `<div class="ev t-${k} ${x.use?"":"off"}" data-key="${x.id}"><div class="ev-h"><span class="g" aria-hidden="true">${g}</span><b>${esc(x.id)}</b><span>${esc(short(x.title,40))}</span><span class="sp"></span>${c?'<span class="claim">the AI cited this</span>':""}${x.outdated.length?'<span class="tag warn">Needs review</span>':""}</div>
+  <p class="small soft">${esc(x.why)}${x.scope!=="personal"?` · from ${names(x.by)}`:""} · version ${x.v} · ${esc(where(it)||"")}</p>
+  ${it.uses?.length?`<p class="small">Follows ${it.uses.map(u=>chip(u.id)).join("")}</p>`:""}${x.outdated.length?`<p class="small"><span class="tag warn">${x.outdated.map(p=>esc(p)+" changed after this was checked").join("; ")}</span></p>`:""}
+  <div class="row small">${!d&&!x.fixed?`<label><input type="checkbox" data-use="${x.id}" ${x.use?"checked":""}> Use</label>`:""}<button class="link" data-sel="${x.id}">Details</button></div></div>`};
+ const lane=(id,label,list)=>{if(!list.length)return "";const top=d?list.filter(x=>cited.has(x.id)):list,rest=d?list.filter(x=>!cited.has(x.id)):[];
+  return `<div class="lane-h" id="lane-${id}">${label}</div>${top.map(card).join("")||`<p class="small soft">None of these was cited by the AI.</p>`}${rest.length?`<details><summary class="small">Supplied, not cited (${rest.length})</summary>${rest.map(card).join("")}</details>`:""}`};
+ return `<div class="card"><h3>${d?"Supplied to the AI for this draft":"What will be used"}</h3><p class="small soft">Recorded by the app. ${d?"A dashed badge is the AI's own report, not its reasoning.":"Untick an item to leave it out."}</p>
+ <div class="pack" role="group" aria-label="This task's pack">${pack.map(([j,lab,n,c,lit])=>`<button class="t-${c} ${lit?"":"dim"}" data-jump="${j}"><b>${esc(n)}</b>${esc(lab)}</button>`).join("")}</div>
+ <p class="small soft">The legal desk has no saved test cases and no past exceptions.</p>
+ ${lane("policy","Written policy",of("policy"))}${lane("skill","How we do it",[...of("skill"),...of("note"),...of("override")])}
+ <div class="lane-h" id="lane-document">Client file${t.matter?`: ${esc(S.matters[t.matter]?.title||"")}`:""}</div>${of("document").map(card).join("")||'<p class="small soft">No client file chosen yet.</p>'}
+ ${facts.length?`<div id="lane-need"><table><tr><th scope="col">Fact</th><th scope="col">Value</th><th scope="col">From</th></tr>${facts.map((f,i)=>`<tr><td><span class="g t-doc">▲</span> F${i+1} ${esc(f.label)}</td><td>${esc(f.value)}</td><td>${S.items[f.from]?chip(f.from,short(S.items[f.from].title,14)):"You"}</td></tr>`).join("")}</table></div>`:""}
+ ${t.left_out.length?`<details><summary class="small">Left out (${t.left_out.length})</summary>${t.left_out.map(x=>`<p class="small">${esc(x.title)}. <span class="soft">${esc(x.why)}</span></p>`).join("")}</details>`:""}
+ ${d?(d.hidden.length?`<p class="small" style="margin-top:8px">The AI saw these labels in place of private names: ${d.hidden.map(esc).join(", ")}</p>`:`<p class="small"><span class="tag warn">No names were hidden</span> in this client file.</p>`):""}
+ <p class="small soft">“Supplied” is recorded by the app. “Cited” is the AI's own report. Neither is the AI's reasoning.</p>${keyRow()}</div>`}
+const links=(l,hid,one,many)=>(l.map(x=>chip(x.id)+amber(x)).join(" ")+(hid?`<p class="small soft">${hid} ${hid>1?many:one}</p>`:""))||`<span class="small soft">Nothing</span>`;
+function details(id){const x=thing(id),[k,g]=LOOK[x.type],t=tab==="task"&&S.tasks.find(y=>y.id===cur);
+ const back=`<button class="link small" data-unsel="1">← ${t?"Back to what was used":"Close"}</button>`;
+ if(x.type==="work")return `<div class="card t-work">${back}<h3 style="margin-top:6px"><span class="g">★</span> ${esc(x.title)}</h3><p class="small soft">Your finished work, approved ${esc(x.final?.at||"")}. Only you can see it.</p>${x.outdated.length?`<p class="tag warn">${x.outdated.map(esc).join(", ")} changed after it was approved</p>`:""}<p><button class="b alt" data-task="${x.id}">Open it</button></p></div>`;
+ return `<div class="card t-${k}">${back}<div class="ev-h" style="margin-top:6px"><span class="g" aria-hidden="true">${g}</span><b>${esc(x.id)}</b><span class="tag">${T[x.type]}</span><span class="tag">Seen by: ${esc(where(x))}</span><span class="tag">Version ${x.v}</span>${amber(x)}</div>
+ <h3 style="margin-top:6px">${esc(x.title)}</h3>
+ ${x.outdated.length?`<div class="note small">${x.outdated.map(p=>`${esc(p)} (${esc(S.items[p]?.title||"a policy")}) changed after this was last checked.`).join(" ")}${x.may_check?` <button class="b alt" data-check="${x.id}">Still correct</button>`:""}</div>`:""}
+ ${x.description?`<p>${esc(x.description)}</p>`:""}${x.type==="skill"?`<h4>Steps</h4><ol>${x.text.split("\n").map(l=>`<li>${esc(l)}</li>`).join("")}</ol>${x.inputs.length?`<h4>Must be known before drafting</h4><ul>${x.inputs.map(n=>`<li>${esc(n.label)}: ${esc(n.question)}</li>`).join("")}</ul>`:""}`:`<pre>${esc(x.text)}</pre>`}
+ <h4>Who made it</h4>${x.contributors.map(c=>`<p class="small" style="margin:0 0 2px"><b>${nm(c.who)}</b> <span class="soft">${esc(c.what.toLowerCase())} version ${c.v}, ${esc(c.at.slice(0,10))}</span></p>`).join("")}${x.approved_by?`<p class="small soft">Approved by ${nm(x.approved_by)}</p>`:""}
+ ${x.type!=="document"?`<h4>Follows</h4>${links(x.uses,0)}${x.based_on.length||x.private_sources?`<h4>Learned from</h4>${links(x.based_on,x.private_sources,"private document that you cannot open","private documents that you cannot open")}`:""}`:""}
+ <h4>Used by</h4>${links(x.used_by,x.used_by_hidden,"more that you cannot open","more that you cannot open")}
+ ${x.history.length>1?`<h4>Earlier versions</h4>${x.history.slice(0,-1).reverse().map(h=>`<details><summary class="small">Version ${h.v}, by ${nm(h.by)}</summary><pre>${esc(h.text)}</pre></details>`).join("")}`:""}
+ <div class="row" style="margin-top:10px">${["skill","note"].includes(x.type)?`<button class="b alt" data-improve="${x.id}">Suggest an improvement</button>`:""}${x.may_change?`<button class="b alt" data-policyform="${x.id}">Change this policy</button>`:""}</div></div>`}
+
+/* ---------- centre: do a task ---------- */
 function task(){const t=S.tasks.find(x=>x.id===cur);
- const list=`<div class="card"><h3>My tasks</h3><button class="b ${t?"alt":""}" data-do="new">New task</button>${S.tasks.map(x=>`<button class="pick ${x.id===cur?"on":""}" data-task="${x.id}">${esc(x.title)}<br><span class="tag ${{approved:"good",needs:"warn"}[x.status]||""}">${{needs:"Needs information",ready:"Ready to draft",drafted:"Waiting for your review",approved:"Approved"}[x.status]}</span>${amber(x)}</button>`).join("")}</div>`;
- if(!t)return `<div class="two"><div class="card"><h2>What do you need to do?</h2><p class="soft">Write it in your own words. The desk finds your documents, your team's skills and the firm's policies.</p>
- <textarea id="tasktext" rows="4" aria-label="Your task">${esc(text.task||"")}</textarea><p></p><div class="row"><button class="b" data-do="start">Find what I need</button></div><p></p><p class="small soft">Examples</p>${S.examples.map((x,i)=>`<p><button class="link" data-ex="${i}">${esc(x)}</button></p>`).join("")}</div>${list}</div>`;
+ const list=`<div class="mytasks"><b class="small">My tasks</b><button class="b ${t?"alt":""}" data-do="new">New task</button>${S.tasks.map(x=>`<button class="pick ${x.id===cur?"on":""}" data-task="${x.id}" title="${esc(x.title)}">${esc(short(x.title,30))} <span class="tag ${{approved:"good",needs:"warn"}[x.status]||""}">${{needs:"Needs information",ready:"Ready",drafted:"To review",approved:"Approved"}[x.status]}</span>${amber(x)}</button>`).join("")}</div>`;
+ if(!t)return list+`<div class="card"><h2>What do you need to do?</h2><p class="soft">Write it in your own words. The desk finds your documents, your team's skills and the firm's policies.</p>
+ <textarea id="tasktext" rows="4" aria-label="Your task">${esc(text.task||"")}</textarea><p></p><div class="row"><button class="b" data-do="start">Find what I need</button></div><p></p><p class="small soft">Examples</p>${S.examples.map((x,i)=>`<p><button class="link" data-ex="${i}">${esc(x)}</button></p>`).join("")}</div>`;
  const k={needs:2,ready:3,drafted:4,approved:5}[t.status],steps=["Task","Knowledge and skill found","Missing information","Draft","Your review"];
  const bar=`<ol class="steps">${steps.map((s,i)=>`<li class="${i<k?"done":i===k?"now":""}" ${i===k?'aria-current="step"':""}>${i<k?"✓ ":""}${s}</li>`).join("")}</ol>`;
  const sk=S.items[t.skill];let mid=`<div class="card"><h2>${esc(t.title)}</h2>${t.title===t.text?"":`<p>${esc(t.text)}</p>`}
- <p>${sk?`<b>Skill:</b> ${open(t.skill)}. <span class="soft">${esc(t.why)}</span>`:""}</p>${t.matter?`<p><b>Client file:</b> ${esc(S.matters[t.matter].title)}</p>`:""}
+ <p>${sk?`<b>Skill:</b> ${chip(t.skill)} <span class="soft small">${esc(t.why)}</span>`:""}</p>${t.matter?`<p><b>Client file:</b> ${esc(S.matters[t.matter].title)}</p>`:""}
  ${t.status!=="approved"?`<details><summary>Change the skill or client file</summary><div class="row" style="margin-top:8px"><select id="chskill" aria-label="Skill">${Object.values(S.items).filter(x=>x.type==="skill").map(x=>`<option value="${x.id}" ${x.id===t.skill?"selected":""}>${esc(x.title)}</option>`).join("")}</select><select id="chmatter" aria-label="Client file">${Object.entries(S.matters).map(([i,m])=>`<option value="${i}" ${i===t.matter?"selected":""}>${esc(m.title)}</option>`).join("")}</select><button class="b alt" data-do="change">Use these</button></div></details>`:""}</div>`;
  if(t.needs.length)mid+=`<div class="card"><h2>Needed from you</h2><p class="soft">No draft is written until this is filled in.</p>${t.facts.length?`<p class="small">Already found: ${t.facts.map(f=>`${esc(f.label)} (${S.items[f.from]?esc(S.items[f.from].title):"from you"})`).join(", ")}</p>`:""}
  ${t.needs.map((n,i)=>`<fieldset data-need="${esc(n.key)}"><legend>${esc(n.question)}</legend><p class="small soft">${esc(n.reason)}</p>${n.options.map(o=>`<label><input type="radio" name="n${i}" value="${esc(o[0])}"> ${esc(o[1])}</label>`).join("")}${n.key[0]==="_"?(n.options.length?"":`<p>You have no client file yet. <button class="link" data-do="adddoc">Add a document</button></p>`):`<input type="text" class="w" aria-label="${esc(n.question)}" placeholder="${n.options.length?"Or write something else":"Your answer"}">`}</fieldset>`).join("")}
  <button class="b" data-do="supply">Continue</button></div>`;
- else if(t.status==="ready")mid+=`<div class="card"><h2>Everything needed is here</h2>${facts(t.facts)}<p class="soft">Check the list on the right. You can leave items out. Only those items, your task and these facts go to the AI.</p><button class="b" data-do="draft">Write the draft</button></div>`;
+ else if(t.status==="ready")mid+=`<div class="card"><h2>Everything needed is here</h2><p class="soft">Check “What will be used” on the right. You can leave items out. Only those items, your task and the facts go to the AI.</p><button class="b" data-do="draft">Write the draft</button></div>`;
  else if(t.draft)mid+=draftCard(t);
- return bar+`<div class="desk">${list}<div>${mid}</div>${used(t)}</div>`}
-const facts=f=>f.length?`<div class="tw"><table style="min-width:0"><tr><th scope="col">Fact</th><th scope="col">Value</th><th scope="col">Where from</th></tr>${f.map(x=>`<tr><td>${esc(x.label)}</td><td>${esc(x.value)}</td><td>${S.items[x.from]?open(x.from):"You"}</td></tr>`).join("")}</table></div><p></p>`:"";
-function used(t){const d=t.draft,l=d?d.supplied:t.found,done=t.status==="approved";const g=[["Your own",x=>x.scope==="personal"],["Shared with you",x=>x.scope!=="personal"]];
- const cited=new Set(d?d.paragraphs.flatMap(p=>p.sources).map(s=>/^F\d+$/.test(s)?d.facts[+s.slice(1)-1]?.from:s):[]);
- return `<aside class="card"><h3>${d?"What was supplied to the AI":"What will be used"}</h3>${g.map(([h,f])=>{const r=l.filter(f);return r.length?`<p class="small soft" style="margin:8px 0 0">${h}</p>`+r.map(x=>`<div class="item">${!d&&!x.fixed?`<label><input type="checkbox" data-use="${x.id}" ${x.use?"checked":""}> Use</label> `:""}${open(x.id,x.title)} <span class="tag">${T[x.type]}</span>${x.outdated.length?` <span class="tag warn">Needs review</span>`:""}${cited.has(x.id)?` <span class="tag good">cited</span>`:""}<br><span class="small soft">${esc(x.why)}${x.scope!=="personal"?". From "+names(x.by):""}</span></div>`).join(""):""}).join("")}
- ${d?`<p></p>${d.hidden.length?`<p class="small">The AI saw these labels in place of private names: ${d.hidden.map(esc).join(", ")}</p>`:`<p class="small"><span class="tag warn">No names were hidden</span> in this client file.</p>`}<p class="small soft">“Supplied” is recorded by the app. “Cited” is the AI's own report. Neither is the AI's reasoning.</p>`:""}
- ${t.left_out.length?`<details><summary>Left out (${t.left_out.length})</summary>${t.left_out.map(x=>`<p class="small">${esc(x.title)}. <span class="soft">${esc(x.why)}</span></p>`).join("")}</details>`:""}</aside>`}
-function draftCard(t){const d=t.draft,src=s=>{const f=/^F\d+$/.test(s)&&d.facts[+s.slice(1)-1];return f?`<span class="tag">${esc(f.label)}</span>`:`<button class="link small" data-open="${s}">${esc(d.supplied.find(x=>x.id===s)?.title||s)}</button>`};
+ return list+bar+mid}
+function draftCard(t){const d=t.draft,src=s=>{const f=/^F\d+$/.test(s)&&d.facts[+s.slice(1)-1];return f?`<span class="chip t-doc" data-key="${esc(f.from)}" data-tip="${esc(f.label+": "+f.value)}"><span aria-hidden="true">▲</span> ${esc(s)} · ${esc(f.label)}</span>`:chip(s,d.supplied.find(x=>x.id===s)?.title)};
  const old=t.outdated.length?`<div class="note">${t.outdated.map(p=>esc(S.items[p]?.title)).join(", ")} changed after this was written. ${t.final?`<button class="b alt" data-check="${t.id}">Still correct</button>`:"Draft it again."}</div>`:"";
- const body=`<h2>${esc(d.title)}</h2><p class="small soft">A draft for a lawyer to check. Under each paragraph are the sources that the AI cited.</p>${d.paragraphs.map(p=>`<div class="para"><p>${esc(p.text)}</p><div class="row small">${p.sources.map(src).join(" · ")||(p.text.length>25?`<span class="tag warn">No source given</span>`:"")}</div></div>`).join("")}`;
+ const body=`<h2>${esc(d.title)}</h2><p class="small soft">A draft for a lawyer to check. Under each paragraph are the sources that the AI cited (its own report).</p>${d.paragraphs.map(p=>`<div class="para"><p>${esc(p.text)}</p><div class="row small">${p.sources.map(src).join("")||(p.text.length>25?`<span class="tag warn">No source given</span>`:"")}</div></div>`).join("")}`;
  if(t.final)return `<div class="card">${old}<h2>Approved work</h2><p class="small soft">Approved by ${nm(t.final.by)} on ${esc(t.final.at)}. ${Math.round(t.final.changed*100)}% of the words were changed.${t.final.open_points.length?` Approved with ${t.final.open_points.length} point${t.final.open_points.length>1?"s":""} looked at.`:""}</p><pre>${esc(t.final.text)}</pre><button class="b alt" data-do="share">Share how I did this as a skill or note</button><p></p><details><summary>The AI's draft and its sources</summary>${body}</details></div>`;
- return `<div class="card">${old}${body}${facts(d.facts)}</div><div class="card"><h2>Your review</h2>${d.problems.length?`<p><b>Check these points</b></p><ul>${d.problems.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="tag good">The automatic checks found nothing to point out</p>`}${d.gaps.length?`<p><b>The AI says it could not find</b></p><ul>${d.gaps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
- <textarea id="final" rows="16" aria-label="Final text">${esc(text[t.id+d.at]??d.paragraphs.map(p=>p.text).join("\n\n"))}</textarea><p></p><p><label><input type="checkbox" id="looked"> I have checked every point the app raised</label></p><div class="row"><button class="b" data-do="approve">Approve</button><button class="b alt" data-do="draft">Draft again</button></div></div>`}
+ return `<div class="card">${old}${body}</div><div class="card"><h2>Your review</h2>${d.problems.length?`<p><b>Check these points</b></p><ul>${d.problems.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="tag good">The automatic checks found nothing to point out</p>`}${d.gaps.length?`<p><b>The AI says it could not find</b></p><ul>${d.gaps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+ <textarea id="final" rows="14" aria-label="Final text">${esc(text[t.id+d.at]??d.paragraphs.map(p=>p.text).join("\n\n"))}</textarea><p></p><p><label><input type="checkbox" id="looked"> I have checked every point the app raised</label></p><div class="row"><button class="b" data-do="approve">Approve</button><button class="b alt" data-do="draft">Draft again</button></div></div>`}
 
-/* ---------- what we know ---------- */
-function know(){const cols=[["personal","Only me"],["department",S.teams[S.people[S.me].dept]],["organisation","Whole firm"]],rows=[["policy","Policies"],["skill","Skills"],["note","Shared notes"],["document","Client documents"]];
+/* ---------- centre: what we know ---------- */
+function know(){const cols=[["personal","Only me"],["department",team()],["organisation","Whole firm"]],rows=[["policy","Policies"],["skill","Skills"],["note","Shared notes"],["override","My changes"],["document","Client documents"]];
  const all=Object.values(S.items);
- const cell=(t,s)=>{if(t==="document"&&s!=="personal")return `<span class="soft small">Never shared</span>`;if(t!=="document"&&s==="personal")return `<span class="soft small">–</span>`;
-  const l=all.filter(x=>x.type===t&&x.scope===s);if(t==="document")return Object.entries(S.matters).map(([i,m])=>`<p class="small soft" style="margin:0">${esc(m.title)}</p>${l.filter(x=>x.matter===i).map(x=>open(x.id)).join("")}`).join("")||`<span class="soft small">None yet</span>`;
-  return l.map(x=>open(x.id)+(x.outdated.length?`<span class="tag warn" style="margin:-3px 0 6px">Needs review</span>`:"")).join("")||`<span class="soft small">None yet</span>`};
+ const cell=(t,s)=>{if((t==="document"||t==="override")&&s!=="personal")return `<span class="soft small">Never shared</span>`;if(t!=="document"&&t!=="override"&&s==="personal")return `<span class="soft small">–</span>`;
+  const l=all.filter(x=>x.type===t&&x.scope===s);if(t==="document")return Object.entries(S.matters).map(([i,m])=>`<p class="small soft" style="margin:0">${esc(m.title)}</p>${l.filter(x=>x.matter===i).map(x=>chip(x.id)).join("")}`).join("")||`<span class="soft small">None yet</span>`;
+  return l.map(x=>chip(x.id)+amber(x)).join("")||`<span class="soft small">None yet</span>`};
  const done=S.tasks.filter(t=>t.final);
- return `<div class="card"><div class="row"><h2>What we know</h2><span class="sp"></span><button class="b alt" data-do="adddoc">Add a document</button><button class="b alt" data-do="newshare">Share a skill or note</button></div><p class="soft">Each column says who can see it.</p>
- <div class="tw"><table><tr><td style="width:130px"></td>${cols.map(c=>`<th scope="col">${esc(c[1])}</th>`).join("")}</tr>${rows.map(([t,l])=>`<tr><th scope="row">${l}</th>${cols.map(c=>`<td>${cell(t,c[0])}</td>`).join("")}</tr>`).join("")}
- <tr><th scope="row">Finished work</th><td>${done.map(t=>`<button class="link" data-task="${t.id}">${esc(t.title)}</button>`).join("")||`<span class="soft small">None yet</span>`}</td><td><span class="soft small">Never shared</span></td><td><span class="soft small">Never shared</span></td></tr></table></div>
+ return `<div class="card know"><div class="row"><h2>What we know</h2><span class="sp"></span><button class="b alt" data-do="adddoc">Add a document</button><button class="b alt" data-do="newshare">Share a skill or note</button></div><p class="soft">Each column says who can see it.</p>
+ <div class="tw"><table><tr><td style="width:130px"></td>${cols.map(c=>`<th scope="col">${esc(c[1])}</th>`).join("")}</tr>${rows.map(([t,l])=>`<tr><th scope="row"><span class="g t-${LOOK[t][0]}">${LOOK[t][1]}</span> ${l}</th>${cols.map(c=>`<td>${cell(t,c[0])}</td>`).join("")}</tr>`).join("")}
+ <tr><th scope="row"><span class="g t-work">★</span> Finished work</th><td>${done.map(t=>chip(t.id)).join("")||`<span class="soft small">None yet</span>`}</td><td><span class="soft small">Never shared</span></td><td><span class="soft small">Never shared</span></td></tr></table></div>
  ${Object.entries(S.elsewhere).map(([d,c])=>`<p class="small soft" style="margin-top:12px">${esc(S.teams[d])} also keeps ${Object.entries(c).map(([t,n])=>`${n} ${T[t].toLowerCase()}${n>1?"s":""}`).join(", ")} for its own team.</p>`).join("")}</div>`}
-const links=(l,hid,one,many)=>(l.map(x=>`<p style="margin-bottom:4px">${x.type==="work"?`<button class="link" data-task="${x.id}">${esc(x.title)}</button>`:open(x.id,x.title)} <span class="tag">${T[x.type]}</span>${amber(x)}</p>`).join("")+(hid?`<p class="small soft">${hid} ${hid>1?many:one}</p>`:""))||`<p class="small soft">Nothing</p>`;
-function itemPage(){const x=S.items[item];if(!x)return `<div class="card">That item was not found.</div>`;
- const where={personal:"Only you",department:S.teams[x.dept],organisation:"Whole firm"}[x.scope];
- return `<p><button class="link" data-tab="know">What we know</button> › ${T[x.type]}</p><div class="two"><div class="card"><h2>${esc(x.title)}</h2><p><span class="tag">${T[x.type]}</span> <span class="tag">Seen by: ${esc(where)}</span> <span class="tag">Version ${x.v}</span>${amber(x)}</p>
- ${x.outdated.length?`<div class="note">${x.outdated.map(p=>esc(S.items[p]?.title||"A policy")).join(", ")} changed after this was last checked.${x.may_check?` <button class="b alt" data-check="${x.id}">Still correct</button>`:""}</div>`:""}
- ${x.description?`<p>${esc(x.description)}</p>`:""}${x.type==="skill"?`<h3>Steps</h3><ol>${x.text.split("\n").map(l=>`<li>${esc(l)}</li>`).join("")}</ol>${x.inputs.length?`<h3>Must be known before drafting</h3><ul>${x.inputs.map(n=>`<li>${esc(n.label)}: ${esc(n.question)}</li>`).join("")}</ul>`:""}`:`<pre>${esc(x.text)}</pre>`}
- ${["skill","note"].includes(x.type)?`<button class="b alt" data-do="improve">Suggest an improvement</button>`:""}
- ${x.may_change?`<h3>Change this policy</h3><textarea id="ptext" rows="3" aria-label="New policy text">${esc(S.policy_update.id===x.id&&x.v===1?S.policy_update.text:x.text)}</textarea><p></p><button class="b" data-do="policy">Save the new policy</button>`:""}</div>
- <div><div class="card"><h3>Who made it</h3>${x.contributors.map(c=>`<p style="margin-bottom:4px"><b>${nm(c.who)}</b> <span class="soft">${esc(c.what.toLowerCase())} version ${c.v}, ${esc(c.at.slice(0,10))}</span></p>`).join("")}${x.approved_by?`<p class="small soft">Approved by ${nm(x.approved_by)}</p>`:""}</div>
- ${x.type!=="document"?`<div class="card"><h3>Follows</h3>${links(x.uses,0)}${x.based_on.length||x.private_sources?`<h3>Learned from</h3>${links(x.based_on,x.private_sources,"private document that you cannot open","private documents that you cannot open")}`:""}</div>`:""}
- <div class="card"><h3>Used by</h3>${links(x.used_by,x.used_by_hidden,"more that you cannot open","more that you cannot open")}</div>
- ${x.history.length>1?`<div class="card"><h3>Earlier versions</h3>${x.history.slice(0,-1).reverse().map(h=>`<details><summary>Version ${h.v}, by ${nm(h.by)}</summary><pre>${esc(h.text)}</pre></details>`).join("")}</div>`:""}</div></div>`}
-function findPage(){const l=hits.ids.map(i=>S.items[i]||S.tasks.find(t=>t.id===i)).filter(Boolean);
- return `<div class="card"><h2>${l.length} result${l.length===1?"":"s"} for “${esc(hits.q)}”</h2>${["skill","policy","note","document","work"].map(t=>{const r=l.filter(x=>(x.type||"work")===t);return r.length?`<h3 style="margin-top:14px">${T[t]} (${r.length})</h3>${r.map(x=>`<p style="margin-bottom:4px">${t==="work"?`<button class="link" data-task="${x.id}">${esc(x.title)}</button>`:open(x.id)}${amber(x)}</p>`).join("")}`:""}).join("")||"<p>Try other words. You only search what you may see.</p>"}</div>`}
 
-/* ---------- review ---------- */
-function review(){const w=wait(),f=flagged(),o=oldWork(),past=S.pending.filter(p=>p.status!=="waiting");
+/* ---------- centre: review ---------- */
+function review(){const w=wait(),f=flagged(),o=oldWork(),past=S.pending.filter(p=>p.status!=="waiting"),mine=S.pending.filter(p=>p.by===S.me&&p.status==="waiting");
  const contribution=p=>`<div class="card"><h3>${esc(p.new.title)} <span class="tag">${T[p.new.type]}</span> <span class="tag">${p.item?"Improvement":"New"}</span></h3><p class="small soft">From ${nm(p.by)}. For: ${p.new.scope==="organisation"?"the whole firm":esc(S.teams[p.dept])}. No private names or copied sentences were found.${p.private_sources?` Based on ${p.private_sources} private document${p.private_sources>1?"s":""} that you cannot open.`:""}</p>
- ${p.before?`<details><summary>Text now</summary><pre>${esc(p.before)}</pre></details>`:""}${p.new.description?`<p>${esc(p.new.description)}</p>`:""}<pre>${esc(p.new.text)}</pre>${p.new.inputs.length?`<p class="small">Asks for: ${p.new.inputs.map(n=>esc(n.label)).join(", ")}</p>`:""}${p.new.uses.length?`<p class="small">Follows: ${p.new.uses.map(u=>open(u)).join(", ")}</p>`:""}
+ ${p.before?`<details><summary>Text now</summary><pre>${esc(p.before)}</pre></details>`:""}${p.new.description?`<p>${esc(p.new.description)}</p>`:""}<pre>${esc(p.new.text)}</pre>${p.new.inputs.length?`<p class="small">Asks for: ${p.new.inputs.map(n=>esc(n.label)).join(", ")}</p>`:""}${p.new.uses.length?`<p class="small">Follows: ${p.new.uses.map(u=>chip(u)).join("")}</p>`:""}
  ${isLead()?`<div class="row"><button class="b" data-yes="${p.id}">Approve</button><input type="text" id="why_${p.id}" aria-label="Reason for declining" placeholder="Reason, if you decline"><button class="b alt" data-no="${p.id}">Decline</button></div>`:`<p><span class="tag warn">Waiting for the lead</span></p>`}</div>`;
  return `<div class="row" style="margin-bottom:12px"><h2>Review</h2><span class="sp"></span>${isLead()?`<button class="b alt" data-do="reset">Reset demo</button>`:""}</div>
- ${f.length+o.length?`<div class="card"><h3>Affected by a policy change</h3>${f.map(x=>`<div class="item">${open(x.id)} <span class="tag">${T[x.type]}</span><br><span class="small soft">${x.outdated.map(p=>esc(S.items[p].title)).join(", ")} changed</span><div class="row" style="margin-top:6px"><button class="b alt" data-check="${x.id}">Still correct</button><button class="b alt" data-improve="${x.id}">Change it</button></div></div>`).join("")}${o.map(t=>`<div class="item"><button class="link" data-task="${t.id}">${esc(t.title)}</button> <span class="tag">Your work</span><br><span class="small soft">${t.outdated.map(p=>esc(S.items[p].title)).join(", ")} changed</span></div>`).join("")}</div>`:""}
- ${w.map(contribution).join("")}${f.length+o.length+w.length?"":`<div class="card">Nothing is waiting.</div>`}
+ ${f.length+o.length?`<div class="card"><h3>Affected by a policy change</h3>${f.map(x=>`<div class="ev t-${LOOK[x.type][0]}">${chip(x.id)} <span class="tag">${T[x.type]}</span><br><span class="small soft">${x.outdated.map(p=>esc(S.items[p].title)).join(", ")} changed</span><div class="row" style="margin-top:6px"><button class="b alt" data-check="${x.id}">Still correct</button><button class="b alt" data-improve="${x.id}">Change it</button></div></div>`).join("")}${o.map(t=>`<div class="ev t-work">${chip(t.id)} <span class="tag">Your work</span><br><span class="small soft">${t.outdated.map(p=>esc(S.items[p].title)).join(", ")} changed</span></div>`).join("")}</div>`:""}
+ ${(isLead()?w:mine).map(contribution).join("")}${f.length+o.length+(isLead()?w:mine).length?"":`<div class="card">Nothing is waiting.</div>`}
  ${past.length?`<div class="card"><h3>Decided</h3>${past.map(p=>`<p>${esc(p.new.title)}, from ${nm(p.by)} <span class="tag ${p.status==="approved"?"good":"bad"}">${p.status}</span> ${esc(p.reason)}</p>`).join("")}</div>`:""}`}
 
 /* ---------- forms ---------- */
 function formPage(){const F=(id,l,h,v="")=>`<label class="f"><span>${l}</span><input type="text" class="w" id="${id}" value="${esc(v)}">${h?`<span class="small soft">${h}</span>`:""}</label>`,A=(id,l,h,v="",r=6)=>`<label class="f"><span>${l}</span><textarea id="${id}" rows="${r}">${esc(v)}</textarea>${h?`<span class="small soft">${h}</span>`:""}</label>`;
  if(form.doc)return `<div class="card"><h2>Add a document</h2><p class="soft">Only you can see it. It is never shared.</p>${F("f_title","Title","")}<label class="f"><span>Client file</span><select id="f_matter"><option value="">New client file</option>${Object.entries(S.matters).map(([i,m])=>`<option value="${i}">${esc(m.title)}</option>`).join("")}</select></label>${F("f_new","Name of the new client file","Leave empty if you chose one above.")}${A("f_text","Text","Lines such as “Amount owed: Rs 10,000” are found automatically.","",8)}<label class="f"><span>Or read a text file</span><input type="file" id="f_file" accept=".txt,.md"></label>${F("f_hide","Private names to hide from the AI","Separate them with ; for example: Blue Door Ltd; 14 Hill Street. Names not listed here are sent as they are.")}<button class="b" data-do="savedoc">Save</button></div>`;
+ if(form.policy){const x=S.items[form.policy];return `<div class="card"><h2>Change the policy “${esc(x.title)}”</h2><p class="soft">Only the team's lead can do this. Everything that follows it is flagged for review.</p><textarea id="ptext" rows="3" aria-label="New policy text">${esc(S.policy_update.id===x.id&&x.v===1?S.policy_update.text:x.text)}</textarea><p></p><button class="b" data-do="policy">Save the new policy</button></div>`}
  const x=form.item?S.items[form.item]:null,k=x?x.type:form.kind||"skill",old=x||{title:"",description:"",text:"",inputs:[],uses:[],based_on:[]},pol=Object.values(S.items).filter(i=>i.type==="policy"),docs=Object.values(S.items).filter(i=>i.type==="document");
  return `<div class="card"><h2>${x?"Improve “"+esc(x.title)+"”":"Share a skill or note"}</h2><p class="soft">Describe the method, not the client. The app checks for private names and copied sentences, then the team's lead decides. ${x?"The people who made it stay named.":"Your name stays on it."}</p>
  ${x?"":`<p class="row"><label><input type="radio" name="kind" value="skill" ${k==="skill"?"checked":""}> Skill, steps for a task</label><label><input type="radio" name="kind" value="note" ${k==="note"?"checked":""}> Note, something useful to know</label></p>`}
@@ -141,30 +219,42 @@ function formPage(){const F=(id,l,h,v="")=>`<label class="f"><span>${l}</span><i
  ${k==="skill"?A("f_inputs","Facts that must be known first","One on each line, like this: Amount owed: What exact amount is unpaid?",old.inputs.map(n=>n.label+": "+n.question).join("\n"),4):""}
  <fieldset style="border-color:var(--line)"><legend>Policies it follows</legend>${pol.map(p=>`<label><input type="checkbox" data-uses="${p.id}" ${old.uses.some(u=>u.id===p.id)?"checked":""}> ${esc(p.title)}</label>`).join("")}</fieldset>
  ${docs.length&&!x?`<fieldset style="border-color:var(--line)"><legend>Learned from</legend><p class="small soft">Others see only how many, never the title or text.</p>${docs.map(p=>`<label><input type="checkbox" data-based="${p.id}"> ${esc(p.title)}</label>`).join("")}</fieldset>`:""}
- ${x?"":`<label class="f"><span>Who may use it</span><select id="f_scope"><option value="department">${esc(S.teams[S.people[S.me].dept])}</option><option value="organisation">Whole firm</option></select></label>`}<button class="b" data-do="sendshare">Send to the lead</button></div>`}
+ ${x?"":`<label class="f"><span>Who may use it</span><select id="f_scope"><option value="department">${esc(team())}</option><option value="organisation">Whole firm</option></select></label>`}<button class="b" data-do="sendshare">Send to the lead</button></div>`}
 
-const go=t=>{tab=t;flash=null;draw();scrollTo(0,0)},val=i=>$("#"+i)?.value||"";
+/* ---------- actions ---------- */
+const go=t=>{tab=t;flash=null;pane="work";draw();scrollTo(0,0)},val=i=>$("#"+i)?.value||"";
 const DO={
- new(){cur=null;go("task")},
- async start(){text.task=val("tasktext");const j=await run("start",{text:text.task},"Finding your skill and knowledge");if(j){cur=j.id;text.task="";draw()}},
+ new(){cur=null;sel=null;go("task")},
+ async start(){text.task=val("tasktext");const j=await run("start",{text:text.task},"Finding your skill and knowledge");if(j){cur=j.id;sel=null;text.task="";draw()}},
  supply(){const a={};$$("[data-need]").forEach(f=>{const v=f.querySelector("input[type=text]")?.value.trim()||f.querySelector("input:checked")?.value;if(v)a[f.dataset.need]=v});if(!Object.keys(a).length){flash=["err","Please answer at least one question."];return draw()}return run("supply",{id:cur,answers:a},"Saving")},
  change(){return run("supply",{id:cur,answers:{_skill:val("chskill"),_matter:val("chmatter")}},"Looking again")},
  draft(){return run("draft",{id:cur},"The AI is writing the draft")},
  approve(){const t=S.tasks.find(x=>x.id===cur);text[t.id+t.draft.at]=val("final");return run("approve",{id:cur,text:val("final"),looked:$("#looked").checked},"Saving","Approved and saved. Only you can see it.")},
- adddoc(){form={doc:1};go("form")},newshare(){form={kind:"skill"};go("form")},share(){form={kind:"skill"};go("form")},improve(){form={item};go("form")},
+ adddoc(){form={doc:1};go("form")},newshare(){form={kind:"skill"};go("form")},share(){form={kind:"skill"};go("form")},
  async savedoc(){if(await post("add_document",{title:val("f_title"),text:val("f_text"),matter:val("f_matter"),matter_title:val("f_new"),hide:val("f_hide")},"Saving")){tab="know";flash=["ok","Saved. Only you can see it."];await load()}else note()},
  async sendshare(){const k=form.item?undefined:$("[name=kind]:checked").value;if(await post("contribute",{item:form.item,kind:k,title:val("f_title"),description:val("f_desc"),text:val("f_text"),inputs:val("f_inputs"),scope:val("f_scope")||"department",uses:$$("[data-uses]:checked").map(x=>x.dataset.uses),based_on:$$("[data-based]:checked").map(x=>x.dataset.based)},"Checking for private information")){tab="review";flash=["ok","Sent to the lead. It is not live yet."];await load()}else note()},
- policy(){return run("change_policy",{id:item,text:val("ptext")},"Saving",j=>`Saved. ${j.flagged} item${j.flagged===1?"":"s"} that depend on it now need${j.flagged===1?"s":""} a review.`)},
- async reset(){if(confirm("Delete all tasks, documents and shared skills added on this legal desk?")){cur=null;text={};await run("reset",{},"Resetting","The legal desk is back to its start.")}}};
-function note(){$$("main>.note").forEach(n=>n.remove());$("#main").insertAdjacentHTML("afterbegin",`<div class="note err" role="alert">${esc(flash[1])}</div>`);scrollTo(0,0)} /* keeps what was typed */
+ async policy(){const id=form.policy;if(await run("change_policy",{id,text:val("ptext")},"Saving",j=>`Saved. ${j.flagged} item${j.flagged===1?"":"s"} that depend on it now need${j.flagged===1?"s":""} a review.`)){sel=id;tab="know";draw()}},
+ async reset(){if(confirm("Delete all tasks, documents and shared skills added on this legal desk?")){cur=null;sel=null;text={};await run("reset",{},"Resetting","The legal desk is back to its start.")}}};
+function note(){$$("#main>.note").forEach(n=>n.remove());$("#main").insertAdjacentHTML("afterbegin",`<div class="note err" role="alert">${esc(flash[1])}</div>`);scrollTo(0,0)} /* keeps what was typed */
+function pick(id){sel=id;if(innerWidth<1200)pane="used";draw();const el=$(`#used`);if(el)el.scrollTop=0}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||busy)return;const d=b.dataset;
- if(d.tab)go(d.tab);else if(d.open){if(S.items[d.open]){item=d.open;go("item")}else{flash=["err","That item was not found."];draw()}}else if(d.task){cur=d.task;go("task")}else if(d.ex){$("#tasktext").value=S.examples[d.ex];$("#tasktext").focus()}
- else if(d.check)run("still_correct",{id:d.check},"Saving","Marked as still correct.");else if(d.improve){item=d.improve;DO.improve()}
+ if(d.tab)go(d.tab);else if(d.pane){pane=d.pane;draw()}else if(d.sel){const x=thing(d.sel);if(!x){flash=["err","That item was not found."];return draw()}pick(d.sel)}else if(d.unsel){sel=null;draw()}
+ else if(d.task){cur=d.task;sel=null;go("task")}else if(d.ex){$("#tasktext").value=S.examples[d.ex];$("#tasktext").focus()}
+ else if(d.ftype){ftype=d.ftype;draw()}else if(d.fstale){fstale=!fstale;draw()}else if(d.clear){hits=null;q="";draw()}
+ else if(d.jump){const el=$("#lane-"+d.jump);if(el)el.scrollIntoView({block:"start"})}
+ else if(d.check)run("still_correct",{id:d.check},"Saving","Marked as still correct.");else if(d.improve){form={item:d.improve};go("form")}else if(d.policyform){form={policy:d.policyform};go("form")}
  else if(d.yes)run("decide",{id:d.yes,yes:true},"Saving","Approved. It is live now.");else if(d.no)run("decide",{id:d.no,yes:false,reason:val("why_"+d.no)},"Saving","Declined.");else if(d.do)DO[d.do]()});
-document.addEventListener("change",async e=>{const t=e.target;if(t.id==="who"){who=t.value;cur=null;item=null;flash=null;text={};if(["item","find","form"].includes(tab))tab="know";load()}
+document.addEventListener("change",async e=>{const t=e.target;if(t.id==="who"){who=t.value;cur=null;sel=null;flash=null;text={};hits=null;q="";if(tab==="form")tab="know";load()}
  else if(t.dataset.use)run("supply",{id:cur,off:$$("[data-use]").filter(x=>!x.checked).map(x=>x.dataset.use)},"Saving");else if(t.name==="kind"){form.kind=t.value;draw()}
  else if(t.id==="f_file"&&t.files[0])$("#f_text").value=await t.files[0].text()});
-$("#search").addEventListener("submit",async e=>{e.preventDefault();const q=$("#q").value.trim();if(!q)return;const j=await post("find",{q},"Searching");if(j){hits={q,ids:j.ids};tab="find"}draw()});
+document.addEventListener("submit",async e=>{if(e.target.id!=="search")return;e.preventDefault();q=$("#q").value.trim();if(!q){hits=null;return draw()}const j=await post("find",{q},"Searching");if(j)hits={q,ids:j.ids};pane="lib";draw()});
+/* linked views: hovering or focusing one item lights it up in every pane */
+function tip(el){const t=$("#tip");if(!el||!el.dataset.tip){t.style.display="none";return}t.textContent=el.dataset.tip;t.style.display="block";const r=el.getBoundingClientRect();t.style.left=Math.max(4,Math.min(r.left,innerWidth-330))+"px";t.style.top=(r.bottom+6+t.offsetHeight>innerHeight?r.top-t.offsetHeight-6:r.bottom+6)+"px"}
+function lite(k,on){if(!k)return;$$("[data-key]").forEach(x=>x.classList.toggle("lit",on&&x.dataset.key===k))}
+for(const[on,off]of[["mouseover","mouseout"],["focusin","focusout"]]){
+ document.addEventListener(on,e=>{const el=e.target.closest?.("[data-key],[data-tip]");if(!el)return;tip(el);lite(el.dataset.key,true)});
+ document.addEventListener(off,e=>{const el=e.target.closest?.("[data-key],[data-tip]");if(!el)return;tip(null);lite(el.dataset.key,false)})}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")tip(null)});
 load();
 </script>
 </body>
