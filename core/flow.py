@@ -16,7 +16,6 @@ lock = desk.lock
 SKILL, RULES = "S5", ("P7", "P8")
 STOP = set("that this with from have will would they their there them were been into your about which what when where than then only also some such each every just very most more over under after before other".split())
 NUM = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
-LABEL_OF = {"deposit": "Deposit", "insurance": "Insurance", "repairs": "Repairs", "rent": "Rent", "term": "Term", "guarantee": "Guarantee"}
 STEP_WORD = {"break": "break", "deposit": "deposit", "insurance": "insur", "repairs": "repair", "guarantee": "guarant", "rent": "rent", "term": "year"}
 OFFLINE = "The AI cannot be reached, so nothing changed. Please try again later."
 
@@ -115,9 +114,17 @@ def answer(w, who, k, label, value):
         w.save()
 
 
+NOT_SAID = re.compile(r"\b(not|no|never|unknown|unclear|unsure)\b", re.I)
+
+
+def answered(f):
+    """'Did not talk about insurance' is in the notes, but it does not answer the question."""
+    return not NOT_SAID.search(f["value"])
+
+
 def known(c):
-    """Labels that are answered: by the notes, by you, or by a client's change you accepted."""
-    return {f["label"] for f in c["facts"]} | {LABEL_OF[r["topic"]] for r in c["requests"] if r["decision"] == "yes" and r["topic"] in LABEL_OF}
+    """Labels answered by the notes or typed in by you. A change the client asked for does not count: it may answer a different question."""
+    return {f["label"] for f in c["facts"] if answered(f)}
 
 
 def still_to_ask(c):
@@ -189,13 +196,16 @@ def matches(text, quote):
 
 
 def chips(w, c, p):
-    src, out = sources(w, c), []
+    src, out, seen = sources(w, c), [], set()
     if p["origin"]:
         o = p["origin"]
         out.append({"kind": "client" if o["by"] == "client" else "you", "name": f"Their email, round {o['round']}" if o["by"] == "client" else "You asked for this change",
                     "quote": o["ask"], "basis": "Recorded by the app", "solid": True})
     for i in p["sources"]:
         kind, name, quote = src[i]
+        if (kind, name) in seen:  # two facts from the same line are one source
+            continue
+        seen.add((kind, name))
         ok = matches(p["text"], quote)
         out.append({"kind": kind, "name": name, "quote": quote, "solid": ok, "basis": "The app found these words in the paragraph" if ok else "The AI says it used this. Check it"})
     return out
@@ -419,7 +429,7 @@ def show(w, c):
         reqs.append({**{k: v for k, v in r.items() if k != "old_origin"}, "diff": desk.diff(r["before"], r["after"]), "conflicts": bad,
                      "para_title": c["paras"][r["para"] - 1]["title"] if 0 < r["para"] <= len(c["paras"]) else (r["title"] or "New paragraph")})
     return {"title": c["title"], "contact": c["contact"], "status": c["status"], "notes": c["notes"], "lines": ls, "sample_reply": c["sample_reply"],
-            "facts": [{**f, "quote": ls[f["line"] - 1] if 0 < f["line"] <= len(ls) else ""} for f in c["facts"]], "dropped": c["dropped"], "asks": still_to_ask(c),
+            "facts": [{**f, "quote": ls[f["line"] - 1] if 0 < f["line"] <= len(ls) else "", "answers": answered(f)} for f in c["facts"]], "dropped": c["dropped"], "asks": still_to_ask(c),
             "paras": paras, "requests": reqs, "messages": c.get("messages", []), "sent": [{"v": s["v"], "at": s["at"]} for s in c["sent"]], "version": len(c["sent"]) + 1,
             "checks": checklist(w, c) if c["paras"] else [], "step": step_now(c), "written": c.get("written")}
 

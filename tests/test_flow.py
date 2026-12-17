@@ -65,6 +65,16 @@ class FlowTest(unittest.TestCase):
         flow.answer(self.w, "ira", "K1", "Guarantee", "Maya Chen guarantees the rent")
         self.assertEqual([a["label"] for a in self.c()["asks"]], ["Property", "Insurance"])
 
+    def test_F2b_a_fact_that_says_it_was_not_discussed_is_still_to_ask(self):
+        FACTS["facts"].append({"label": "Insurance", "value": "Did not talk about insurance", "line": 7})
+        try:
+            flow.find_facts(self.w, "ira", "K1")
+        finally:
+            FACTS["facts"].pop()
+        c = self.c()
+        self.assertIn("Did not talk about insurance", [f["value"] for f in c["facts"]])  # kept, because line 7 says it
+        self.assertIn("Insurance", [a["label"] for a in c["asks"]])
+
     def test_F3_client_names_never_reach_the_ai(self):
         self.to_reply()
         sent = "\n".join(self.prompts)
@@ -101,7 +111,7 @@ class FlowTest(unittest.TestCase):
         c = self.c()
         self.assertIn("year 2", c["paras"][4]["text"])
         self.assertEqual(c["paras"][4]["chips"][0]["name"], "Their email, round 2")
-        self.assertNotIn("Insurance", [a["label"] for a in c["asks"]])  # the client answered it
+        self.assertIn("Insurance", [a["label"] for a in c["asks"]])  # a change about fittings does not answer who insures the building
         self.assertTrue(c["checks"][2]["ok"])  # the insurance rule is now met
         flow.choose(self.w, "ira", "K1", "R3", "undo")
         flow.choose(self.w, "ira", "K1", "R2", "undo")
