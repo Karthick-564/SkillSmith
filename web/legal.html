@@ -62,6 +62,10 @@ ul{margin:0 0 10px;padding-left:20px}details summary{cursor:pointer;color:var(--
 .diff{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;border:1px solid var(--line);border-radius:6px;padding:10px;margin:4px 0 10px;font-size:14px}
 ins{background:#d9f0df;color:#0d4a26;text-decoration:underline}del{background:#f8dede;color:#7a1b1b}
 .checks{list-style:none;padding:0}.checks li{font-size:14px;margin:0 0 4px}
+.chat-log{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px;background:#fafbf9;margin-bottom:8px}
+.msg{margin:0 0 8px;font-size:14px}.msg.you{text-align:right}.msg .bub{display:inline-block;border-radius:8px;padding:5px 10px;max-width:92%;text-align:left;white-space:pre-wrap}
+.msg.you .bub{background:var(--tint)}.msg.desk .bub{background:#fff;border:1px solid var(--line)}
+.palette{list-style:none;margin:4px 0 0;padding:4px;border:1px solid var(--line);border-radius:6px;background:#fff}.palette li{padding:3px 8px;border-radius:4px;cursor:pointer;font-size:14px}.palette li.act{background:var(--tint)}
 .key{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
 .mytasks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.mytasks .pick{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px;max-width:260px;text-align:left}.mytasks .pick.on{border-color:var(--brand);background:var(--tint)}
 @media(max-width:1199px){.shell{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"work side"}.p-lib,.p-used{grid-area:side}.p-lib{display:none}.pane-lib .p-lib{display:block}.pane-lib .p-used{display:none}.panebar{display:flex}.pb-work{display:none}}
@@ -105,7 +109,8 @@ function draw(){const me=S.people[S.me],t=tab==="task"&&S.tasks.find(x=>x.id===c
  $("#modes").innerHTML=[["task","Do a task"],["know","What we know"],["review","Review"]].map(([k,l])=>`<button data-tab="${k}" class="${k===tab?"on":""}" ${k===tab?'aria-current="page"':""}>${l}</button>`).join("");
  $("#panebar").innerHTML=[["work","Work","pb-work"],["used",cur&&tab==="task"?"What was used":"Details",""],["lib","Library",""]].map(([k,l,c])=>`<button class="${c} ${pane===k?"on":""}" data-pane="${k}" aria-pressed="${pane===k}">${l}</button>`).join("");
  document.body.className="pane-"+pane;
- $("#main").innerHTML=(flash?`<div class="note ${flash[0]}" role="alert">${esc(flash[1])}</div>`:"")+({task,know,review,form:formPage})[tab]();
+ $("#main").innerHTML=(flash?`<div class="note ${flash[0]}" role="alert">${esc(flash[1])}</div>`:"")+({task,know,review,form:formPage})[tab]()+(tab==="form"?"":chatCard());
+ const cl=$("#chatlog");if(cl)cl.scrollTop=cl.scrollHeight;
  $("#lib").innerHTML=lib();$("#used").innerHTML=side()}
 
 /* ---------- left: the library ---------- */
@@ -238,6 +243,29 @@ function review(){const w=wait(),f=flagged(),o=oldWork(),past=S.pending.filter(p
  ${(isLead()?w:mine).map(contribution).join("")}${f.length+o.length+(isLead()?w:mine).length?"":`<div class="card">Nothing is waiting.</div>`}
  ${past.length?`<div class="card"><h3>Decided</h3>${past.map(p=>`<p>${esc(p.new.title)}, from ${nm(p.by)} <span class="tag ${p.status==="approved"?"good":"bad"}">${p.status}</span> ${esc(p.reason)}</p>`).join("")}</div>`:""}`}
 
+/* ---------- centre: chat ---------- */
+const CMDS=[["/find ","Search everything you may see"],["/open ","Open an item, for example /open P5"],["/why ","Why an item was used for this task, for example /why P5"],["/change ","Open the edit form for an item"],["/mine","Your own changes to skills"],["/help","What you can type"]];
+let pal=[],palAt=0;
+function chatCard(){const log=S.chat.map(m=>`<div class="msg ${m.by==="you"?"you":"desk"}"><div class="bub">${m.by==="you"?"":`<span class="tag ${m.kind==="ai"?"warn":"good"}">${m.kind==="ai"?"The AI's answer. Check it":"From the records"}</span><br>`}${esc(m.text)}${m.chips?.length?`<div>${m.chips.map(c=>chip(c)).join("")}</div>`:""}${m.staged?`<div style="margin-top:4px"><button class="b alt" data-stg="${esc(m.staged)}">Show the proposed change</button></div>`:""}</div></div>`).join("");
+ return `<div class="card"><h2 id="chat-h">Ask the desk</h2><p class="small soft">Ask for a change in your own words, or type / for commands. Nothing is changed here: a change is shown to you first, and you decide.</p>
+ <div class="chat-log" id="chatlog" role="log" aria-live="polite" aria-labelledby="chat-h">${log||`<p class="small soft">No messages yet. Try “/why P5” on a drafted task, or “Add that the summary must say who pays for insurance”.</p>`}</div>
+ <form id="chatform" class="row"><input type="text" id="chatin" role="combobox" aria-expanded="false" aria-controls="palette" aria-autocomplete="list" aria-label="Message to the desk" autocomplete="off" style="flex:1;min-width:0" value="${esc(text.chat||"")}"><button class="b">Send</button></form>
+ <ul class="palette" id="palette" role="listbox" aria-label="Commands" hidden></ul></div>`}
+function palette(){const i=$("#chatin"),l=$("#palette");if(!i||!l)return;const v=i.value;pal=v.startsWith("/")&&!v.includes(" ")?CMDS.filter(c=>c[0].trim().startsWith(v)):[];palAt=Math.min(palAt,Math.max(0,pal.length-1));
+ l.hidden=!pal.length;i.setAttribute("aria-expanded",String(!!pal.length));l.innerHTML=pal.map((c,k)=>`<li id="cmd-${k}" role="option" class="${k===palAt?"act":""}" aria-selected="${k===palAt}" data-cmd="${k}"><b>${esc(c[0].trim())}</b> <span class="soft">${esc(c[1])}</span></li>`).join("");
+ if(pal.length)i.setAttribute("aria-activedescendant","cmd-"+palAt);else i.removeAttribute("aria-activedescendant")}
+function usePal(k){const i=$("#chatin");i.value=pal[k][0];text.chat=i.value;pal=[];palette();i.focus()}
+async function sendChat(){const v=$("#chatin").value.trim();if(!v)return;text.chat="";
+ const j=await post("chat",{text:v,task:tab==="task"?cur:null,item:sel},v.startsWith("/")?"Looking it up":"The AI is reading your message");
+ if(!j){text.chat=v;draw();return}const r=j.reply;
+ if(r.open){sel=r.open;edit=null;stg=null}if(r.edit){edit=r.edit;sel=r.edit;stg=null}if(r.staged)stg=r.staged;if((r.open||r.edit||r.staged)&&innerWidth<1200)pane="used";
+ await load();$("#chatin")?.focus()}
+document.addEventListener("input",e=>{if(e.target.id==="chatin"){text.chat=e.target.value;palAt=0;palette()}});
+document.addEventListener("keydown",e=>{if(e.target.id!=="chatin"||!pal.length)return;
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();palAt=(palAt+(e.key==="ArrowDown"?1:pal.length-1))%pal.length;palette()}
+ else if(e.key==="Enter"||e.key==="Tab"){e.preventDefault();usePal(palAt)}else if(e.key==="Escape"){pal=[];$("#palette").hidden=true;e.target.setAttribute("aria-expanded","false");e.target.removeAttribute("aria-activedescendant")}});
+document.addEventListener("mousedown",e=>{const li=e.target.closest("[data-cmd]");if(li){e.preventDefault();usePal(+li.dataset.cmd)}});
+
 /* ---------- forms ---------- */
 function formPage(){const F=(id,l,h,v="")=>`<label class="f"><span>${l}</span><input type="text" class="w" id="${id}" value="${esc(v)}">${h?`<span class="small soft">${h}</span>`:""}</label>`,A=(id,l,h,v="",r=6)=>`<label class="f"><span>${l}</span><textarea id="${id}" rows="${r}">${esc(v)}</textarea>${h?`<span class="small soft">${h}</span>`:""}</label>`;
  if(form.doc)return `<div class="card"><h2>Add a document</h2><p class="soft">Only you can see it. It is never shared.</p>${F("f_title","Title","")}<label class="f"><span>Client file</span><select id="f_matter"><option value="">New client file</option>${Object.entries(S.matters).map(([i,m])=>`<option value="${i}">${esc(m.title)}</option>`).join("")}</select></label>${F("f_new","Name of the new client file","Leave empty if you chose one above.")}${A("f_text","Text","Lines such as “Amount owed: Rs 10,000” are found automatically.","",8)}<label class="f"><span>Or read a text file</span><input type="file" id="f_file" accept=".txt,.md"></label>${F("f_hide","Private names to hide from the AI","Separate them with ; for example: Blue Door Ltd; 14 Hill Street. Names not listed here are sent as they are.")}<button class="b" data-do="savedoc">Save</button></div>`;
@@ -283,7 +311,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
 document.addEventListener("change",async e=>{const t=e.target;if(t.id==="who"){who=t.value;cur=null;sel=null;edit=null;stg=null;flash=null;text={};hits=null;q="";if(tab==="form")tab="know";load()}
  else if(t.dataset.use)run("supply",{id:cur,off:$$("[data-use]").filter(x=>!x.checked).map(x=>x.dataset.use)},"Saving");else if(t.name==="kind"){form.kind=t.value;draw()}
  else if(t.id==="f_file"&&t.files[0])$("#f_text").value=await t.files[0].text()});
-document.addEventListener("submit",async e=>{if(e.target.id!=="search")return;e.preventDefault();q=$("#q").value.trim();if(!q){hits=null;return draw()}const j=await post("find",{q},"Searching");if(j)hits={q,ids:j.ids};pane="lib";draw()});
+document.addEventListener("submit",async e=>{if(e.target.id==="chatform"){e.preventDefault();return sendChat()}if(e.target.id!=="search")return;e.preventDefault();q=$("#q").value.trim();if(!q){hits=null;return draw()}const j=await post("find",{q},"Searching");if(j)hits={q,ids:j.ids};pane="lib";draw()});
 /* linked views: hovering or focusing one item lights it up in every pane */
 function tip(el){const t=$("#tip");if(!el||!el.dataset.tip){t.style.display="none";return}t.textContent=el.dataset.tip;t.style.display="block";const r=el.getBoundingClientRect();t.style.left=Math.max(4,Math.min(r.left,innerWidth-330))+"px";t.style.top=(r.bottom+6+t.offsetHeight>innerHeight?r.top-t.offsetHeight-6:r.bottom+6)+"px"}
 function lite(k,on){if(!k)return;$$("[data-key]").forEach(x=>x.classList.toggle("lit",on&&x.dataset.key===k))}

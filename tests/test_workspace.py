@@ -153,6 +153,61 @@ class WorkspaceTest(unittest.TestCase):
         m = desk.migrate(desk.migrate(old))
         self.assertEqual((m["staged"], m["tasks"]), ([], [{"id": "T9", "owner": "ira"}]))
 
+    # ---------- stage 4: chat ----------
+    def test_L1b_a_chat_request_becomes_a_proposal_and_changes_nothing(self):
+        self.chat_out = {"intent": "change", "item": "S2", "new_text": S2_NEW, "reply": "Added a step about insurance."}
+        before = self.snapshot()
+        m = desk.chat(self.w, "ira", "Add that the summary must say who pays for insurance")
+        self.assertEqual(self.snapshot(), before)
+        st = desk.view(self.w, "ira")["staged"][0]
+        self.assertEqual((m["staged"], st["source"], st["status"], st["text"]), (st["id"], "chat", "staged", S2_NEW))
+        desk.confirm(self.w, "ira", st["id"], "team")
+        self.assertEqual((self.w.s["pending"][-1]["status"], self.w.s["items"]["S2"]["v"]), ("waiting", 1))
+
+    def test_L4d_a_chat_policy_change_by_a_lawyer_cannot_be_saved(self):
+        self.chat_out = {"intent": "change", "item": "P5", "new_text": "A lease review covers rent only.", "reply": "Changed."}
+        m = desk.chat(self.w, "ira", "Make the review policy only about rent")
+        st = desk.view(self.w, "ira")["staged"][0]
+        self.assertEqual(st["allowed"], [])
+        self.assertEqual(self.code("confirm", "ira", id=m["staged"], **{"as": "policy"}), 403)
+        self.assertEqual(self.w.s["items"]["P5"]["v"], 1)
+
+    def test_L8_without_the_ai_commands_work_and_free_text_changes_nothing(self):
+        t = desk.draft(self.w, "ira", self.lease()["id"])
+        self.down = True
+        before = self.snapshot()
+        self.assertIn("cannot be reached", desk.chat(self.w, "ira", "Add a step about insurance")["text"])
+        self.assertEqual(self.snapshot(), before)
+        self.assertIn("P5", desk.chat(self.w, "ira", "/find lease review points")["chips"])
+        w = desk.chat(self.w, "ira", "/why P5", t["id"])["text"]
+        self.assertIn("This skill must follow it", w)
+        self.assertIn("paragraph 1", w)
+        self.assertIn("own report", w)
+        self.assertIn("not supplied", desk.chat(self.w, "ira", "/why S1", t["id"])["text"])
+        self.assertEqual(desk.chat(self.w, "ira", "/change S2")["edit"], "S2")
+        self.assertIn("not found", desk.chat(self.w, "ira", "/open S4")["text"])  # another team's skill
+        self.assertIn("Commands", desk.chat(self.w, "ira", "/nonsense")["text"])
+
+    def test_L9_only_real_items_this_person_may_open_become_links(self):
+        self.chat_out = {"intent": "question", "item": "none", "new_text": "", "reply": "Use S2 with P5. See also S4 and S99."}
+        m = desk.chat(self.w, "ira", "Which skill is for leases?")
+        self.assertEqual(m["chips"], ["S2", "P5"])
+        self.assertIn("named S4, S99", m["text"])
+        self.assertEqual(m["kind"], "ai")
+
+    def test_L9b_client_names_are_hidden_from_the_chat_model(self):
+        sent = []
+        real = self.fake
+
+        def spy(role, system, user, schema, sample=0):
+            sent.append(user)
+            return real(role, system, user, schema)
+        desk.ask = spy
+        self.chat_out = {"intent": "unclear", "item": "none", "new_text": "", "reply": "Which item?"}
+        desk.chat(self.w, "ira", "Make S1 better for Corner Cafe")
+        self.assertNotIn("Corner Cafe", sent[0])
+        self.assertNotIn("Bluebird", sent[0])  # no client documents in the chat prompt
+
 
 if __name__ == "__main__":
     unittest.main()
