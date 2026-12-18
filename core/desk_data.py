@@ -1,12 +1,14 @@
 """Fictional law firm for the legal desk. No real client, case or law appears here; the rules are the firm's own invented policies."""
 FIRM = "Tamarind Law (fictional firm)"
-TEAMS = {"property": "Property team", "employment": "Employment team"}
+TEAMS = {"property": "Property team", "employment": "Employment team", "finance": "Finance & Credit team"}
 PEOPLE = {
     "ira": {"name": "Ira", "role": "lawyer", "dept": "property"},
     "joseph": {"name": "Joseph", "role": "lawyer", "dept": "property"},
     "nandini": {"name": "Nandini", "role": "lead", "dept": "property"},
     "farid": {"name": "Farid", "role": "lawyer", "dept": "employment"},
-    "grace": {"name": "Grace", "role": "lead", "dept": "employment"}}
+    "grace": {"name": "Grace", "role": "lead", "dept": "employment"},
+    "ananya": {"name": "Ananya", "role": "analyst", "dept": "finance"},
+    "vikram": {"name": "Vikram", "role": "lead", "dept": "finance"}}
 
 # "hide": the real words never go to the AI. Each one is replaced by its label, and put back in the finished draft.
 MATTERS = {
@@ -73,6 +75,18 @@ ITEMS |= {
     "P8": {**_policy("Insurance rule", "Every lease summary says who insures the building.", "property", "nandini"), "flow": True},
     "S5": {"type": "skill", "title": "Shop lease summary", "description": "Our usual way to write a shop lease summary for a client after the first meeting.", "scope": "department", "owner": "nandini", "dept": "property", "flow": True,
            "text": "Start with the parties and the property.\nFor a new company tenant, ask whether anyone guarantees the rent personally.\nSplit repairs into inside and outside, and say who does each.\nSay who pays for insurance in its own paragraph.\nOffer the tenant a break at year 3, with six months' notice.\nKeep each point to one short paragraph in plain words.",
-           "inputs": [], "uses": ["P7", "P8"], "based_on": []}}
+           "inputs": [], "uses": ["P7", "P8"], "based_on": []},
+    "P9": {**_policy("Audit rule", "Facilities above Rs 2 Cr require audited FY statements before approval.", "finance", "vikram"), "flow": True},
+    "S6": {"type": "skill", "title": "Credit review brief", "description": "Standard workflow to evaluate a corporate credit facility and flag covenant risks.", "scope": "department", "owner": "vikram", "dept": "finance", "flow": True,
+           "text": "State the borrower, facility amount, and purpose in paragraph one.\nCheck DSCR against the 1.25x firm threshold and highlight any shortfall.\nList proposed collateral and personal or parent guarantees.\nNote any missing audited statements as a mandatory hold.\nKeep each point concise and grounded in the financial packet.",
+           "inputs": [], "uses": ["P9"], "based_on": []},
+    "P10": {**_policy("Liability cap rule", "Every vendor NDA or service agreement must state a clear liability cap and governing law.", "property", "nandini"), "flow": True},
+    "S7": {"type": "skill", "title": "Vendor NDA & risk review", "description": "Review incoming counterparty NDAs for confidentiality term, liability cap, and governing law.", "scope": "department", "owner": "nandini", "dept": "property", "flow": True,
+           "text": "Identify both parties, mutual vs. one-way scope, and confidential term.\nVerify whether a liability cap and governing law are explicitly stated.\nFlag any uncapped indemnity or perpetual restriction for Lead review.\nSummarise recommended redlines in plain bullet points.",
+           "inputs": [], "uses": ["P10"], "based_on": []},
+    "P11": {**_policy("KYC & retainer cap", "Retainers above Rs 2,00,000 require verified entity KYC and Lead sign-off before invoicing.", "property", "nandini"), "flow": True},
+    "S8": {"type": "skill", "title": "Client retainer & credit check", "description": "Onboard a new client retainer, verify KYC/billing terms, and route high-value retainers for approval.", "scope": "department", "owner": "nandini", "dept": "property", "flow": True,
+           "text": "State the client entity, retainer fee, and billing cycle.\nCheck whether KYC and tax registration IDs are present.\nRoute retainers above Rs 2,00,000 to the Team Lead for sign-off.\nConfirm payment terms in one short closing paragraph.",
+           "inputs": [], "uses": ["P11"], "based_on": []}}
 POLICY_UPDATE ={"id": "P3", "text": "A rent arrears notice gives the tenant at least 21 days to pay before any further step."}
 EXAMPLES = ["Write a first notice to the Corner Cafe about the rent they have not paid.", "Review the Bluebird Studio lease and tell me the main risks."]

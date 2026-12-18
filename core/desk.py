@@ -783,7 +783,7 @@ def view(w, who):
     with lock:
         items, other = readable(w, who), {}
         for x in w.s["items"].values():
-            if x["scope"] == "department" and x["id"] not in items:
+            if x["scope"] == "department" and x["id"] not in items and not x.get("flow"):
                 n = other.setdefault(x["dept"], {})
                 n[x["type"]] = n.get(x["type"], 0) + 1
         tasks = [{**t, "draft": t["draft"] and {k: v for k, v in t["draft"].items() if k != "given"}, "outdated": outdated(w, t)} for t in w.s["tasks"] if t["owner"] == who]

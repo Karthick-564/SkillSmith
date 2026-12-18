@@ -88,6 +88,24 @@ table.list{width:100%;border-collapse:collapse;background:#fff;border:1px solid 
 .lines li{display:flex;gap:10px;padding:2px 6px;border-radius:4px}.lines li b{color:#8A8F98;font-weight:500;min-width:22px;text-align:right}
 .lines li.hl{background:#FFF1B8}
 .fhead{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 2px}
+/* Manager Team Board + SVG Workflow Canvas */
+.cap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.cap-bar{height:7px;background:#EFEDE8;border-radius:99px;overflow:hidden;margin:6px 0}
+.cap-fill{height:100%;background:var(--pri);border-radius:99px}.cap-fill.warn{background:#D97706}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;align-items:start}
+.kcol{background:#ECEAE3;border-radius:10px;padding:10px;min-height:260px;border-top:3px solid #C9C6BE}
+.kcol.over{background:#E3EAF3;outline:2px dashed var(--pri)}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:8px;cursor:grab;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.kcard:active{cursor:grabbing}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:#F1F2F4;color:#374151}
+.pill.warn{background:#FEF3C7;color:#92400E}.pill.pri{background:#E7ECF3;color:var(--pri)}
+.canvas-wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
+.dot-grid{background-color:#FAF9F6;background-image:radial-gradient(#D8D5CC 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:12px;overflow-x:auto;position:relative;min-height:245px}
+.ncard{position:absolute;width:190px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.ncard:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(31,58,95,.1)}
+.ncard.on{border-color:var(--pri);box-shadow:0 0 0 2px #C9D3E3}
+.wplus{cursor:pointer}
+@media (max-width:960px){.kanban{grid-template-columns:1fr 1fr}.canvas-wrap{grid-template-columns:1fr}}
 @media (max-width:900px){.task{grid-template-columns:1fr}.rail{position:static}.prow{grid-template-columns:1fr}.ptext{border-right:0;padding:10px 14px}}
 </style>
 </head>
@@ -104,7 +122,7 @@ table.list{width:100%;border-collapse:collapse;background:#fff;border:1px solid 
   <select id="who" class="btn" style="font-weight:500"></select>
  </div>
 </div></header>
-<div style="background:#FFF8E6;border-bottom:1px solid #F1E3BC;font-size:12px;color:#6B4E0E;text-align:center;padding:4px 16px">A fictional firm with fictional clients. Every draft is for a lawyer to check. Nothing here is legal advice.</div>
+<div style="background:#FFF8E6;border-bottom:1px solid #F1E3BC;font-size:12px;color:#6B4E0E;text-align:center;padding:4px 16px">SkillSmith Knowledge Desk (fictional workspace across Legal &amp; Finance). Every draft is for a specialist to check.</div>
 <main id="main" class="wrap" style="padding-top:16px;padding-bottom:40px"></main>
 <script>
 const $=s=>document.querySelector(s);
@@ -114,7 +132,7 @@ const ROW={policy:["Policy","must follow","var(--pol)","var(--polbg)"],skill:["S
 const FROM={client:"the client",colleague:"a colleague",lead:"the team lead",you:"you"};
 const H=new URLSearchParams(location.hash.slice(1));
 let S=null,who=H.get("who")||"ira",view=H.get("view")||"home",k=H.get("task"),sel=H.get("stage"),flash=null,busy=false,txt={};
-let hl=0,hlP=[],openChip=null,editP=null,editing={},addAt=H.has("add")?+H.get("add"):null,showMap=H.has("map"),newOpen=H.has("new"),editNotes=false,skillEd=null,askSkill=false,fbBy="client";
+let hl=0,hlP=[],openChip=null,editP=null,editing={},addAt=H.has("add")?+H.get("add"):null,showMap=H.has("map"),newOpen=H.has("new"),editNotes=false,skillEd=null,askSkill=false,fbBy="client",selNode={},newWfOpen=false,dragTask=null,clQ="",clDom="all",selClient=null,libQ="",libDom="all",skMetaEdit=null;
 const W=()=>S.work, T=()=>W().tasks[k], me=()=>S.people[who];
 
 async function load(){
@@ -135,14 +153,82 @@ async function act(name,body,msg,ok){const j=await post(name,{id:k,...body},msg)
 const cur=t=>t.stages.find(s=>s.state==="todo")||t.stages[t.stages.length-1];
 const stageOf=(t,type)=>t.stages.find(s=>s.type===type);
 
-function draw(){
- $("#firm").textContent=S.firm.replace(" (fictional firm)","");$("#team").textContent=S.teams[me().dept];
+ function draw(){
+ $("#firm").textContent="SkillSmith · Knowledge Desk";$("#team").textContent=S.teams[me().dept];
  const n=W().approvals.filter(a=>a.status==="waiting"&&a.may_decide).length+W().reviews.length;
  const tab=(v,label,extra="")=>`<button class="nav" data-do="go" data-v="${v}" ${view===v||(v==="home"&&view==="task")?'aria-current="page"':""}>${label}${extra}</button>`;
- $("#nav").innerHTML=tab("home","My tasks")+tab("review","Review",n?` <span class="badge">${n}</span>`:"")+tab("lib","Skills & policies");
- $("#who").innerHTML=Object.entries(S.people).map(([id,p])=>`<option value="${id}" ${id===who?"selected":""}>${esc(p.name)} · ${p.role==="lead"?"Team lead":"Lawyer"}, ${esc(S.teams[p.dept].replace(" team",""))}</option>`).join("");
+ $("#nav").innerHTML=(me().role==="lead"?tab("team","My team"):"")+tab("home","My tasks")+tab("clients","Clients")+tab("review","Review",n?` <span class="badge">${n}</span>`:"")+tab("lib","Workflows & skills");
+ $("#who").innerHTML=Object.entries(S.people).map(([id,p])=>`<option value="${id}" ${id===who?"selected":""}>${esc(p.name)} · ${p.role==="lead"?"Team lead":"Specialist"}, ${esc(S.teams[p.dept].replace(" team",""))}</option>`).join("");
  const f=flash?`<div class="flash ${flash[0]}" role="${flash[0]==="err"?"alert":"status"}">${esc(flash[1])}</div>`:"";
- $("#main").innerHTML=f+(skillEd?skillPanel():"")+({home,task,review,lib}[view])();
+ $("#main").innerHTML=f+(skillEd?skillPanel():"")+({team:teamBoard,home,clients:clientsView,task,review,lib}[view]||home)();
+}
+
+function clientsView(){
+ const all=W().clients_dir||[];
+ const doms=["all",...new Set(all.map(c=>c.domain))];
+ const q=clQ.trim().toLowerCase();
+ const list=all.filter(c=>(clDom==="all"||c.domain===clDom)&&(!q||`${c.name} ${c.contact} ${c.work} ${(c.tags||[]).join(" ")}`.toLowerCase().includes(q)));
+ const active=all.find(c=>c.id===selClient)||list[0]||null;
+ return `<div class="row sp" style="margin-bottom:12px">
+  <div><h1>Client Vaults</h1><p class="mut">Organised client details, privacy masks, uploaded files, and linked tasks.</p></div>
+  <div class="row"><input type="text" id="cl-q" value="${esc(clQ)}" placeholder="Search clients, contacts, tags…" style="width:230px">
+   ${doms.map(d=>`<button class="btn sm ${clDom===d?"pri":""}" data-do="cl_dom" data-d="${esc(d)}">${d==="all"?"All":esc(d)}</button>`).join("")}</div>
+ </div>
+ <div class="canvas-wrap" style="grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr)">
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">
+   ${list.map(c=>{const on=active&&active.id===c.id;return `<button class="card pad plain" data-do="cl_sel" data-id="${c.id}" style="border-width:2px;border-color:${on?"var(--pri)":"var(--line)"}">
+    <div class="row sp" style="margin-bottom:4px"><span class="pill pri">${esc(c.domain)}</span><span class="pill ${c.col==="pushback"?"warn":""}">${c.status==="sent"?"Sent":esc(c.col)}</span></div>
+    <div style="font-weight:700;font-size:15px;margin-bottom:2px">${esc(c.name)}</div>
+    <div class="small mut" style="margin-bottom:6px">${esc(c.contact||"No contact")} · ${esc(c.owner_name)}</div>
+    <div class="row small mut"><span>🔒 ${Object.keys(c.hide||{}).length} masks</span><span>📄 ${c.files.length} files</span><span>✓ ${c.facts_count} facts</span></div>
+   </button>`}).join("")||`<div class="card pad">No matching clients.</div>`}
+  </div>
+  ${active?`<aside class="card pad">
+   <div class="row sp" style="margin-bottom:6px"><span class="lbl">Client Folder</span><span class="pill pri">${esc(active.work)}</span></div>
+   <h2 style="margin-bottom:2px">${esc(active.name)}</h2>
+   <p class="small mut" style="margin-bottom:10px">Owner: ${esc(active.owner_name)} · Task: ${esc(active.title)}</p>
+   <label class="small" style="display:block;margin-bottom:8px">Contact person<input type="text" id="cv-contact" value="${esc(active.contact||"")}"></label>
+   <label class="small" style="display:block;margin-bottom:8px">Tags (comma-separated)<input type="text" id="cv-tags" value="${esc((active.tags||[]).join(", "))}" placeholder="e.g. retail, priority, renewal"></label>
+   <div class="small" style="font-weight:600;margin-bottom:4px">Privacy Masks (hidden from AI)</div>
+   <textarea id="cv-hide" rows="4" class="small" placeholder="[CLIENT]=Name">${Object.entries(active.hide||{}).map(([k,v])=>`${k}=${v}`).join("\n")}</textarea>
+   <div class="row" style="margin-top:8px;margin-bottom:12px">
+    <button class="btn pri sm" data-do="cl_save" data-id="${active.id}">Save client details</button>
+    <button class="btn sm" data-do="cl_newtask" data-id="${active.id}">+ New task for client</button>
+    ${active.owner===who?`<button class="link small" data-do="open" data-k="${active.id}">Open task →</button>`:""}
+   </div>
+   <div style="border-top:1px solid var(--line);padding-top:8px">
+    <div class="small" style="font-weight:600;margin-bottom:4px">Files &amp; Notes</div>
+    ${active.files.length?`<div class="row" style="margin-bottom:6px">${active.files.map(f=>`<span class="pill">📄 ${esc(f)}</span>`).join("")}</div>`:""}
+    <p class="small mut" style="white-space:pre-line">${esc((active.notes||"No notes yet.").slice(0,220))}${active.notes&&active.notes.length>220?"…":""}</p>
+   </div>
+  </aside>`:""}
+ </div>`;
+}
+
+function teamBoard(){
+ if(me().role!=="lead")return home();
+ const members=W().team_members||[],tasks=W().team_tasks||[];
+ const cols=[["pushback","Blocked / Pushback","#D97706"],["draft","In Drafting","#6B7280"],["lead","Waiting for Lead","#1F3A5F"],["done","Sent & Learned","#15803D"]];
+ return `<div class="row sp" style="margin-bottom:12px"><div><h1>Team Board</h1><p class="mut">Drag cards across stages, spot blockers at a glance, or reassign work inline.</p></div>
+  <button class="btn sm" data-do="reset">Reset the demo</button></div>
+ <div class="cap-grid">${members.map(m=>{const pct=Math.min(100,Math.round((m.active/4)*100));return `<div class="card pad">
+   <div class="row sp"><b>${esc(m.name)}</b><span class="pill ${m.blocked?"warn":""}">${m.blocked?pl(m.blocked,"blocked"):esc(m.role)}</span></div>
+   <div class="cap-bar"><div class="cap-fill ${m.blocked?"warn":""}" style="width:${pct}%"></div></div>
+   <div class="row sp small mut"><span>${m.active} active</span><span>${pl(m.overrides,"personal rule")}</span></div></div>`}).join("")}</div>
+ <div class="kanban">${cols.map(([cid,label,col])=>{
+   const list=tasks.filter(t=>t.col===cid);
+   return `<div class="kcol" style="border-top-color:${col}" data-col="${cid}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropTask(event,'${cid}')">
+     <div class="row sp" style="margin-bottom:8px"><span class="lbl" style="color:${col}">${label}</span><span class="pill">${list.length}</span></div>
+     ${list.map(t=>`<div class="kcard" draggable="true" ondragstart="dragTask='${t.id}'">
+       <div class="row sp" style="margin-bottom:4px"><span class="pill pri">${esc(t.domain)}</span>
+         <select class="btn sm" style="min-height:24px;padding:1px 6px" data-do-change="reassign" data-id="${t.id}" aria-label="Assign ${esc(t.title)}">
+           ${members.map(m=>`<option value="${m.id}" ${m.id===t.owner?"selected":""}>${esc(m.name)}</option>`).join("")}
+         </select></div>
+       <div style="font-weight:600;margin-bottom:4px">${esc(t.title)}</div>
+       <div class="small mut">${esc(t.stage)}</div>
+       ${t.blocker?`<div class="small" style="margin-top:6px;padding:3px 7px;border-radius:5px;background:#FEF3C7;color:#92400E">${esc(t.blocker)}</div>`:""}
+     </div>`).join("")||`<p class="small mut" style="padding:12px 4px">No items here</p>`}
+   </div>`}).join("")}</div>`;
 }
 
 // ---------- My tasks ----------
@@ -202,16 +288,16 @@ function askCard(a){return `<section class="card pad" style="flex:1 1 340px;max-
 // ---------- One task ----------
 function rail(t){
  const now=cur(t),edit=t.status!=="sent";
- const pal=i=>addAt!==i?"":`<div class="palette" role="group" aria-label="Add a stage"><p class="small mut" style="margin-bottom:6px">Add which stage? Only this task changes.</p>
+ const pal=addAt===null?"":`<div class="palette" role="group" aria-label="Add a stage"><p class="small mut" style="margin-bottom:6px">Insert stage after current step:</p>
   ${Object.entries(W().stage_types).filter(([x])=>x!=="custom").map(([x,s])=>`<button class="btn sm" data-do="addstage" data-type="${x}" title="${esc(s.hint)}">${esc(s.label)}</button>`).join("")}
-  <label class="sr" for="cs-name">Name of your own step</label><div class="row" style="flex-wrap:nowrap;gap:4px"><input type="text" id="cs-name" data-keep placeholder="Your own step, e.g. Conflict check" value="${esc(txt["cs-name"]||"")}"><button class="btn sm" data-do="addstage" data-type="custom">Add</button></div>
+  <label class="sr" for="cs-name">Name of your own step</label><div class="row" style="flex-wrap:nowrap;gap:4px"><input type="text" id="cs-name" data-keep placeholder="Custom step, e.g. Sign-off" value="${esc(txt["cs-name"]||"")}"><button class="btn sm" data-do="addstage" data-type="custom">Add</button></div>
   <button class="link small" data-do="addclose">Cancel</button></div>`;
- const ins=i=>edit?`<button class="ins" data-do="addat" data-i="${i}" aria-label="Add a stage here">+ Add a stage here</button>${pal(i)}`:"";
- return `<aside class="rail" aria-label="Stages"><div class="row sp" style="margin-bottom:4px"><h2 class="lbl">Stages</h2><button class="link small" data-do="map">${showMap?"Hide the map":"Show as a map"}</button></div>
- ${ins(0)}${t.stages.map((s,i)=>{const st=t.status==="sent"||s.state==="done"?"done":s.state==="skipped"?"skipped":s.id===now.id?"now":"";
+ const curIdx=Math.max(0,t.stages.findIndex(s=>s.id===sel)+1);
+ return `<aside class="rail" aria-label="Stages"><div class="row sp" style="margin-bottom:6px"><h2 class="lbl">Stages</h2><button class="link small" data-do="map">${showMap?"Hide map":"Map"}</button></div>
+ ${t.stages.map((s,i)=>{const st=t.status==="sent"||s.state==="done"?"done":s.state==="skipped"?"skipped":s.id===now.id?"now":"";
   return `<button class="stg ${s.state==="skipped"?"skipped":""}" data-do="sel" data-s="${s.id}" ${s.id===sel?'aria-current="step"':""}><span class="ic ${st} ${s.added?"added":""}" aria-hidden="true">${st==="done"?"✓":st==="skipped"?"–":i+1}</span>
-   <span class="nm">${esc(s.name)}${s.added?` <span class="small mut">· added</span>`:""}<span class="sr">${st==="done"?" (done)":st==="skipped"?" (not needed)":st==="now"?" (now)":""}</span></span></button>${ins(i+1)}`}).join("")}
- <p class="small mut" style="margin-top:8px">Dashed: added to this task only.</p></aside>`;
+   <span class="nm">${esc(s.name)}${s.added?` <span class="small mut">· added</span>`:""}<span class="sr">${st==="done"?" (done)":st==="skipped"?" (not needed)":st==="now"?" (now)":""}</span></span></button>`}).join("")}
+ ${edit?`<div style="margin-top:8px"><button class="btn sm" style="width:100%" data-do="addat" data-i="${curIdx}">+ Add stage</button>${pal}</div>`:""}</aside>`;
 }
 function map(t){
  const now=cur(t);
@@ -411,26 +497,109 @@ function review(){
  </article>`).join("")}</div>`;
 }
 
-// ---------- Skills & policies ----------
+// ---------- Workflows & skills (Interactive SVG Node-Graph Canvas) ----------
+function wfCanvas(t){
+ const stages=t.stage_defs||t.stages.map(n=>({type:"custom",name:n,gate:"auto"}));
+ const idx=Math.min(selNode[t.kind]??0,stages.length-1),curN=stages[idx]||stages[0];
+ const CW=190,GAP=50,PAD=22,CY=98,totalW=Math.max(760,PAD*2+stages.length*CW+(stages.length-1)*GAP);
+ const lead=me().role==="lead";
+ let svg=`<svg width="${totalW}" height="225" style="display:block">`;
+ stages.forEach((s,i)=>{
+  const x1=PAD+i*(CW+GAP)+CW,x2=x1+GAP,mx=(x1+x2)/2;
+  if(i<stages.length-1){
+   svg+=`<path d="M ${x1} ${CY} C ${mx} ${CY}, ${mx} ${CY}, ${x2} ${CY}" stroke="#B8B4AA" stroke-width="2" fill="none"/>`;
+   svg+=`<polygon points="${x2-6},${CY-4} ${x2},${CY} ${x2-6},${CY+4}" fill="#B8B4AA"/>`;
+   if(lead)svg+=`<g class="wplus" data-do="wf_ins" data-kind="${t.kind}" data-at="${i+1}" transform="translate(${mx},${CY})"><circle r="11" fill="#fff" stroke="#1F3A5F" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="14" font-weight="700" fill="#1F3A5F">+</text></g>`;
+  }
+  const br=s.type==="ask"?"Missing → Pushback":s.gate==="lead"||s.type==="review"?"Gate → Lead":s.type==="check"?"Breach → Flag":"";
+  if(br){
+   const nx=PAD+i*(CW+GAP)+CW/2;
+   svg+=`<path d="M ${nx} ${CY+40} Q ${nx} ${CY+74}, ${nx+42} ${CY+74}" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>`;
+   svg+=`<rect x="${nx+24}" y="${CY+61}" width="132" height="22" rx="11" fill="#FEF3C7" stroke="#F59E0B"/><text x="${nx+90}" y="${CY+76}" text-anchor="middle" font-size="11" font-weight="600" fill="#92400E">${br}</text>`;
+  }
+ });
+ svg+=`</svg>`;
+ const nodes=stages.map((s,i)=>{const left=PAD+i*(CW+GAP),on=i===idx;
+  return `<div class="ncard ${on?"on":""}" style="left:${left}px;top:${CY-40}px" data-do="wf_sel" data-kind="${t.kind}" data-i="${i}">
+   <div class="row sp" style="margin-bottom:4px"><span class="pill ${s.gate==="lead"?"warn":""}">${s.gate==="lead"?"Lead gate":"Worker"}</span><span class="small mut">#${i+1}</span></div>
+   <div style="font-weight:600;font-size:13.5px">${esc(s.name)}</div>
+   <div class="small mut">${esc(W().stage_types[s.type]?.label||s.type)}</div></div>`}).join("");
+ return `<div class="canvas-wrap" style="margin-bottom:12px">
+  <div class="dot-grid"><div style="position:relative;width:${totalW}px;height:225px">${svg}${nodes}</div></div>
+  <aside class="card pad">
+   <div class="row sp" style="margin-bottom:8px"><span class="lbl">Stage Inspector</span><span class="pill pri">${esc(t.domain||"General")}</span></div>
+   <div style="font-weight:600;margin-bottom:8px">${esc(curN.name)}</div>
+   <p class="small mut" style="margin-bottom:10px">${esc(W().stage_types[curN.type]?.hint||"Workflow stage.")}</p>
+   ${lead?`<div class="row" style="margin-bottom:8px">
+     <button class="btn sm ${curN.gate==="auto"?"pri":""}" data-do="wf_gate" data-kind="${t.kind}" data-i="${idx}" data-gate="auto">Worker</button>
+     <button class="btn sm ${curN.gate==="lead"?"pri":""}" data-do="wf_gate" data-kind="${t.kind}" data-i="${idx}" data-gate="lead">Lead Gate</button>
+    </div>
+    <div class="row"><button class="btn sm" data-do="wf_mv" data-kind="${t.kind}" data-i="${idx}" data-d="-1">←</button>
+     <button class="btn sm" data-do="wf_mv" data-kind="${t.kind}" data-i="${idx}" data-d="1">→</button>
+     <button class="btn sm" style="color:var(--bad)" data-do="wf_rm" data-kind="${t.kind}" data-i="${idx}">Remove</button></div>`
+   :`<p class="small mut">Only ${esc(W().lead)} edits workflow stages.</p>`}
+  </aside></div>`;
+}
+
+function newWfPanel(){
+ const tpls=W().templates||[];
+ return `<section class="card pad" style="margin-bottom:16px;background:#F6F8FB;border-color:#C9D3E3">
+  <div class="row sp" style="margin-bottom:8px"><h2>New Workflow (from template or custom)</h2><button class="link small" data-do="wf_new_close">Close</button></div>
+  <div class="row" style="margin-bottom:10px">${tpls.map(x=>`<button class="btn sm" data-do="wf_tpl" data-tpl="${x.id}" data-title="${esc(x.title)}" data-domain="${esc(x.domain)}" data-doc="${esc(x.doc)}">${esc(x.domain)}: ${esc(x.title)}</button>`).join("")}</div>
+  <div class="cols" style="gap:10px">
+   <label class="small" style="flex:1 1 200px">Workflow title<input type="text" id="wf-title" data-keep value="${esc(txt["wf-title"]||"")}" placeholder="e.g. Vendor Onboarding"></label>
+   <label class="small" style="flex:1 1 140px">Domain<input type="text" id="wf-domain" data-keep value="${esc(txt["wf-domain"]||"")}" placeholder="Legal / Finance / Ops"></label>
+   <label class="small" style="flex:1 1 160px">Deliverable<input type="text" id="wf-doc" data-keep value="${esc(txt["wf-doc"]||"")}" placeholder="e.g. Approval memo"></label>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn pri sm" data-do="wf_create">Create workflow</button></div>
+ </section>`;
+}
+
 function lib(){
- const ts=W().worktypes;
- return `<h1 style="margin-bottom:4px">Skills & policies</h1><p class="mut" style="margin-bottom:14px">What the AI follows for each kind of work. A <b>skill</b> is how our team does it. A <b>policy</b> must always be followed and wins over the skill.</p>
- ${ts.length?"":`<div class="card pad">Your team has no kinds of work in this demo.</div>`}
- ${ts.map(t=>`<section style="margin-bottom:22px"><h2 style="font-size:18px;margin-bottom:8px">${esc(t.title)} <span class="small mut" style="font-weight:500">· makes a ${esc(t.doc.toLowerCase())}</span></h2>
- <div class="card map" style="margin-bottom:10px" aria-label="Stages new tasks start with">${t.stages.map((s,i)=>`${i?`<span class="arrow" aria-hidden="true"></span>`:""}<div class="box"><b>${esc(s)}</b></div>`).join("")}</div>
+ const allTs=W().worktypes,pols=W().all_policies||[];
+ const doms=["all",...new Set(allTs.map(t=>t.domain||"Legal"))];
+ const q=libQ.trim().toLowerCase();
+ const ts=allTs.filter(t=>(libDom==="all"||(t.domain||"Legal")===libDom)&&(!q||`${t.title} ${t.skill.title} ${t.skill.description||""} ${t.skill.steps.join(" ")}`.toLowerCase().includes(q)));
+ const filtPols=pols.filter(p=>!q||`${p.title} ${p.text}`.toLowerCase().includes(q));
+ return `<div class="row sp" style="margin-bottom:12px"><div><h1>Workflows, Skills &amp; Policies</h1><p class="mut">Organise skills with visible descriptions, link policies in 1 click, and edit stage graphs.</p></div>
+  <div class="row"><input type="text" id="lib-q" value="${esc(libQ)}" placeholder="Search skills, descriptions, policies…" style="width:240px">
+   ${doms.map(d=>`<button class="btn sm ${libDom===d?"pri":""}" data-do="lib_dom" data-d="${esc(d)}">${d==="all"?"All":esc(d)}</button>`).join("")}
+   ${me().role==="lead"?`<button class="btn pri" data-do="wf_new_open">+ New workflow</button>`:""}</div></div>
+ ${newWfOpen?newWfPanel():""}
+ <section class="card pad" style="margin-bottom:18px;border-top:3px solid var(--pol)">
+  <div class="row sp" style="margin-bottom:8px"><h2>Policy Hub · ${filtPols.length}</h2><span class="small mut">Click a workflow pill to link or unlink a policy</span></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px">
+   ${filtPols.map(p=>`<div style="border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#FBFAF7">
+    <div class="row sp" style="margin-bottom:4px"><b>${esc(p.title)}</b><span class="pill ${p.by_code?"pri":"warn"}">${p.by_code?"Code-checked":"Manual tick"}</span></div>
+    <p class="small" style="margin-bottom:6px">${esc(p.text)}</p>
+    <div class="small mut" style="margin-bottom:6px">${esc(p.scope==="organisation"?"Org-wide":"Team")} · Owner: ${esc(p.owner_name||"Lead")} · v${p.v}</div>
+    <div class="row" style="gap:4px">${allTs.map(wt=>{const on=(p.used_by||[]).some(u=>u.kind===wt.kind);
+      return `<button class="chip" style="border-color:${on?"var(--pol)":"#C9C6BE"};color:${on?"var(--pol)":"var(--mut)"};background:${on?"var(--polbg)":"#fff"}" data-do="pol_tog" data-kind="${wt.kind}" data-p="${p.id}">${on?"✓ ":""}${esc(wt.title)}</button>`}).join("")}</div>
+   </div>`).join("")||`<p class="mut">No matching policies.</p>`}
+  </div>
+ </section>
+ ${ts.length?"":`<div class="card pad">No matching workflows or skills.</div>`}
+ ${ts.map(t=>`<section style="margin-bottom:24px"><div class="row sp" style="margin-bottom:8px"><h2 style="font-size:18px">${esc(t.title)} <span class="pill pri">${esc(t.domain||"General")}</span> <span class="small mut" style="font-weight:500">· ${esc(t.doc)}</span></h2></div>
+ ${wfCanvas(t)}
  <div class="cols">
-  <section class="card pad" style="flex:2 1 460px;min-width:0"><div class="row sp"><h3>Skill · ${esc(t.skill.title)}</h3><span class="small mut">Version ${t.skill.v}</span></div>
+  <section class="card pad" style="flex:2 1 460px;min-width:0">
+   <div class="row sp" style="margin-bottom:4px"><h3>Skill · ${esc(t.skill.title)}</h3><div class="row"><span class="pill">${esc(t.skill.scope==="organisation"?"Org-wide":"Team")}</span><span class="small mut">v${t.skill.v} · ${esc(t.skill.owner_name||"Lead")}</span></div></div>
+   <p class="small" style="background:#F7F6F2;padding:7px 10px;border-radius:6px;margin-bottom:8px"><b>When to use:</b> ${esc(t.skill.description||"No description yet.")}${(t.skill.tags||[]).length?" · "+t.skill.tags.map(x=>`<span class="pill">${esc(x)}</span>`).join(" "):""}</p>
+   ${skMetaEdit===t.skill.id?`<div style="margin-bottom:10px;padding:8px;border:1px solid var(--line);border-radius:8px">
+     <label class="small">Description<input type="text" id="sm-desc" value="${esc(t.skill.description||"")}"></label>
+     <div class="row" style="margin-top:6px"><button class="btn pri sm" data-do="sm_save" data-id="${t.skill.id}">Save details</button><button class="btn sm" data-do="sm_cancel">Cancel</button></div>
+    </div>`:""}
    <ol class="doc" style="margin:6px 0 0;padding-left:20px;font-size:14.5px">${t.skill.steps.map(s=>`<li style="padding:4px 0;border-bottom:1px solid #EFEDE8">${esc(s)}</li>`).join("")}</ol>
    ${t.skill.mine?`<div style="margin-top:10px;padding:8px 10px;background:#FBFAF7;border-radius:8px"><p class="lbl" style="margin-bottom:4px">Your own version · only you use it</p><p class="small doc" style="white-space:pre-line">${esc(t.skill.mine)}</p><button class="btn sm" style="margin-top:6px" data-do="undomine" data-id="${t.skill.mine_id}">Undo my last change</button></div>`:""}
-   <div class="row" style="margin-top:10px"><button class="btn sm" data-do="skilled" data-kind="${t.kind}">Change the skill</button></div>
+   <div class="row" style="margin-top:10px"><button class="btn sm" data-do="skilled" data-kind="${t.kind}">Change steps</button>${me().role==="lead"?`<button class="btn sm" data-do="sm_open" data-id="${t.skill.id}">Edit description</button>`:""}</div>
    <details class="small" style="margin-top:8px"><summary class="mut" style="cursor:pointer">History</summary><ul style="padding-left:16px;margin:4px 0 0">${t.skill.history.map(h=>`<li>Version ${h.v}: ${esc(h.what.toLowerCase())} by ${esc(h.who)}, ${esc(h.at)}</li>`).join("")}</ul></details>
-   <p class="small mut" style="margin-top:8px">Needed from you before drafting: ${t.needed.map(esc).join(", ")}.</p></section>
+   <p class="small mut" style="margin-top:8px">Required inputs: ${t.needed.map(esc).join(", ")}.</p></section>
   <section class="card pad" style="flex:1 1 320px;min-width:0;border-top:3px solid var(--pol)"><h3 style="margin-bottom:6px">Policies · must follow</h3>
-   ${t.policies.map(p=>`<p style="margin-bottom:6px"><b>${esc(p.title)}.</b> ${esc(p.text)} <span class="small mut">· ${p.by_code?"checked by the app":"you tick it on each task"}</span></p>`).join("")||`<p class="mut">None.</p>`}
+   ${t.policies.map(p=>`<p style="margin-bottom:6px"><b>${esc(p.title)}.</b> ${esc(p.text)} <span class="small mut">· ${p.by_code?"checked by code":"ticked per task"}</span></p>`).join("")||`<p class="mut">None.</p>`}
    ${me().role==="lead"?`<details style="margin-top:8px" ${txt["pt-"+t.kind]?"open":""}><summary class="link" style="cursor:pointer">+ Add a policy</summary>
     <label class="small" for="pt-${t.kind}">Title</label><input type="text" id="pt-${t.kind}" data-keep value="${esc(txt["pt-"+t.kind]||"")}" placeholder="For example: Notice">
     <label class="small" for="px-${t.kind}">What must be followed</label><textarea id="px-${t.kind}" data-keep rows="3" placeholder="One plain sentence.">${esc(txt["px-"+t.kind]||"")}</textarea>
-    <button class="btn pri sm" style="margin-top:6px" data-do="addpolicy" data-kind="${t.kind}">Add the policy</button><p class="small mut" style="margin-top:4px">The next drafts of every task of this kind use it. You tick it on each task: the app cannot check a new policy.</p></details>`:`<p class="small mut" style="margin-top:6px">Only ${esc(W().lead)} adds policies.</p>`}
+    <button class="btn pri sm" style="margin-top:6px" data-do="addpolicy" data-kind="${t.kind}">Add the policy</button></details>`:`<p class="small mut" style="margin-top:6px">Only ${esc(W().lead)} adds policies.</p>`}
   </section></div></section>`).join("")}`;
 }
 
@@ -512,13 +681,33 @@ const DO={
  rvok:async e=>{const id=e.dataset.id;if(await post("task_review_decide",{id,ok:true,note:$("#rv-"+id).value},"Saving")){delete txt["rv-"+id];flash=["good","Marked as fine."];await load()}},
  rvno:async e=>{const id=e.dataset.id;if(await post("task_review_decide",{id,ok:false,note:$("#rv-"+id).value},"Saving")){delete txt["rv-"+id];flash=["good","Sent back with your note."];await load()}},
  addpolicy:async e=>{const kind=e.dataset.kind;if(await post("task_policy",{kind,title:$("#pt-"+kind).value,text:$("#px-"+kind).value},"Adding the policy")){delete txt["pt-"+kind];delete txt["px-"+kind];flash=["good","Policy added. The next drafts use it."];await load()}},
+ wf_sel:e=>{selNode[e.dataset.kind]=+e.dataset.i;draw()},
+ wf_ins:async e=>{const kind=e.dataset.kind,at=+e.dataset.at,name=prompt("New stage name:","Review by the lead");if(!name)return;const wt=W().worktypes.find(x=>x.kind===kind),st=[...wt.stage_defs];st.splice(at,0,{type:"custom",name,gate:"lead"});if(await post("worktype_stages",{kind,stages:st},"Updating workflow")){selNode[kind]=at;flash=["good","Stage added to workflow."];await load()}},
+ wf_gate:async e=>{const kind=e.dataset.kind,i=+e.dataset.i,wt=W().worktypes.find(x=>x.kind===kind),st=[...wt.stage_defs];st[i]={...st[i],gate:e.dataset.gate};if(await post("worktype_stages",{kind,stages:st},"Saving gate")){flash=["good","Stage gate updated."];await load()}},
+ wf_mv:async e=>{const kind=e.dataset.kind,i=+e.dataset.i,d=+e.dataset.d,wt=W().worktypes.find(x=>x.kind===kind),st=[...wt.stage_defs],j=i+d;if(j<0||j>=st.length)return;[st[i],st[j]]=[st[j],st[i]];if(await post("worktype_stages",{kind,stages:st},"Reordering")){selNode[kind]=j;await load()}},
+ wf_rm:async e=>{const kind=e.dataset.kind,i=+e.dataset.i,wt=W().worktypes.find(x=>x.kind===kind),st=[...wt.stage_defs];if(st.length<=2)return;st.splice(i,1);if(await post("worktype_stages",{kind,stages:st},"Removing stage")){selNode[kind]=Math.max(0,i-1);flash=["good","Stage removed."];await load()}},
+ wf_new_open:()=>{newWfOpen=true;draw()},
+ wf_new_close:()=>{newWfOpen=false;draw()},
+ wf_tpl:e=>{txt["wf-tpl"]=e.dataset.tpl;txt["wf-title"]=e.dataset.title;txt["wf-domain"]=e.dataset.domain;txt["wf-doc"]=e.dataset.doc;draw()},
+ wf_create:async()=>{const b={template:txt["wf-tpl"]||"",title:$("#wf-title").value,domain:$("#wf-domain").value,doc:$("#wf-doc").value};if(await post("worktype_new",b,"Creating workflow")){newWfOpen=false;["wf-tpl","wf-title","wf-domain","wf-doc"].forEach(x=>delete txt[x]);flash=["good","Workflow created."];await load()}},
+ cl_dom:e=>{clDom=e.dataset.d;draw()},
+ cl_sel:e=>{selClient=e.dataset.id;draw()},
+ cl_save:async e=>{const hide={};($("#cv-hide").value||"").split("\n").forEach(ln=>{const i=ln.indexOf("=");if(i>0)hide[ln.slice(0,i).trim()]=ln.slice(i+1).trim()});const tags=($("#cv-tags").value||"").split(",").map(x=>x.trim()).filter(Boolean);if(await post("client_update",{id:e.dataset.id,contact:$("#cv-contact").value,hide,tags},"Saving client")){flash=["good","Client details updated."];await load()}},
+ cl_newtask:e=>{const c=(W().clients_dir||[]).find(x=>x.id===e.dataset.id);if(!c)return;txt["nt-client"]=c.name;txt["nt-contact"]=c.contact||"";txt["nt-private"]=Object.entries(c.hide||{}).filter(([k])=>k!=="[CLIENT]"&&k!=="[CONTACT]").map(([,v])=>v).join("; ");newOpen=true;view="home";draw()},
+ lib_dom:e=>{libDom=e.dataset.d;draw()},
+ pol_tog:async e=>{if(await post("policy_toggle",{kind:e.dataset.kind,policy:e.dataset.p},"Updating link")){flash=["good","Policy link updated."];await load()}},
+ sm_open:e=>{skMetaEdit=e.dataset.id;draw()},
+ sm_cancel:()=>{skMetaEdit=null;draw()},
+ sm_save:async e=>{if(await post("skill_meta",{id:e.dataset.id,description:$("#sm-desc").value},"Saving description")){skMetaEdit=null;flash=["good","Skill description updated."];await load()}},
  reset:async()=>{if(confirm("Put the legal desk back to its start? All work added in the demo is deleted.")){if(await post("reset",{},"Resetting")){k=null;view="home";txt={};flash=["good","The demo is back to its start."];await load()}}}
 };
+async function dropTask(ev,col){ev.preventDefault();ev.currentTarget.classList.remove("over");if(!dragTask)return;const id=dragTask;dragTask=null;if(await post("task_move_col",{id,col},"Moving task")){await load()}}
+document.addEventListener("change",async e=>{if(e.target.dataset.doChange==="reassign"){if(await post("task_reassign",{id:e.target.dataset.id,owner:e.target.value},"Reassigning")){flash=["good","Task reassigned."];await load()}}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(b&&DO[b.dataset.do]){if(b.type!=="checkbox")e.preventDefault();DO[b.dataset.do](b)}});
-document.addEventListener("input",e=>{if(e.target.hasAttribute("data-keep"))txt[e.target.id]=e.target.value;if(e.target.id==="ep"&&editP)editP.text=e.target.value;if(e.target.id==="sk-text"&&skillEd)skillEd.text=e.target.value});
+document.addEventListener("input",e=>{if(e.target.hasAttribute("data-keep"))txt[e.target.id]=e.target.value;if(e.target.id==="ep"&&editP)editP.text=e.target.value;if(e.target.id==="sk-text"&&skillEd)skillEd.text=e.target.value;if(e.target.id==="cl-q"){clQ=e.target.value;draw();$("#cl-q").focus();const v=$("#cl-q").value; $("#cl-q").setSelectionRange(v.length,v.length)}if(e.target.id==="lib-q"){libQ=e.target.value;draw();$("#lib-q").focus();const v=$("#lib-q").value; $("#lib-q").setSelectionRange(v.length,v.length)}});
 document.addEventListener("change",e=>{if(e.target.id==="upload")upload([...e.target.files]);if(e.target.id==="fb-by"){fbBy=e.target.value;draw()}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ask"){e.preventDefault();DO.ask()}});
-$("#who").addEventListener("change",e=>{who=e.target.value;view="home";k=null;flash=null;txt={};skillEd=null;newOpen=false;load()});
+$("#who").addEventListener("change",e=>{who=e.target.value;view=S.people[who]?.role==="lead"?"team":"home";k=null;flash=null;txt={};skillEd=null;newOpen=false;load()});
 load();
 </script>
 </body>

@@ -775,6 +775,178 @@ def show(w, c):
             "policies": [{"id": p, "title": w.s["items"][p]["title"], "text": w.s["items"][p]["text"], "by_code": p in CHECKS, "ticked": bool(c["ticks"].get(p))} for p in policies(w, c)]}
 
 
+def _col_and_blocker(w, c):
+    if c["status"] == "sent":
+        return "done", ""
+    cur = next((s for s in c["stages"] if s["state"] == "todo"), c["stages"][-1])
+    if c.get("review") and c["review"]["status"] == "waiting":
+        return "lead", "Waiting for lead sign-off"
+    if c.get("review") and c["review"]["status"] == "changes":
+        return "draft", "Lead asked for changes"
+    if cur["type"] == "review":
+        return "lead", "Ready for lead review"
+    if cur["type"] == "ask" or (c["facts"] and needed(w, c)):
+        n = len(needed(w, c))
+        return "pushback", f"Missing {n} required answer{'s' if n != 1 else ''}" if n else "Waiting on client reply"
+    if cur["type"] == "notes" and not c["facts"]:
+        return "pushback", "Facts not extracted yet"
+    return "draft", ""
+
+
+def reassign_task(w, who, k, new_owner):
+    with lock:
+        me = data.PEOPLE[who]
+        if me["role"] != "lead":
+            raise PermissionError("Only the team lead can reassign tasks.")
+        c = w.s["clients"].get(k)
+        if not c or data.PEOPLE[c["owner"]]["dept"] != me["dept"]:
+            raise KeyError("Task not found in your team.")
+        if new_owner not in data.PEOPLE or data.PEOPLE[new_owner]["dept"] != me["dept"]:
+            raise ValueError("Choose someone in your team.")
+        c["owner"] = new_owner
+        w.save()
+
+
+def move_task_col(w, who, k, col):
+    with lock:
+        me = data.PEOPLE[who]
+        if me["role"] != "lead":
+            raise PermissionError("Only the team lead can move team cards.")
+        c = w.s["clients"].get(k)
+        if not c or data.PEOPLE[c["owner"]]["dept"] != me["dept"]:
+            raise KeyError("Task not found in your team.")
+        if col == "done":
+            c["status"] = "sent"
+            for s in c["stages"]:
+                if s["state"] == "todo":
+                    s["state"] = "done"
+        else:
+            c["status"] = "open"
+            target = {"pushback": "ask", "draft": "draft", "lead": "review"}.get(col, "draft")
+            seen = False
+            for s in c["stages"]:
+                if s["type"] == target and not seen:
+                    s["state"] = "todo"
+                    seen = True
+                elif not seen:
+                    s["state"] = "done"
+                else:
+                    s["state"] = "todo"
+            if col == "lead" and not any(s["type"] == "review" for s in c["stages"]):
+                c["review"] = {"status": "waiting", "at": desk.now()}
+        w.save()
+
+
+def update_worktype_stages(w, who, kind, stages):
+    with lock:
+        me = data.PEOPLE[who]
+        if me["role"] != "lead":
+            raise PermissionError("Only the team lead can edit workflow stages.")
+        t = w.s["worktypes"].get(kind)
+        if not t or t["team"] != me["dept"]:
+            raise KeyError("Workflow not found in your team.")
+        cleaned = []
+        for s in stages:
+            st = s.get("type", "custom")
+            if st not in fd.STAGE_TYPES:
+                st = "custom"
+            name = str(s.get("name") or fd.STAGE_TYPES[st][0]).strip()[:60]
+            gate = "lead" if s.get("gate") == "lead" or st == "review" else "auto"
+            cleaned.append({"type": st, "name": name, "gate": gate})
+        if len(cleaned) < 2:
+            raise ValueError("A workflow needs at least two stages.")
+        t["stages"] = cleaned
+        w.save()
+
+
+def create_worktype(w, who, b):
+    with lock:
+        me = data.PEOPLE[who]
+        if me["role"] != "lead":
+            raise PermissionError("Only the team lead can create a workflow.")
+        tpl = fd.WORKFLOW_TEMPLATES.get(b.get("template", ""))
+        title = str(b.get("title") or (tpl["title"] if tpl else "")).strip()
+        if not title:
+            raise ValueError("Give the workflow a title.")
+        doc = str(b.get("doc") or (tpl["doc"] if tpl else "Summary")).strip()
+        domain = str(b.get("domain") or (tpl["domain"] if tpl else "Operations")).strip()
+        steps = str(b.get("steps") or (tpl["steps"] if tpl else "Review the input.\nApply team policy.\nDraft the deliverable.")).strip()
+        needed_list = tpl["needed"] if tpl else [("Client", "Who is this for?", "Identifies the requester."),
+                                                  ("Scope", "What is the key scope or amount?", "Required before drafting.")]
+        stages = copy(tpl["stages"]) if tpl else fd._stages("notes", "ask", "draft", "check", "review", "send")
+        kind = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")[:24] or "workflow"
+        base = kind
+        n = 2
+        while kind in w.s["worktypes"]:
+            kind = f"{base}_{n}"
+            n += 1
+        sid = f"S{max([int(k[1:]) for k in w.s['items'] if k.startswith('S') and k[1:].isdigit()] or [10]) + 1}"
+        w.s["items"][sid] = {
+            "id": sid, "type": "skill", "title": title, "description": f"Playbook for {title}.",
+            "scope": "department", "owner": who, "dept": me["dept"], "flow": True, "text": steps,
+            "inputs": [], "uses": [], "based_on": [], "v": 1, "matter": None, "approved_by": who, "checked": {},
+            "contributors": [{"who": who, "what": "Created", "v": 1, "at": desk.now()}],
+            "history": [{"v": 1, "text": steps, "by": who, "at": desk.now()}],
+        }
+        w.s["worktypes"][kind] = {"title": title, "domain": domain, "team": me["dept"], "skill": sid, "policies": [], "doc": doc, "needed": needed_list, "stages": stages, "topics": {}}
+        w.save()
+        return kind
+
+
+def skill_meta(w, who, sid, description, scope="", tags=()):
+    with lock:
+        me = data.PEOPLE[who]
+        if me["role"] != "lead":
+            raise PermissionError("Only the team lead can edit skill details.")
+        sk = w.s["items"].get(sid)
+        if not sk or sk["type"] != "skill" or sk["dept"] != me["dept"]:
+            raise KeyError("Skill not found in your team.")
+        sk["description"] = str(description or "").strip()
+        if scope in ("department", "organisation"):
+            sk["scope"] = scope
+        if isinstance(tags, list):
+            sk["tags"] = [str(t).strip() for t in tags if str(t).strip()][:8]
+        w.save()
+
+
+def policy_toggle(w, who, kind, pid):
+    with lock:
+        me = data.PEOPLE[who]
+        if me["role"] != "lead":
+            raise PermissionError("Only the team lead can link or unlink policies.")
+        t = w.s["worktypes"].get(kind)
+        if not t or t["team"] != me["dept"]:
+            raise KeyError("Workflow not found in your team.")
+        p = w.s["items"].get(pid)
+        if not p or p["type"] != "policy":
+            raise KeyError("Policy not found.")
+        sk = w.s["items"][t["skill"]]
+        if pid in sk["uses"] or pid in t["policies"]:
+            sk["uses"] = [x for x in sk["uses"] if x != pid]
+            t["policies"] = [x for x in t["policies"] if x != pid]
+        else:
+            t["policies"].append(pid)
+        w.save()
+
+
+def client_update(w, who, k, contact=None, hide=None, tags=None):
+    with lock:
+        me = data.PEOPLE[who]
+        c = w.s["clients"].get(k)
+        if not c:
+            raise KeyError("Client record not found.")
+        same_dept = data.PEOPLE[c["owner"]]["dept"] == me["dept"]
+        if c["owner"] != who and not (me["role"] == "lead" and same_dept):
+            raise PermissionError("You cannot edit this client record.")
+        if contact is not None:
+            c["contact"] = str(contact).strip()
+        if isinstance(hide, dict):
+            c["hide"] = {str(lbl).strip(): str(val).strip() for lbl, val in hide.items() if str(lbl).strip() and str(val).strip()}
+        if isinstance(tags, list):
+            c["tags"] = [str(x).strip() for x in tags if str(x).strip()][:8]
+        w.save()
+
+
 def view(w, who):
     with lock:
         items, me = w.s["items"], data.PEOPLE[who]
@@ -799,13 +971,55 @@ def view(w, who):
         for k, t in types.items():
             sk = items[t["skill"]]
             own = next((o for o in items.values() if o["type"] == "override" and o["owner"] == who and o.get("of") == t["skill"]), None)
-            lib.append({"kind": k, "title": t["title"], "doc": t["doc"], "stages": [s["name"] for s in t["stages"]], "needed": [n[0] for n in t["needed"]],
-                        "skill": {"id": sk["id"], "title": sk["title"], "v": sk["v"], "steps": sk["text"].splitlines(), "mine": own and own["text"], "mine_id": own and own["id"],
+            lib.append({"kind": k, "title": t["title"], "domain": t.get("domain", "Legal"), "doc": t["doc"], "stages": [s["name"] for s in t["stages"]],
+                        "stage_defs": [{"type": s["type"], "name": s["name"], "gate": s.get("gate", "lead" if s["type"] == "review" else "auto")} for s in t["stages"]],
+                        "needed": [n[0] for n in t["needed"]],
+                        "skill": {"id": sk["id"], "title": sk["title"], "description": sk.get("description", ""), "scope": sk.get("scope", "department"),
+                                  "owner_name": data.PEOPLE.get(sk.get("owner", ""), {}).get("name", sk.get("owner", "")), "tags": sk.get("tags", []),
+                                  "v": sk["v"], "steps": sk["text"].splitlines(), "mine": own and own["text"], "mine_id": own and own["id"],
                                   "history": [{"v": h["v"], "who": data.PEOPLE[h["who"]]["name"], "what": h["what"], "at": h["at"]} for h in sk["contributors"]][::-1]},
                         "policies": [{"id": p, "title": items[p]["title"], "text": items[p]["text"], "v": items[p]["v"], "by_code": p in CHECKS} for p in dict.fromkeys(sk["uses"] + t["policies"])]})
+        all_policies = []
+        for pid, p in items.items():
+            if p["type"] == "policy" and (p["scope"] == "organisation" or p["dept"] == me["dept"]):
+                used_by = [{"kind": tk, "title": tv["title"]} for tk, tv in types.items() if pid in items[tv["skill"]]["uses"] or pid in tv["policies"]]
+                all_policies.append({"id": pid, "title": p["title"], "text": p["text"], "scope": p["scope"], "v": p["v"],
+                                     "owner_name": data.PEOPLE.get(p.get("owner", ""), {}).get("name", p.get("owner", "")),
+                                     "by_code": pid in CHECKS, "used_by": used_by})
+        clients_dir = []
+        for cid, c in w.s["clients"].items():
+            same_dept = data.PEOPLE[c["owner"]]["dept"] == me["dept"]
+            if c["owner"] == who or (me["role"] == "lead" and same_dept):
+                wt_c = w.s["worktypes"][c["type"]]
+                col, blocker = _col_and_blocker(w, c)
+                clients_dir.append({
+                    "id": cid, "name": c.get("hide", {}).get("[CLIENT]") or c["title"].split(" – ")[0],
+                    "title": c["title"], "contact": c["contact"], "domain": wt_c.get("domain", "Legal"),
+                    "work": wt_c["title"], "type": c["type"], "status": c["status"], "col": col, "blocker": blocker,
+                    "owner": c["owner"], "owner_name": data.PEOPLE[c["owner"]]["name"],
+                    "tags": c.get("tags", []), "hide": c.get("hide", {}),
+                    "files": [f["name"] for f in c.get("files", [])], "notes": c.get("notes", ""), "facts_count": len(c.get("facts", [])),
+                })
+        team_members, team_tasks = [], []
+        if me["role"] == "lead":
+            dept_people = [(pid, p) for pid, p in data.PEOPLE.items() if p["dept"] == me["dept"] and pid != who]
+            dept_clients = [(cid, c) for cid, c in w.s["clients"].items() if data.PEOPLE[c["owner"]]["dept"] == me["dept"]]
+            for cid, c in dept_clients:
+                col, blocker = _col_and_blocker(w, c)
+                wt_c = w.s["worktypes"][c["type"]]
+                cur_s = next((s for s in c["stages"] if s["state"] == "todo"), c["stages"][-1])
+                team_tasks.append({"id": cid, "title": c["title"], "contact": c["contact"], "owner": c["owner"], "owner_name": data.PEOPLE[c["owner"]]["name"],
+                                   "work": wt_c["title"], "domain": wt_c.get("domain", "Legal"), "status": c["status"], "col": col, "stage": cur_s["name"], "blocker": blocker})
+            for pid, p in dept_people:
+                mine_c = [t for t in team_tasks if t["owner"] == pid and t["status"] != "sent"]
+                blk = sum(1 for t in mine_c if t["col"] == "pushback")
+                ov = sum(1 for o in items.values() if o["type"] == "override" and o["owner"] == pid)
+                team_members.append({"id": pid, "name": p["name"], "role": p["role"].title(), "active": len(mine_c), "blocked": blk, "overrides": ov})
         return copy({
             "tasks": {k: show(w, c) for k, c in w.s["clients"].items() if c["owner"] == who},
             "others": sum(c["owner"] != who and data.PEOPLE[c["owner"]]["dept"] == me["dept"] for c in w.s["clients"].values()),
+            "team_members": team_members, "team_tasks": team_tasks, "all_policies": all_policies, "clients_dir": clients_dir,
+            "templates": [{"id": k, "title": v["title"], "domain": v["domain"], "doc": v["doc"]} for k, v in fd.WORKFLOW_TEMPLATES.items()],
             "asking": asking(w, who), "stage_cards": stage_cards(w, who), "approvals": appr[::-1], "reviews": reviews, "is_lead": me["role"] == "lead",
             "lead": ", ".join(desk.lead_names(me["dept"])), "worktypes": lib, "stage_types": {k: {"label": a, "hint": b} for k, (a, b) in fd.STAGE_TYPES.items()}})
 
@@ -837,4 +1051,11 @@ ACTIONS = {
     "task_suggest": lambda w, who, b: suggest(w, who, str(b["key"]), b["text"]),
     "task_suggest_stage": lambda w, who, b: suggest_stage(w, who, str(b["kind"]), str(b["name"])),
     "task_policy": lambda w, who, b: {"id": add_policy(w, who, str(b["kind"]), b["title"], b["text"])},
+    "task_reassign": lambda w, who, b: reassign_task(w, who, str(b["id"]), str(b["owner"])),
+    "task_move_col": lambda w, who, b: move_task_col(w, who, str(b["id"]), str(b["col"])),
+    "worktype_stages": lambda w, who, b: update_worktype_stages(w, who, str(b["kind"]), b["stages"]),
+    "worktype_new": lambda w, who, b: {"kind": create_worktype(w, who, b)},
+    "skill_meta": lambda w, who, b: skill_meta(w, who, str(b["id"]), b.get("description", ""), b.get("scope", ""), b.get("tags")),
+    "policy_toggle": lambda w, who, b: policy_toggle(w, who, str(b["kind"]), str(b["policy"])),
+    "client_update": lambda w, who, b: client_update(w, who, str(b["id"]), b.get("contact"), b.get("hide"), b.get("tags")),
     "review_decide": _decide}

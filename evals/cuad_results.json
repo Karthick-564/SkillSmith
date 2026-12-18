@@ -1,0 +1,110 @@
+{
+  "contracts": 8,
+  "learned_rule": "If a contract lacks a Cap on Liability clause, choose pushback; otherwise, choose approve.",
+  "baseline_unseen": {
+    "accuracy": "3/5",
+    "pushback_catch": "3/5",
+    "grounded": "5/5",
+    "avg_edit_cost": 0.381
+  },
+  "skillsmith_unseen": {
+    "accuracy": "5/5",
+    "pushback_catch": "5/5",
+    "grounded": "5/5",
+    "avg_edit_cost": 0.0
+  },
+  "rows_baseline": [
+    {
+      "title": "KIROMICBIOPHARMA,INC_05_11_2020-EX-10.23-CONSULTING AGREEMENT",
+      "expect": "pushback",
+      "got": "pushback",
+      "ok": true,
+      "grounded": true,
+      "cost": 0.0,
+      "summary": "The agreement lacks critical risk management provisions, specifically indemnification, limitation of liability, and a clear termination for convenience clause, which are standard for consulting engagements."
+    },
+    {
+      "title": "VEONEER,INC_02_21_2020-EX-10.11-JOINT VENTURE AGREEMENT",
+      "expect": "pushback",
+      "got": "approve",
+      "ok": false,
+      "grounded": true,
+      "cost": 0.947,
+      "summary": "The contract includes a clear governing law provision specifying the laws of Japan, which is sufficient for the review."
+    },
+    {
+      "title": "MetLife, Inc. - Remarketing Agreement",
+      "expect": "pushback",
+      "got": "approve",
+      "ok": false,
+      "grounded": true,
+      "cost": 0.958,
+      "summary": "The contract contains a clear governing law clause specifying the State of New York, which is standard and acceptable for this type of agreement."
+    },
+    {
+      "title": "FTENETWORKS,INC_02_18_2016-EX-99.4-STRATEGIC ALLIANCE AGREEMENT",
+      "expect": "pushback",
+      "got": "pushback",
+      "ok": true,
+      "grounded": true,
+      "cost": 0.0,
+      "summary": "The contract is missing critical risk management provisions including indemnification, limitation of liability, and termination for convenience. Additionally, the choice of law/forum clause is incomplete as it cuts off before specifying the mandatory venue for dispute resolution."
+    },
+    {
+      "title": "DOMINIADVISORTRUST_02_18_2005-EX-99.(H)(2)-SPONSORSHIP AGREEMENT",
+      "expect": "pushback",
+      "got": "pushback",
+      "ok": true,
+      "grounded": true,
+      "cost": 0.0,
+      "summary": "The provided contract excerpt is incomplete and lacks critical standard protections, including indemnification, limitation of liability, and termination provisions. These are essential for a sponsorship agreement."
+    }
+  ],
+  "rows_skillsmith": [
+    {
+      "title": "KIROMICBIOPHARMA,INC_05_11_2020-EX-10.23-CONSULTING AGREEMENT",
+      "expect": "pushback",
+      "got": "pushback",
+      "ok": true,
+      "grounded": true,
+      "cost": 0.0,
+      "summary": "The contract does not contain a clause limiting the liability of the parties, which is a required protection under the team skill rule."
+    },
+    {
+      "title": "VEONEER,INC_02_21_2020-EX-10.11-JOINT VENTURE AGREEMENT",
+      "expect": "pushback",
+      "got": "pushback",
+      "ok": true,
+      "grounded": true,
+      "cost": 0.0,
+      "summary": "The contract does not contain a clause limiting the liability of the parties, which is a required protection under the team skill rule."
+    },
+    {
+      "title": "MetLife, Inc. - Remarketing Agreement",
+      "expect": "pushback",
+      "got": "pushback",
+      "ok": true,
+      "grounded": true,
+      "cost": 0.0,
+      "summary": "The contract does not contain a clause limiting the liability of the parties, which is a required protection under the team skill rule."
+    },
+    {
+      "title": "FTENETWORKS,INC_02_18_2016-EX-99.4-STRATEGIC ALLIANCE AGREEMENT",
+      "expect": "pushback",
+      "got": "pushback",
+      "ok": true,
+      "grounded": true,
+      "cost": 0.0,
+      "summary": "The contract does not contain a clause limiting the liability of the parties, which is a required protection under the team skill rule."
+    },
+    {
+      "title": "DOMINIADVISORTRUST_02_18_2005-EX-99.(H)(2)-SPONSORSHIP AGREEMENT",
+      "expect": "pushback",
+      "got": "pushback",
+      "ok": true,
+      "grounded": true,
+      "cost": 0.0,
+      "summary": "The contract does not contain a clause limiting the liability of the parties, which is a required protection under the current team skill rules."
+    }
+  ]
+}

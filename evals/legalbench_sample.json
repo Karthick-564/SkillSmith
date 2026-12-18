@@ -1,0 +1,86 @@
+[
+  {
+    "id": 0,
+    "document": "54c808c1b20e4490b1300ad2ce3b9649.pdf",
+    "text": "The Receiving Party shall notify the Disclosing Party immediately if it becomes aware that Confidential Information has been disclosed to or is in the possession of any person who is not authorized by the NDA to receive Confidential Information. ",
+    "answer": "Yes",
+    "expect": "approve"
+  },
+  {
+    "id": 71,
+    "document": "ConfidNonDisclosureAgree.pdf",
+    "text": "All information provided by the Disclosing Party shall remain the property of the Disclosing Party.  Neither party does, by virtue of disclosure of the Confidential Information, grant, either expressly or by implication, estoppels or otherwise, any right or license to any patent, trade secret, invention, trademark, copyright, or other intellectual property right. ",
+    "answer": "No",
+    "expect": "pushback"
+  },
+  {
+    "id": 1,
+    "document": "59b1148ff6952b0001bdbedc_20170907_non%20disclosure%20agreement_expert.pdf",
+    "text": "5.2. The obligations in Clause 5.1 shall not apply for Confidential Information that: 5.2.4. is required to be disclosed by law, regulation or any competent governmental, judicial or regulatory authority, or by a recognized stock exchange, or in response to a request from a regulatory body with a supervisory role over Recipient or any of its Affiliates, in which case Recipient will (or, if Recipient's Representative is subject to the disclosure obligation, Recipient will procure that such Representative will), in each case to the extent permitted by law, regulation or the relevant authority: a) inform  Discloser of the circumstances of the disclosure and the information that will be disclosed as soon as reasonably practicable; ",
+    "answer": "Yes",
+    "expect": "approve"
+  },
+  {
+    "id": 72,
+    "document": "NDAMutualTemplateClientFill.pdf",
+    "text": "All disclosures of Confidential Information (whether written or oral) by Party One and Party Two shall  (b) be disclosed only to employees of Party Two who have executed written confidentiality agreements with the employer; and  ",
+    "answer": "No",
+    "expect": "pushback"
+  },
+  {
+    "id": 2,
+    "document": "AGProjects-NDA.pdf",
+    "text": "In the event that the RECEIVING PARTY is requested or required (by oral questions, interrogatories, requests for information or documents in legal proceedings, subpoena, civil investigative demand or other similar process) to disclose any of the CONFIDENTIAL INFORMATION, the RECEIVING PARTY shall provide the DISCLOSING PARTY with prompt written notice of any such request or requirement so that the DISCLOSING PARTY may seek a protective order or other appropriate remedy or waive compliance with the provisions of this Agreement.  ",
+    "answer": "Yes",
+    "expect": "approve"
+  },
+  {
+    "id": 73,
+    "document": "ADVANIDE-NON-DISCLOSURE-AGREEMENT.pdf",
+    "text": "The Information, relating to the other party, shall remain the property of such other party (as Disclosing Party) and its disclosure shall not confer on the other party (as Receiving Party) any rights.  ",
+    "answer": "No",
+    "expect": "pushback"
+  },
+  {
+    "id": 3,
+    "document": "AfriGIS_Client-NDA_Template_2019.pdf",
+    "text": "The obligations of the Receiving Party pursuant to the provisions of this Agreement shall not apply to any Confidential Information that \u2013 8.4 is disclosed by the Receiving Party to satisfy an order of a court of competent jurisdiction or to comply with the provisions of any law or regulation in force from time to time; provided that in these circumstances, the Receiving Party shall advise the Disclosing Party to take whatever steps it deems necessary to protect its interests in this regard and provided further that the Receiving Party will disclose only that portion of the information which it is legally required to disclose and the Receiving Party will use its reasonable endeavours to protect the confidentiality of such information to the greatest extent possible in the circumstances; ",
+    "answer": "Yes",
+    "expect": "approve"
+  },
+  {
+    "id": 74,
+    "document": "eHandshake_Non_Disclosure_Agreement.pdf",
+    "text": "3. Information does not include, however, information which  (c) is independently developed by the Receiving Party; or  ",
+    "answer": "No",
+    "expect": "pushback"
+  },
+  {
+    "id": 4,
+    "document": "Aspiegel_NDA_template.pdf",
+    "text": "The Recipient Party may disclose Confidential Information to the extent required: (a) by any order of any court of competent jurisdiction or any competent judicial, governmental, regulatory or supervisory body; (b) by the rules of any listing authority, stock exchange or any regulatory or supervisory body with which the Recipient Party is bound to comply; or (c) by applicable laws or regulations, provided that before it discloses any Confidential Information the Recipient Party will, to the extent permitted by applicable law and regulation, inform the Disclosing Party of the full circumstances and the information required to be disclosed, consult with the Disclosing Party as to possible steps to avoid or limit disclosure, take such of those steps as the Disclosing Party may reasonably require and, where the disclosure is to be by way of a public announcement, make reasonable efforts to agree the wording of the announcement with the Disclosing Party in advance. ",
+    "answer": "Yes",
+    "expect": "approve"
+  },
+  {
+    "id": 75,
+    "document": "AGProjects-NDA.pdf",
+    "text": "Contemplate one or more meetings and various communications that will involve the disclosure by one of the parties [DISCLOSING PARTY] to the other party [RECEIVING PARTY] of technical, business, marketing, planning, pricing and other information and data, in written, oral, electronic, magnetic, photographic and/or other forms, including information and data regarding Internet-based transport solutions  (Collectively CONFIDENTIAL INFORMATION). ",
+    "answer": "No",
+    "expect": "pushback"
+  },
+  {
+    "id": 5,
+    "document": "Attachment B - Intent to Propose and Non-Disclosure Agreement.pdf",
+    "text": "Recipient shall promptly notify State if it receives a subpoena or other legal process seeking the disclosure of Confidential Information.  ",
+    "answer": "Yes",
+    "expect": "approve"
+  },
+  {
+    "id": 76,
+    "document": "1335239_0001019687-14-003760_epazz_ex1034.htm",
+    "text": "c. Seller, Key Personnel and Shareholder covenant and agree that each shall not for a period of one (1) year, communicate or divulge to, or use for the benefit of itself or any other person, firm, association or corporation, any information in any way relating to the Proprietary Property, in competition with the business of the Company. ",
+    "answer": "No",
+    "expect": "pushback"
+  }
+]

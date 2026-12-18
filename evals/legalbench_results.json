@@ -1,0 +1,17 @@
+{
+  "total": 12,
+  "unseen": 9,
+  "learned_rule": "If a compelled disclosure clause lacks a requirement for the Receiving Party to provide prompt written notice to the Disclosing Party, you must push back to ensure the Disclosing Party can seek protective measures.",
+  "baseline_unseen": {
+    "accuracy": "6/9",
+    "pushback_catch": "4/5",
+    "grounded": "9/9",
+    "avg_edit_cost": 0.317
+  },
+  "skillsmith_unseen": {
+    "accuracy": "7/9",
+    "pushback_catch": "4/5",
+    "grounded": "9/9",
+    "avg_edit_cost": 0.205
+  }
+}

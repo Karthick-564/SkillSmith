@@ -274,6 +274,48 @@ class FlowTest(unittest.TestCase):
             self.assertNotIn("K9", w3.s["clients"])
             self.assertIn("update", w3.s["worktypes"])
 
+    def test_T22_team_board_and_reassign_only_lead(self):
+        v_lead = desk.view(self.w, "nandini")["work"]
+        self.assertTrue(any(m["id"] == "ira" for m in v_lead["team_members"]))
+        self.assertTrue(any(t["id"] == "K1" for t in v_lead["team_tasks"]))
+        self.assertEqual(desk.view(self.w, "ira")["work"]["team_tasks"], [])
+        self.assertEqual(self.code("task_reassign", "ira", id="K1", owner="joseph"), 403)
+        self.assertEqual(self.code("task_reassign", "nandini", id="K1", owner="joseph"), 200)
+        self.assertEqual(self.w.s["clients"]["K1"]["owner"], "joseph")
+        self.assertEqual(self.code("task_move_col", "nandini", id="K1", col="lead"), 200)
+        self.assertEqual(desk.view(self.w, "nandini")["work"]["team_tasks"][0]["col"] in ("pushback", "draft", "lead", "done"), True)
+
+    def test_T23_workflow_stage_builder_and_new_worktype(self):
+        self.assertEqual(self.code("worktype_stages", "ira", kind="lease", stages=[{"type": "notes", "name": "Notes"}, {"type": "send", "name": "Send"}]), 403)
+        self.assertEqual(self.code("worktype_stages", "nandini", kind="lease", stages=[{"type": "notes", "name": "Notes", "gate": "auto"}, {"type": "review", "name": "Partner Gate", "gate": "lead"}, {"type": "send", "name": "Send", "gate": "auto"}]), 200)
+        self.assertEqual(len(self.w.s["worktypes"]["lease"]["stages"]), 3)
+        self.assertEqual(self.code("worktype_new", "ira", template="ops_onboarding"), 403)
+        code, body = desk.act(self.w, "worktype_new", {"who": "nandini", "template": "ops_onboarding", "title": "Vendor Onboarding"})
+        self.assertEqual(code, 200)
+        self.assertIn(body["kind"], self.w.s["worktypes"])
+        self.assertEqual(self.w.s["worktypes"][body["kind"]]["domain"], "HR / Ops")
+
+    def test_T24_clients_directory_and_vault_update(self):
+        v_ira = desk.view(self.w, "ira")["work"]
+        self.assertTrue(any(c["id"] == "K1" for c in v_ira["clients_dir"]))
+        self.assertFalse(any(c["id"] == "K5" for c in v_ira["clients_dir"]))
+        self.assertEqual(self.code("client_update", "farid", id="K1", contact="X"), 403)
+        self.assertEqual(self.code("client_update", "ira", id="K1", contact="Maya C.", tags=["retail", "urgent"], hide={"[CLIENT]": "Bluebird Café Ltd", "[LANDLORD]": "Kestrel Properties"}), 200)
+        c1 = next(c for c in desk.view(self.w, "ira")["work"]["clients_dir"] if c["id"] == "K1")
+        self.assertEqual((c1["contact"], c1["tags"]), ("Maya C.", ["retail", "urgent"]))
+
+    def test_T25_skill_meta_and_policy_toggle(self):
+        v = desk.view(self.w, "nandini")["work"]
+        self.assertTrue(v["worktypes"][0]["skill"]["description"])
+        self.assertTrue(any(p["id"] == "P7" for p in v["all_policies"]))
+        self.assertEqual(self.code("skill_meta", "ira", id="S5", description="x"), 403)
+        self.assertEqual(self.code("skill_meta", "nandini", id="S5", description="Updated lease summary rule."), 200)
+        self.assertEqual(desk.view(self.w, "nandini")["work"]["worktypes"][0]["skill"]["description"], "Updated lease summary rule.")
+        self.assertEqual(self.code("policy_toggle", "ira", kind="lease", policy="P1"), 403)
+        self.assertEqual(self.code("policy_toggle", "nandini", kind="lease", policy="P1"), 200)
+        p1 = next(p for p in desk.view(self.w, "nandini")["work"]["all_policies"] if p["id"] == "P1")
+        self.assertTrue(any(u["kind"] == "lease" for u in p1["used_by"]))
+
 
 if __name__ == "__main__":
     unittest.main()
