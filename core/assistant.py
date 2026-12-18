@@ -127,6 +127,19 @@ def counts(w, recs, used):
     return {"in": len(used), "out": len(recs) - len(used), "closed": len(w.s["clients"]) + len(w.s["items"]) - len(recs)}
 
 
+ROLE = {"lawyer": "a lawyer", "lead": "the team lead", "analyst": "an analyst", "admin": "the firm's admin"}
+
+
+def me(w, who):
+    """Who this person is on the desk, in one or two sentences."""
+    p = data.PEOPLE[who]
+    team = "every team" if p["role"] == "admin" else f"the {data.TEAMS[p['dept']]}"
+    op = sum(c["owner"] == who and c["status"] != "sent" for c in w.s["clients"].values())
+    does = ("You look after the skills, policies and workflows of every team, and open no client folder." if p["role"] == "admin" else
+            "You decide on your team's skills, policies and workflows, and review their drafts." if p["role"] == "lead" else "")
+    return f"You are {p['name']}, {ROLE.get(p['role'], p['role'])} in {team}. You have {many(op, 'open task')} and may open {many(len(storage.records(w, who)), 'record')}. {does}".strip()
+
+
 def records(w, who, keep, about):
     """The RECORDS block: only the records in keep, so other clients and other people's work never reach the AI."""
     out = []
@@ -170,6 +183,8 @@ def by_code(w, who, text, about, recs):
     t = text.lower()
     rec = {r["id"]: r for r in recs}
     mine = {k: c for k, c in w.s["clients"].items() if c["owner"] == who and k in rec}
+    if re.search(r"\bwho am i\b|\bwhat is my (name|role|team|job)\b|\b(my|about my) (details|profile|account)\b|\babout me\b", t):
+        return me(w, who), [k for k, c in mine.items() if c["status"] != "sent"][:6], None
     if re.match(r"\s*(start|create|begin|add|make)\b.*\b(task|matter|case)\b|\s*new (task|matter|case)\b", t):
         if data.PEOPLE[who]["role"] == "admin":
             return "The people in the teams start tasks. You look after their skills and policies.", [], None
@@ -245,7 +260,7 @@ def chat(w, who, text, about=None, scope="auto"):
         seen = {"scope": scope, **counts(w, recs, used)}
         ns = names(w, who)
         earlier = "\n".join(f"{'Person' if m['by'] == 'you' else 'Assistant'}: {m['text']}" for m in past) or "none"
-        prompt = mask(f"RECORDS\n{records(w, who, {r['id'] for r in used}, about) or 'none'}\n\nEARLIER MESSAGES\n{earlier}\n\n<message>\n{text}\n</message>", ns)
+        prompt = mask(f"THE PERSON ASKING\n{me(w, who)}\n\nRECORDS\n{records(w, who, {r['id'] for r in used}, about) or 'none'}\n\nEARLIER MESSAGES\n{earlier}\n\n<message>\n{text}\n</message>", ns)
     schema = {"type": "object", "required": ["reply", "sources", "action", "target", "text"], "properties": {
         "reply": {"type": "string"}, "sources": {"type": "array", "items": {"type": "string"}},
         "action": {"type": "string", "enum": ["none", "find_facts", "write_draft", "ask_review", "change_draft", "change_skill", "open"]}, "target": {"type": "string"}, "text": {"type": "string"}}}

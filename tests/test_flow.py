@@ -359,6 +359,8 @@ class AssistantTest(unittest.TestCase):
         self.assertIn("Nandini", self.say("Who can open Bluebird?")["text"])
         self.assertEqual(self.say("Which policies apply to the shop lease summary?")["cards"], ["P7", "P8", "S5"])
         self.assertEqual(self.say("Start a task for Corner Shop")["act"]["text"], "Corner Shop")
+        self.assertIn("You are Ira, a lawyer in the Property team", self.say("who am i")["text"])
+        self.assertIn("team lead", self.say("Who am I?", who="nandini")["text"])
         self.assertEqual(self.sent, [])
 
     def test_private_names_never_reach_the_ai(self):
