@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkillSmith – a legal desk where the AI only sees what you may open</title>
-<meta name="description" content="Ask about a client, a rule or a draft. SkillSmith answers from the records you may open, shows what the AI sees, drafts with a source beside every paragraph, and turns the team's repeated fixes into a better skill after the lead approves.">
-<meta property="og:title" content="SkillSmith – a legal desk where the AI only sees what you may open">
-<meta property="og:description" content="An assistant scoped to one task, your own work, or everything you may open. Every answer says how many records it used and how many it left out.">
+<title>SkillSmith – the lead sets how the team works, the AI follows it</title>
+<meta name="description" content="Team leads build the workflows, skills and policies. Lawyers open a task and the AI drafts from exactly those, with a source beside every paragraph. Repeated fixes become a better skill after the lead approves.">
+<meta property="og:title" content="SkillSmith – the lead sets how the team works, the AI follows it">
+<meta property="og:description" content="Leads set the workflows, skills and policies. Lawyers use them, and the AI drafts from exactly those.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="/img/ask.png">
+<meta property="og:image" content="/img/lead-workflow.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E5A48' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/%3E%3Cpath d='M14 3v6h6'/%3E%3Cpath d='M8 13h8M8 17h5'/%3E%3C/svg%3E">
 <style>
@@ -63,6 +63,11 @@ header .btn{min-height:40px;padding:0 16px;font-size:15px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:40px 0 0;padding:0;list-style:none}
 .facts li{border-top:2px solid var(--green);padding-top:16px;font-size:15px;color:var(--mut)}
 .facts b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+.role{background:#fff;border:1px solid var(--line);border-radius:10px;padding:28px}
+.role .pill{background:var(--green);color:#fff}.role+.role .pill{background:#fff;color:var(--green)}
+.role ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:r}.role li{counter-increment:r;display:grid;grid-template-columns:32px 1fr;padding:14px 0;border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
+.role li::before{content:counter(r);font-weight:700;color:var(--green);grid-row:span 2}.role li b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink)}
 /* features */
 .feat{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px;align-items:center;padding-top:72px}
 .feat.flip{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}.feat.flip .txt{order:2}
@@ -100,7 +105,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-bet
  h1{font-size:38px}h2{font-size:30px}.lead{font-size:18px}
  section.wrap{padding-top:80px}.feat{padding-top:56px}
  .problem,.feat,.feat.flip{grid-template-columns:1fr;gap:28px}.feat.flip .txt{order:0}
- .scopes,.facts{grid-template-columns:1fr}.lanes{grid-template-columns:1fr 1fr}
+ .scopes,.facts,.roles{grid-template-columns:1fr}.lanes{grid-template-columns:1fr 1fr}
  nav{display:none}header .btn{margin-left:auto}
  .proof td:nth-child(2),.proof td:nth-child(3){white-space:normal;font-size:18px}
 }
@@ -110,36 +115,82 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-bet
 <body>
 <header><div class="wrap">
  <a class="brand" href="/" aria-label="SkillSmith, home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E5A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>SkillSmith</a>
- <nav aria-label="On this page"><a href="#ask">Ask</a><a href="#storage">Storage</a><a href="#workflows">Workflows</a><a href="#proof">Results</a><a href="#faq">Questions</a></nav>
+ <nav aria-label="On this page"><a href="#how">How it works</a><a href="#lead">Team lead</a><a href="#team">Lawyers</a><a href="#ask">Ask</a><a href="#proof">Results</a><a href="#faq">Questions</a></nav>
  <a class="btn" href="/legal">Open the demo</a>
 </div></header>
 
 <main>
 <div class="wrap hero">
  <p class="kicker">A work desk for law firms and other knowledge teams</p>
- <h1>Ask about any client, rule or draft. The AI sees only what you may open.</h1>
- <p class="lead">SkillSmith answers from your firm's records and shows which ones it used. It writes first drafts with a source beside every paragraph, checks them against the firm's policies, and turns the team's repeated fixes into a better skill after the lead approves.</p>
+ <h1>The lead sets how the team works. Everyone then works that way.</h1>
+ <p class="lead">A team lead builds the workflows, writes the skills and ties the firm's policies to each kind of work. A lawyer opens a task, and the AI drafts from exactly those, with a source beside every paragraph. When the team keeps making the same fix, the lead approves a better skill.</p>
  <div class="ctas"><a class="btn" href="/legal">Open the legal desk</a></div>
  <figure>
-  <img class="shot" src="/img/ask.png" width="1440" height="900" alt="The legal desk with the Bluebird Café task open. Beside it the assistant answers “2 policies apply to shop lease summary” and shows the Deposit rule, the Insurance rule and the skill it used, with a badge: 24 records included, 10 excluded. Under it, three choices: This task, Only my work, All I may open." fetchpriority="high">
-  <figcaption class="cap">The demo as it runs today: a fictional firm, Tamarind Law, and its lawyer Ira. Every answer says where it looked. These two were answered by the app itself, without the AI.</figcaption>
+  <img class="shot" src="/img/lead-workflow.png" width="2420" height="1680" alt="Nandini, the team lead, on the Workflows page. The shop lease summary workflow runs from Notes and files, to Ask the client, Draft, Check the policies, Feedback and Send, in rows for You, AI, App and Client. The step Check the policies is open with Rename, Earlier, Later, Remove and Add a step after it. Beside it: What this work follows, the skill Shop lease summary and two policies, the Deposit rule and the Insurance rule." fetchpriority="high">
+  <figcaption class="cap">The demo as it runs today. Nandini leads the property team of a fictional firm, Tamarind Law. She changes a step here; new tasks start with the new steps.</figcaption>
  </figure>
 </div>
 
 <section class="wrap" aria-labelledby="problem-h">
  <div class="problem">
-  <div><p class="kicker">The problem</p><h2 id="problem-h">AI at a law firm has two problems: it forgets, and it sees too much.</h2></div>
+  <div><p class="kicker">The problem</p><h2 id="problem-h">Every lawyer works their own way, and the AI copies none of them.</h2></div>
   <ol>
+   <li>The team's way of working lives in people's heads, so every draft looks different.</li>
    <li>People fix the same things in every draft. The AI never learns from those fixes.</li>
-   <li>Nobody can see where a sentence came from, so every word is checked from scratch.</li>
    <li>A chat that can read everything can leak one client's file into another client's answer.</li>
   </ol>
  </div>
 </section>
 
+<section class="wrap" id="how" aria-labelledby="how-h">
+ <p class="kicker">How it works</p>
+ <h2 id="how-h">Two roles, one loop.</h2>
+ <div class="roles">
+  <div class="role"><span class="pill">The team lead sets it up</span><ol>
+   <li><b>Builds the workflow</b>The steps of one kind of work, and who acts at each one: you, the AI, the app, the client or the lead.</li>
+   <li><b>Writes the skill</b>How the team does that work, step by step, in plain words.</li>
+   <li><b>Ties the policies</b>The rules that must be followed, such as “a deposit is never less than two months' rent”.</li></ol></div>
+  <div class="role"><span class="pill">The lawyers use it</span><ol>
+   <li><b>Open a task</b>It starts with the lead's steps, skill and policies. Nobody sets them up again.</li>
+   <li><b>Get a draft with sources</b>The AI writes from the client's file, the skill and the policies, and shows which one each paragraph used.</li>
+   <li><b>Fix and send</b>The app checks the policies. A fix can stay personal, or go to the lead as a better skill.</li></ol></div>
+ </div>
+</section>
+
+<section class="wrap" id="lead" aria-labelledby="lead-h">
+ <p class="kicker">For the team lead</p>
+ <h2 id="lead-h">Set it up once. The whole team gets it.</h2>
+ <div class="feat">
+  <div class="txt"><span class="tag" style="color:var(--pol)">Skills and policies</span><h3>Tie a policy to a kind of work with one press.</h3>
+   <p>Every policy is a row, every workflow a column. Press a knot to tie them; the next drafts of that work follow it. <b>Add a policy</b> and <b>Add a skill</b> are for the lead only, and the server refuses anyone else.</p>
+   <p class="mut small">Some policies the app checks itself, such as the deposit. The rest a person ticks.</p></div>
+  <img class="shot" src="/img/lead-rules.png" width="2350" height="1240" alt="The Rules page for Nandini, with Add a policy and Add a skill buttons. A table ties policies to three workflows: the Deposit rule and the Insurance rule to Shop lease summary, the Liability cap rule to Vendor NDA and risk review, KYC and retainer cap to Client retainer and credit check." loading="lazy">
+ </div>
+ <div class="feat flip">
+  <div class="txt"><span class="tag" style="color:var(--green)">The team</span><h3>See where every task stands.</h3>
+   <p>The lead sees each person's open tasks and the step they are at, can hand a task to somebody else, and gets the drafts that need a review.</p></div>
+  <img class="shot" src="/img/lead-team.png" width="2380" height="1000" alt="The Property team page: Ira has 3 open tasks, Bluebird Café at the draft, Riverside Books and Harbour Studio at notes and files. Joseph has 1, Redwood AI. Each card has a Done by list to hand the task to somebody else." loading="lazy">
+ </div>
+</section>
+
+<section class="wrap" id="team" aria-labelledby="team-h">
+ <p class="kicker">For the lawyers</p>
+ <h2 id="team-h">Open a task. The lead's work is already in it.</h2>
+ <div class="feat">
+  <div class="txt"><span class="tag" style="color:var(--cl)">One task</span><h3>The draft comes from three things, and says so.</h3>
+   <p>Ira opens Bluebird Café. The facts from the client's file, the team's skill and the two policies the lead tied to this work are already there. She presses <b>Write the draft</b>; each paragraph then shows which of them it used.</p></div>
+  <img class="shot" src="/img/use-draft.png" width="2400" height="1060" alt="Ira's Bluebird Café task at the Draft step. No draft yet: the AI will write it from 14 facts from the client file, the skill Shop lease summary, the Deposit rule and the Insurance rule. A button: Write the draft." loading="lazy">
+ </div>
+ <ul class="facts">
+  <li><b>A fact must be in its line</b>The AI lists each fact with the line it came from. The app reads that line and drops any fact it doesn't find there.</li>
+  <li><b>A policy can't be broken</b>If the client asks for a one-month deposit, the app sees it breaks the deposit policy and won't let it be accepted as asked.</li>
+  <li><b>Fixes make the skill better</b>A changed skill step can be kept for yourself, or suggested to the lead. When 3 clients' accepted changes point at the same step, the lead gets a suggestion. A team's skill never changes without the lead.</li>
+ </ul>
+</section>
+
 <section class="wrap" id="ask" aria-labelledby="ask-h">
  <p class="kicker">Ask</p>
- <h2 id="ask-h">You choose what the AI may look at.</h2>
+ <h2 id="ask-h">Ask the desk. You choose what the AI may look at.</h2>
  <p class="intro">Above every question there are three choices. The server, not the page, decides what is sent, and it never goes past what this person may open.</p>
  <ul class="scopes">
   <li><span class="pill">This task</span><b>One client, nothing else</b><span>That client's folder, its skill and its policies. Never another client's folder, not even your own.</span></li>
@@ -148,6 +199,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-bet
  </ul>
  <div class="badge" aria-label="An example badge from the demo"><span class="in">4 records included</span><span>30 excluded: 20 outside “This task”, 10 of other people and teams</span></div>
  <p class="cap">Under every answer. Real numbers for Ira asking about Bluebird Café.</p>
+ <div class="wide"><img class="shot" src="/img/ask.png" width="1440" height="900" alt="Ira's Bluebird Café task with the assistant beside it. It answers “2 policies apply to shop lease summary” and shows the Deposit rule, the Insurance rule and the skill it used, with a badge: 24 records included, 10 excluded. Under it, three choices: This task, Only my work, All I may open." loading="lazy"></div>
+ <p class="cap">The assistant stays beside every page. These answers came from the app itself, without the AI.</p>
  <ul class="facts">
   <li><b>Plain questions need no AI</b>“What is waiting for me?”, “Who can open Bluebird?” and “Which policies apply?” are answered by code from the records.</li>
   <li><b>Names stay on the desk</b>Before a question goes to the AI, client names, contacts and addresses are replaced by labels like [K1 CLIENT], and put back in the answer.</li>
@@ -168,21 +221,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-bet
    <p>The same records, sorted by who may open them. A client folder is open to its lawyer and the team lead only. Records of other teams are counted, never shown.</p></div>
   <img class="shot" src="/img/storage-access.png" width="2400" height="1100" alt="Storage sorted by who can open it, in three columns: Only a few people, 7 records, such as the client folders; The team, 13 records, such as the Deposit rule; The whole firm, 4 records, such as Reply date." loading="lazy">
  </div>
-</section>
-
-<section class="wrap" id="workflows" aria-labelledby="flow-h">
- <p class="kicker">Workflows</p>
- <h2 id="flow-h">Each kind of work, laid out by who acts.</h2>
- <p class="intro">One row for each actor, so you see at a glance which steps are yours, which the AI does, which the app checks and where the client or the lead comes in. Running tasks sit on the step they are at.</p>
- <div class="wide"><img class="shot" src="/img/workflows.png" width="2380" height="820" alt="The shop lease summary workflow in rows by who acts. You: Notes and files, with Bluebird Café and Riverside Books on it, then Send. AI: Draft. App: Check the policies. Client: Ask the client, and Feedback." loading="lazy"></div>
- <ul class="lanes">
-  <li><b>You</b>Add the notes and files. Send. Nothing is sent by itself.</li>
-  <li><b>AI</b>Lists the facts with their line and writes the draft from the facts, the skill and the policies.</li>
-  <li><b>App</b>Drops any fact its line doesn't say, and blocks a change that breaks a policy.</li>
-  <li><b>Client</b>Answers what is missing and asks for changes. Each change is accepted or refused.</li>
-  <li><b>Team lead</b>Reviews when the work needs it, and approves any change to the team's skill.</li>
- </ul>
- <p class="cap">The lead can add, move or remove steps for a kind of work. A lawyer can add a step to one task only.</p>
 </section>
 
 <section class="wrap proof" id="proof" aria-labelledby="proof-h">
@@ -213,8 +251,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-bet
 
 <section class="final" aria-labelledby="final-h">
  <div class="wrap">
-  <h2 id="final-h">Sit at Ira's desk for a few minutes.</h2>
-  <p>Ask what is waiting, switch the assistant to “This task”, open Storage and see what the AI sees, then take the Bluebird Café lease summary from notes to sent.</p>
+  <h2 id="final-h">Be the lead, then be the lawyer.</h2>
+  <p>Choose Nandini and tie a policy to the shop lease workflow. Then choose Ira, open Bluebird Café and see the draft follow it. The demo switch “You are” changes who you are.</p>
   <div class="ctas"><a class="btn" href="/legal">Open the legal desk demo</a></div>
  </div>
 </section>
