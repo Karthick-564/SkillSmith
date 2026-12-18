@@ -78,6 +78,8 @@ The main app. The assistant is the first page and stays beside every other page.
 
 **How the assistant works** (`core/assistant.py`): plain questions ("what is waiting", "who can open", "which policies apply") are answered by code. Other questions go to the AI with private names replaced by labels. The AI can only propose one of six actions, and nothing changes until a person presses the button. Without the AI it searches the records. `core/storage.py` builds the storage page from the same access rules.
 
+**What the AI may look at** (three choices above every question): *This task* sends only that client folder with its skill and policies, never another client. *Only my work* sends only your own tasks, documents, notes and versions of a skill. *All I may open* sends the records closest to the question, from what you may open. The server enforces it, and every answer shows how many records were included and how many were left out.
+
 The private names are the ones written in each client folder. A name that is not listed there is not hidden, so check *What the AI sees* first. There is no sign-in yet: *You are* is a demo switch, not security. The app never sends anything to a client itself.
 
 **Fonts:** Schibsted Grotesk, served from `web/legal/fonts/`, and STIX Two Text, both under the SIL Open Font License.

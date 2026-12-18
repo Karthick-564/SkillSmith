@@ -186,3 +186,7 @@ del{background:#FBDDE1;color:#8E1527}ins{background:#CFEBDD;color:#0A4638;text-d
  #main{grid-row:2}.places{grid-row:3;display:flex;background:var(--paper);border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}.place{flex:1 1 0;min-width:0;min-height:50px;font-size:.6875rem;gap:2px;padding:5px 0}.place .count{right:calc(50% - 24px)}
  #open{bottom:74px;right:14px}.page{padding:18px 16px 90px}.askmain{padding:18px 16px 0}.askside{padding:22px 16px 30px}h1{font-size:1.5rem}.hello h1{font-size:1.75rem}.panel{padding:16px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* what the AI may look at: pills above the question, a badge under each answer */
+.scopes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.scopes button{min-height:32px;padding:4px 12px;border:1px solid var(--edge);border-radius:999px;background:var(--paper);font-weight:600;font-size:.8125rem;color:var(--soft)}.scopes button:hover:not(:disabled){background:var(--ground)}.scopes button[aria-pressed=true]{background:var(--baize);border-color:var(--baize);color:#fff}.scopes button:disabled{opacity:.45;cursor:not-allowed}
+.seen{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:.8125rem}.seen span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line)}.seen .in{background:var(--skillbg);border-color:transparent;font-weight:600}.seen .out{color:var(--soft)}

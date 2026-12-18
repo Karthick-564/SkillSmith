@@ -847,4 +847,4 @@ def act(w, name, b):
 
 from . import assistant, flow, storage  # noqa: E402  these use this module, so they are imported last
 ACTIONS |= flow.ACTIONS
-ACTIONS |= {"ask": lambda w, who, b: {"reply": assistant.chat(w, who, b["text"], b.get("about"))}, "ask_done": lambda w, who, b: assistant.carried(w, who), "ask_clear": lambda w, who, b: assistant.clear(w, who)}
+ACTIONS |= {"ask": lambda w, who, b: {"reply": assistant.chat(w, who, b["text"], b.get("about"), str(b.get("scope") or "auto"))}, "ask_done": lambda w, who, b: assistant.carried(w, who), "ask_clear": lambda w, who, b: assistant.clear(w, who)}

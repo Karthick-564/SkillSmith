@@ -3,36 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkillSmith – the AI drafts, your team corrects it, the skill gets better</title>
-<meta name="description" content="SkillSmith writes client documents from meeting notes, the team's skill and the firm's policies, shows where every paragraph came from, and turns changes that keep coming back into a better skill after the team lead approves.">
-<meta property="og:title" content="SkillSmith – the AI drafts, your team corrects it, the skill gets better">
-<meta property="og:description" content="Client documents with a source beside every paragraph. Repeated corrections become a better skill, after the lead approves.">
+<title>SkillSmith – a legal desk where the AI only sees what you may open</title>
+<meta name="description" content="Ask about a client, a rule or a draft. SkillSmith answers from the records you may open, shows what the AI sees, drafts with a source beside every paragraph, and turns the team's repeated fixes into a better skill after the lead approves.">
+<meta property="og:title" content="SkillSmith – a legal desk where the AI only sees what you may open">
+<meta property="og:description" content="An assistant scoped to one task, your own work, or everything you may open. Every answer says how many records it used and how many it left out.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="/img/draft.png">
+<meta property="og:image" content="/img/ask.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F3A5F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/%3E%3Cpath d='M14 3v6h6'/%3E%3Cpath d='M8 13h8M8 17h5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E5A48' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/%3E%3Cpath d='M14 3v6h6'/%3E%3Cpath d='M8 13h8M8 17h5'/%3E%3C/svg%3E">
 <style>
-:root{--ink:#1C1F23;--mut:#5B616B;--paper:#F7F6F2;--line:#E4E2DC;--navy:#1F3A5F;--pol:#1D4ED8;--sk:#B45309;--fil:#4B5563;--fb:#6D28D9;
- --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--shot:0 1px 2px rgba(0,0,0,.05),0 12px 32px rgba(28,31,35,.08)}
+:root{--ink:#15241D;--mut:#495C53;--paper:#F7F8F5;--line:#DCE5E0;--green:#0E5A48;--green2:#0A4638;--mint:#D9EEE5;--pol:#2450A0;--sk:#0E5A48;--cl:#875000;--doc:#673C9C;
+ --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--shot:0 1px 2px rgba(0,0,0,.05),0 12px 32px rgba(21,36,29,.09)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans)}
 h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0;letter-spacing:-.01em}
 h1{font-size:52px}h2{font-size:40px}h3{font-size:20px;line-height:1.3}
 p{margin:0}
-a{color:var(--navy)}
+a{color:var(--green)}
 :focus-visible{outline:3px solid #2F6FEB;outline-offset:3px;border-radius:4px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 .mut{color:var(--mut)}.small{font-size:15px}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;text-decoration:none;font-size:16px}
-.btn:hover{background:#16304F}
-.link{font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:var(--green);color:#fff;font-weight:600;text-decoration:none;font-size:16px}
+.btn:hover{background:var(--green2)}
 .shot{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shot)}
-.cap{font-size:14px;color:var(--mut);margin-top:12px;max-width:62ch}
+.cap{font-size:14px;color:var(--mut);margin-top:12px;max-width:66ch}
 .kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:16px}
 section.wrap{padding-top:112px}
+.intro{max-width:64ch;margin-top:16px;color:#33443C}
 /* header */
-header{border-bottom:1px solid var(--line);background:rgba(247,246,242,.92);position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.2) blur(6px)}
+header{border-bottom:1px solid var(--line);background:rgba(247,248,245,.92);position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.2) blur(6px)}
 header .wrap{display:flex;align-items:center;gap:28px;min-height:64px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
 nav{display:flex;gap:24px;margin-left:auto;font-size:15px}
@@ -40,8 +40,8 @@ nav a{color:var(--mut);text-decoration:none}nav a:hover{color:var(--ink)}
 header .btn{min-height:40px;padding:0 16px;font-size:15px}
 /* hero */
 .hero{padding-top:72px}
-.hero h1{max-width:15ch}
-.lead{font-size:20px;color:#3A3F46;max-width:58ch;margin:24px 0 32px}
+.hero h1{max-width:22ch}
+.lead{font-size:20px;color:#33443C;max-width:60ch;margin:24px 0 32px}
 .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
 .hero figure{margin:56px 0 0}
 /* problem */
@@ -50,26 +50,36 @@ header .btn{min-height:40px;padding:0 16px;font-size:15px}
 .problem li{counter-increment:p;display:grid;grid-template-columns:40px 1fr;gap:8px;padding:20px 0;border-top:1px solid var(--line);font-size:20px;font-family:var(--serif)}
 .problem li:last-child{border-bottom:1px solid var(--line)}
 .problem li::before{content:counter(p);font:600 15px var(--sans);color:var(--mut);padding-top:5px}
-/* how */
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:40px 0 48px;padding:0;list-style:none}
-.steps li{border-top:2px solid var(--navy);padding-top:16px}
-.steps b{display:block;font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:6px}
-.steps span{font-size:15px;color:var(--mut)}
+/* scopes */
+.scopes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:40px 0 0;padding:0;list-style:none}
+.scopes li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px}
+.pill{display:inline-block;padding:4px 14px;border-radius:999px;border:1px solid var(--green);font-weight:600;font-size:14px;color:var(--green);margin-bottom:14px}
+.scopes li:first-child .pill{background:var(--green);color:#fff}
+.scopes b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;margin-bottom:6px}
+.scopes span{font-size:15px;color:var(--mut)}
+.badge{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;align-items:center;font-size:15px}
+.badge span{padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.badge .in{background:var(--mint);border-color:transparent;font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:40px 0 0;padding:0;list-style:none}
+.facts li{border-top:2px solid var(--green);padding-top:16px;font-size:15px;color:var(--mut)}
+.facts b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink);margin-bottom:6px}
 /* features */
-.feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding-top:96px}
-.feat.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.feat.flip .txt{order:2}
-.feat .txt p{margin-top:16px;max-width:46ch}
-.feat .txt ul{margin:16px 0 0;padding-left:20px;max-width:46ch}.feat .txt li{margin-bottom:6px}
+.feat{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px;align-items:center;padding-top:72px}
+.feat.flip{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}.feat.flip .txt{order:2}
+.feat .txt p{margin-top:16px;max-width:44ch}
 .tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
-.narrow{max-width:250px;margin:0 auto}
-.wide{padding-top:96px}.wide .txt{max-width:62ch;margin-bottom:32px}.wide .txt p{margin-top:16px}
+.wide{padding-top:48px}
+.lanes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:32px 0 0;padding:0;list-style:none}
+.lanes li{font-size:15px;color:var(--mut);border-left:3px solid var(--line);padding-left:14px}
+.lanes b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
 /* proof */
 .proof table{width:100%;border-collapse:collapse;margin-top:32px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:16px}
 .proof th,.proof td{text-align:left;padding:16px 20px;border-bottom:1px solid var(--line);vertical-align:top}
 .proof tr:last-child td{border-bottom:0}
-.proof th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);background:#FBFAF7}
+.proof th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);background:#FAFBF9}
 .proof td:nth-child(2),.proof td:nth-child(3){font-family:var(--serif);font-size:20px;white-space:nowrap}
-.proof .note{margin-top:16px;max-width:72ch}
+.proof td small{display:block;font:14px/1.5 var(--sans);color:var(--mut);margin-top:4px}
+.proof .note{margin-top:16px;max-width:76ch}
 /* faq */
 .faq{max-width:760px}
 details{border-bottom:1px solid var(--line);padding:4px 0}
@@ -78,141 +88,138 @@ summary{cursor:pointer;font-family:var(--serif);font-size:20px;font-weight:600;p
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font-family:var(--sans);color:var(--mut);font-weight:400}
 details[open] summary::after{content:"–"}
-details p{padding:0 0 20px;color:#3A3F46;max-width:62ch}
+details p{padding:0 0 20px;color:#33443C;max-width:62ch}
 /* final */
-.final{margin-top:112px;background:var(--navy);color:#fff;padding:96px 0}
+.final{margin-top:112px;background:var(--green);color:#fff;padding:96px 0}
 .final h2{max-width:20ch}
-.final p{color:#D5DDE8;max-width:56ch;margin:20px 0 32px}
-.final .btn{background:#fff;color:var(--navy)}.final .btn:hover{background:#E9EEF5}
-.final a.link{color:#fff}
+.final p{color:#D3E6DE;max-width:56ch;margin:20px 0 32px}
+.final .btn{background:#fff;color:var(--green)}.final .btn:hover{background:#E6F1EC}
 footer{padding:32px 0 48px;font-size:14px;color:var(--mut)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between}
 @media (max-width:900px){
  h1{font-size:38px}h2{font-size:30px}.lead{font-size:18px}
- section.wrap{padding-top:80px}.feat,.wide{padding-top:64px}
+ section.wrap{padding-top:80px}.feat{padding-top:56px}
  .problem,.feat,.feat.flip{grid-template-columns:1fr;gap:28px}.feat.flip .txt{order:0}
- .steps{grid-template-columns:1fr 1fr}
+ .scopes,.facts{grid-template-columns:1fr}.lanes{grid-template-columns:1fr 1fr}
  nav{display:none}header .btn{margin-left:auto}
  .proof td:nth-child(2),.proof td:nth-child(3){white-space:normal;font-size:18px}
 }
-@media (max-width:560px){.steps{grid-template-columns:1fr}.proof th,.proof td{padding:12px}.hero{padding-top:40px}header .btn{display:none}}
+@media (max-width:560px){.lanes{grid-template-columns:1fr}.proof th,.proof td{padding:12px}.proof table{font-size:15px}.proof thead{display:none}.proof tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}.proof tr:last-child{border-bottom:0}.proof td{border-bottom:0}.proof td:first-child,.proof td:last-child{grid-column:1/-1}.proof td:first-child{padding-bottom:0}.proof td:nth-child(2)::before,.proof td:nth-child(3)::before{display:block;font:700 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.proof td:nth-child(2)::before{content:"Before"}.proof td:nth-child(3)::before{content:"After"}.hero{padding-top:40px}header .btn{display:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
- <a class="brand" href="/" aria-label="SkillSmith, home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F3A5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>SkillSmith</a>
- <nav aria-label="On this page"><a href="#how">How it works</a><a href="#what">What it does</a><a href="#proof">Results</a><a href="#faq">Questions</a></nav>
+ <a class="brand" href="/" aria-label="SkillSmith, home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E5A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>SkillSmith</a>
+ <nav aria-label="On this page"><a href="#ask">Ask</a><a href="#storage">Storage</a><a href="#workflows">Workflows</a><a href="#proof">Results</a><a href="#faq">Questions</a></nav>
  <a class="btn" href="/legal">Open the demo</a>
 </div></header>
 
 <main>
 <div class="wrap hero">
- <p class="kicker">For lawyers, finance and other knowledge teams</p>
- <h1>The AI drafts. Your team corrects it. The skill gets better.</h1>
- <p class="lead">SkillSmith writes client documents from your meeting notes, your team's skill and the firm's policies. It shows where every paragraph came from. Changes that keep coming back become a better skill, after the team lead approves.</p>
+ <p class="kicker">A work desk for law firms and other knowledge teams</p>
+ <h1>Ask about any client, rule or draft. The AI sees only what you may open.</h1>
+ <p class="lead">SkillSmith answers from your firm's records and shows which ones it used. It writes first drafts with a source beside every paragraph, checks them against the firm's policies, and turns the team's repeated fixes into a better skill after the lead approves.</p>
  <div class="ctas"><a class="btn" href="/legal">Open the legal desk</a></div>
  <figure>
-  <img class="shot" src="/img/draft.png" width="1092" height="608" alt="A lease summary drafted by the AI. Beside each paragraph, fixed rows show its Policy, Skill, Client file and Feedback sources, such as Meeting notes, line 3 and bluebird-offer-letter.txt, line 2." fetchpriority="high">
-  <figcaption class="cap">A real draft from the demo, written by the AI from the recorded answers. Beside each paragraph: where it comes from. The firm, the client and the people are fictional.</figcaption>
+  <img class="shot" src="/img/ask.png" width="1440" height="900" alt="The legal desk with the Bluebird Café task open. Beside it the assistant answers “2 policies apply to shop lease summary” and shows the Deposit rule, the Insurance rule and the skill it used, with a badge: 24 records included, 10 excluded. Under it, three choices: This task, Only my work, All I may open." fetchpriority="high">
+  <figcaption class="cap">The demo as it runs today: a fictional firm, Tamarind Law, and its lawyer Ira. Every answer says where it looked. These two were answered by the app itself, without the AI.</figcaption>
  </figure>
 </div>
 
 <section class="wrap" aria-labelledby="problem-h">
  <div class="problem">
-  <div><p class="kicker">The problem</p><h2 id="problem-h">AI drafts save time once. Then the same fixes start.</h2></div>
+  <div><p class="kicker">The problem</p><h2 id="problem-h">AI at a law firm has two problems: it forgets, and it sees too much.</h2></div>
   <ol>
-   <li>People fix the same thing in every draft: the deposit, the break clause, the tone.</li>
-   <li>The AI never learns from those fixes. Next week it makes them again.</li>
-   <li>Nobody can see where a sentence came from, so every word has to be checked from scratch.</li>
+   <li>People fix the same things in every draft. The AI never learns from those fixes.</li>
+   <li>Nobody can see where a sentence came from, so every word is checked from scratch.</li>
+   <li>A chat that can read everything can leak one client's file into another client's answer.</li>
   </ol>
  </div>
 </section>
 
-<section class="wrap" id="how" aria-labelledby="how-h">
- <p class="kicker">How it works</p>
- <h2 id="how-h">One task, four steps. The meeting stays human.</h2>
- <ol class="steps">
-  <li><b>Add the client file</b><span>Paste the meeting notes and add files: .txt, .md or Word.</span></li>
-  <li><b>Get a draft with sources</b><span>Written from the facts, your team's skill and the firm's policies.</span></li>
-  <li><b>Correct it</b><span>Edit a paragraph yourself, ask the AI, or add the client's feedback. Or approve it as it is.</span></li>
-  <li><b>The skill improves</b><span>When three clients ask for the same change, the lead gets a suggestion to approve.</span></li>
- </ol>
- <img class="shot" src="/img/map.png" width="776" height="80" alt="The stages of one task as boxes with arrows: Notes & files, done; Ask the client, done; Draft, done; Check the policies, now; Feedback, to do; Send, to do." loading="lazy" style="max-width:776px">
- <p class="cap">Every task moves through stages. These come from the kind of work; each task can change its own.</p>
+<section class="wrap" id="ask" aria-labelledby="ask-h">
+ <p class="kicker">Ask</p>
+ <h2 id="ask-h">You choose what the AI may look at.</h2>
+ <p class="intro">Above every question there are three choices. The server, not the page, decides what is sent, and it never goes past what this person may open.</p>
+ <ul class="scopes">
+  <li><span class="pill">This task</span><b>One client, nothing else</b><span>That client's folder, its skill and its policies. Never another client's folder, not even your own.</span></li>
+  <li><span class="pill">Only my work</span><b>What you own</b><span>Your own tasks, documents, notes and your own versions of a skill.</span></li>
+  <li><span class="pill">All I may open</span><b>The closest records</b><span>Everything you may open, narrowed to the records that match the question.</span></li>
+ </ul>
+ <div class="badge" aria-label="An example badge from the demo"><span class="in">4 records included</span><span>30 excluded: 20 outside “This task”, 10 of other people and teams</span></div>
+ <p class="cap">Under every answer. Real numbers for Ira asking about Bluebird Café.</p>
+ <ul class="facts">
+  <li><b>Plain questions need no AI</b>“What is waiting for me?”, “Who can open Bluebird?” and “Which policies apply?” are answered by code from the records.</li>
+  <li><b>Names stay on the desk</b>Before a question goes to the AI, client names, contacts and addresses are replaced by labels like [K1 CLIENT], and put back in the answer.</li>
+  <li><b>Nothing happens until you press</b>The AI can propose one of six actions, such as “Write the draft”. It comes back as a button. Nothing changes until you press it.</li>
+ </ul>
 </section>
 
-<section class="wrap" id="what" aria-labelledby="what-h">
- <p class="kicker">What it does</p>
- <h2 id="what-h">Checks done by code, not by trust.</h2>
-
+<section class="wrap" id="storage" aria-labelledby="storage-h">
+ <p class="kicker">Storage</p>
+ <h2 id="storage-h">See what is stored, and what the AI gets instead.</h2>
  <div class="feat">
-  <div class="txt"><span class="tag" style="color:var(--fil)">Client file</span><h3>A fact is kept only if its line says it.</h3>
-   <p>The AI lists the facts from the notes and files, each with its line. The app reads that line and drops any fact it doesn't find there. What is still missing is worked out by the app from what this kind of document needs.</p>
-   <p class="mut small">"Did not talk about insurance" is in the notes, but it doesn't count as an answer.</p></div>
-  <img class="shot" src="/img/notes.png" width="1074" height="560" alt="The client file with numbered lines from the meeting notes and an offer letter, next to the facts found, each with the file and line it came from." loading="lazy">
+  <div class="txt"><span class="tag" style="color:var(--green)">What you see · What the AI sees</span><h3>One switch shows the AI's copy.</h3>
+   <p>Every record you may open, by kind, with tape for what belongs together. Switch to <b>What the AI sees</b> and the private names turn into black labels: CLIENT, CONTACT, PREMISES, LANDLORD. That is the text that leaves the computer.</p></div>
+  <img class="shot" src="/img/storage-ai.png" width="2400" height="1700" alt="Storage in What the AI sees mode. The Bluebird Café folder is open: its title reads CLIENT – shop lease, the meeting notes read Met CONTACT, owner of CLIENT, and Wants to rent PREMISES from LANDLORD. Ira and Nandini can open it. 5 private names are hidden." loading="lazy">
  </div>
-
  <div class="feat flip">
-  <div class="txt"><span class="tag" style="color:var(--pol)">Policy · must follow</span><h3>A change that breaks a policy can't be accepted.</h3>
-   <p>The client asked for a one-month deposit. The firm's policy says never less than two months. The app checks the changed text and removes the Accept button. You can edit the change or keep the paragraph as it was.</p></div>
-  <img class="shot" src="/img/policy.png" width="667" height="212" alt="A client's change, marked up: three months is struck out and one month's is added. A red box says: Can't accept as asked. Breaks the deposit policy. Checked by the app." loading="lazy">
+  <div class="txt"><span class="tag" style="color:var(--cl)">By who can open it</span><h3>Three piles: a few people, the team, the firm.</h3>
+   <p>The same records, sorted by who may open them. A client folder is open to its lawyer and the team lead only. Records of other teams are counted, never shown.</p></div>
+  <img class="shot" src="/img/storage-access.png" width="2400" height="1100" alt="Storage sorted by who can open it, in three columns: Only a few people, 7 records, such as the client folders; The team, 13 records, such as the Deposit rule; The whole firm, 4 records, such as Reply date." loading="lazy">
  </div>
+</section>
 
- <div class="feat">
-  <div class="txt"><span class="tag" style="color:var(--navy)">Stages</span><h3>Change the process for one task, not for everyone.</h3>
-   <p>Add a review by the lead, a conflict check or a step of your own anywhere in the list. Skip what this task doesn't need. Only this task changes.</p>
-   <p>When three tasks of the same kind add the same stage in the same place, the app suggests it for that kind of work. The lead decides.</p></div>
-  <div class="narrow"><img class="shot" src="/img/rail.png" width="250" height="600" alt="The stage list of a task with Add a stage here between stages, and an open list of stages to add: Notes & files, Ask the client, Draft, Check the policies, Feedback, Review by the lead, Send, or your own step." loading="lazy"></div>
- </div>
-
- <div class="wide">
-  <div class="txt"><span class="tag" style="color:var(--sk)">Skill · how our team does it</span><h3>Your fix stays yours, or goes to the lead.</h3>
-   <p>After you edit a paragraph, the app asks whether the skill should change too. You see exactly what changes. <b>Keep for me</b> applies it to your own drafts only. <b>Send to the lead</b> changes nothing until the lead approves; then the whole team gets the new version. A team's skill never changes silently.</p></div>
-  <img class="shot" src="/img/skill.png" width="1360" height="470" alt="Change the skill: the team's six steps with one new step marked in green, a check that no client names were found, and two choices: Keep for me, or Send to Nandini, each saying what happens." loading="lazy">
- </div>
-
- <div class="feat flip">
-  <div class="txt"><span class="tag" style="color:var(--fb)">Feedback</span><h3>What clients keep asking for becomes a suggestion.</h3>
-   <p>The app counts accepted client changes across the team. When three clients asked for the same thing, it shows the skill step it touches and lets you suggest new wording. Other lawyers' clients are not named.</p></div>
-  <img class="shot" src="/img/suggest.png" width="520" height="242" alt="A card: Clients keep asking for this. 3 clients asked for a change about the break, and their lawyer accepted it. Skill step 5 and a box for the new wording, with a button Suggest it to Nandini." loading="lazy" style="max-width:520px;margin-left:auto">
- </div>
+<section class="wrap" id="workflows" aria-labelledby="flow-h">
+ <p class="kicker">Workflows</p>
+ <h2 id="flow-h">Each kind of work, laid out by who acts.</h2>
+ <p class="intro">One row for each actor, so you see at a glance which steps are yours, which the AI does, which the app checks and where the client or the lead comes in. Running tasks sit on the step they are at.</p>
+ <div class="wide"><img class="shot" src="/img/workflows.png" width="2380" height="820" alt="The shop lease summary workflow in rows by who acts. You: Notes and files, with Bluebird Café and Riverside Books on it, then Send. AI: Draft. App: Check the policies. Client: Ask the client, and Feedback." loading="lazy"></div>
+ <ul class="lanes">
+  <li><b>You</b>Add the notes and files. Send. Nothing is sent by itself.</li>
+  <li><b>AI</b>Lists the facts with their line and writes the draft from the facts, the skill and the policies.</li>
+  <li><b>App</b>Drops any fact its line doesn't say, and blocks a change that breaks a policy.</li>
+  <li><b>Client</b>Answers what is missing and asks for changes. Each change is accepted or refused.</li>
+  <li><b>Team lead</b>Reviews when the work needs it, and approves any change to the team's skill.</li>
+ </ul>
+ <p class="cap">The lead can add, move or remove steps for a kind of work. A lawyer can add a step to one task only.</p>
 </section>
 
 <section class="wrap proof" id="proof" aria-labelledby="proof-h">
  <p class="kicker">Results</p>
- <h2 id="proof-h">Measured, with the gaps left in.</h2>
- <p class="mut" style="margin-top:16px;max-width:62ch">The same idea, tested first on a university office's student emails, with a real model (Gemini Flash-Lite). Every number was produced by running the code.</p>
+ <h2 id="proof-h">Measured on public legal data, with the gaps left in.</h2>
+ <p class="intro">For the contract tests, one rule was learned from three people's corrections, then tested on cases it never saw. Every number below was produced by running the code in <code>evals/</code>.</p>
  <table>
   <thead><tr><th scope="col">Test</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">What it means</th></tr></thead>
   <tbody>
-   <tr><td>A rule learned from three employees' edits, replayed on 15 saved emails</td><td>4 of 15</td><td>9 of 15</td><td>None of the 15 got worse. A vague rule typed by hand fixed only 2 and was rejected.</td></tr>
-   <tr><td>Rare exceptions, with approved precedents</td><td>0 of 4</td><td>4 of 4</td><td>Look-alike emails stayed correct (4 of 4). It costs about twice the tokens.</td></tr>
-   <tr><td>11 emails it never learned from</td><td>3 of 11</td><td>5 of 11</td><td>A skill written by hand gets 10. One learned rule covers one of four habits: most of the gap is still there.</td></tr>
+   <tr><td>CUAD: real commercial contracts. Approve or push back?<small>8 contracts, 5 never seen. Before: no skill. After: one learned rule.</small></td><td>3 of 5</td><td>5 of 5</td><td>Pushbacks caught went from 3 to 5. The average edit cost (how much of the answer a person would rewrite) fell from 0.38 to 0. Every answer was grounded in the contract (5 of 5 both times).</td></tr>
+   <tr><td>LegalBench (ContractNLI): NDA clauses on compelled disclosure<small>12 excerpts, 9 never seen. Before: no skill. After: one learned rule.</small></td><td>6 of 9</td><td>7 of 9</td><td>Pushbacks caught stayed at 4 of 5. The average edit cost fell from 0.32 to 0.21. A small gain, not a solved task.</td></tr>
+   <tr><td>Finding the right policy clause<small>30 questions with one right clause. Before: shared words. After: search by meaning.</small></td><td>16 of 30</td><td>25 of 30</td><td>The right clause was in the top 3 for 30 of 30. “The policy does not cover this” was judged right for 18 of 20.</td></tr>
   </tbody>
  </table>
- <p class="note small mut">Read with care: the sets are small, we wrote the emails ourselves, and each test was run once. The legal desk is newer and has no saved work to test on yet; its approval cards say so.</p>
+ <p class="note small mut">Read with care: the sets are tiny and each test was run once. For the search test, two embedding models were compared on the same questions, so it is slightly optimistic. The first version was tested on a university office's emails; those results are in <code>docs/results.md</code>.</p>
 </section>
 
 <section class="wrap faq" id="faq" aria-labelledby="faq-h">
  <p class="kicker">Questions</p>
  <h2 id="faq-h">Before you try it</h2>
  <details><summary>Is this legal advice?</summary><p>No. Every draft is for a lawyer to check, and the legal desk says so on every screen. The policy checks are simple checks for a few invented rules; they don't prove the legal content is right.</p></details>
- <details><summary>Is any of the data real?</summary><p>No. The firm, the clients, the people, the emails and the policies are all fictional.</p></details>
+ <details><summary>Can the AI see another client's file?</summary><p>Not with “This task”: only that folder, its skill and its policies are sent. With the other choices it still gets only what you may open. A lawyer never gets another lawyer's clients, and every answer shows how many records were included and excluded.</p></details>
+ <details><summary>Is any of the data real?</summary><p>The firm, the clients, the people and the policies are fictional. Only the benchmark tests use public datasets: CUAD contracts and LegalBench NDA excerpts.</p></details>
  <details><summary>Does it train a model?</summary><p>No. The model stays the same. Only the text of the skill changes, and every version is kept, with who changed it and who approved it.</p></details>
- <details><summary>Do client names reach the AI?</summary><p>No. The names you give a task, such as the client, the contact and the landlord, are replaced by labels like [CLIENT] before anything is sent, and put back in the answer.</p></details>
  <details><summary>Who can change the team's skill or add a policy?</summary><p>Only the team lead, and the server checks it: anyone else gets a refusal. A lawyer's own change stays personal until the lead approves it for the team.</p></details>
- <details><summary>Does the demo need an internet connection?</summary><p>No, if you follow the demo steps in the README. Every AI answer is saved, so those steps replay offline. Anything new needs an API key.</p></details>
+ <details><summary>Does the demo need an internet connection?</summary><p>No, if you follow the demo steps in the README: the sample tasks replay recorded AI answers. Plain questions are answered by the app. Anything new needs an API key.</p></details>
 </section>
 
 <section class="final" aria-labelledby="final-h">
  <div class="wrap">
-  <h2 id="final-h">See one lease summary go from notes to sent.</h2>
-  <p>Sign in as Ira, a property lawyer at a fictional firm. Add the offer letter, write the draft, handle the client's changes, and watch a policy stop one of them. About eight minutes.</p>
+  <h2 id="final-h">Sit at Ira's desk for a few minutes.</h2>
+  <p>Ask what is waiting, switch the assistant to “This task”, open Storage and see what the AI sees, then take the Bluebird Café lease summary from notes to sent.</p>
   <div class="ctas"><a class="btn" href="/legal">Open the legal desk demo</a></div>
  </div>
 </section>
 </main>
 
-<footer><div class="wrap"><span>SkillSmith. A fictional firm and university, for a demo. Not legal advice.</span><a href="https://github.com/Karthick-564/SkillSmith">Source code on GitHub</a></div></footer>
+<footer><div class="wrap"><span>SkillSmith. A fictional firm, for a demo. Not legal advice.</span><a href="https://github.com/Karthick-564/SkillSmith">Source code on GitHub</a></div></footer>
 </body>
 </html>

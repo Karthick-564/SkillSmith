@@ -1,6 +1,20 @@
 // The assistant: the opening page, and beside every other page.
 let shutAsk = memo.get("shut") === "1", sentNow = "";  // sentNow: shown at once, until the answer is there
 const about = () => view === "task" ? k : view === "storage" ? rec : null;
+// What the AI may look at. The server keeps it inside what this person may open, whatever is sent.
+let scopePick = "";  // "" = this when a task or record is open, else all
+const SCOPE = {this: "This task", mine: "Only my work", all: "All I may open"};
+const scopeNow = () => scopePick === "this" && !about() ? "all" : scopePick || (about() ? "this" : "all");
+const thisName = () => { const r = about() && R(about()); return r && r.kind !== "client" ? "This record" : "This task"; };
+const scopes = () => `<div class="scopes" role="group" aria-label="What the AI may look at">${Object.keys(SCOPE).map(s => `<button type="button" data-do="scope" data-s="${s}" aria-pressed="${scopeNow() === s}" ${s === "this" && !about() ? `disabled title="Open a task or a record first"` : ""}>${s === "this" ? thisName() : SCOPE[s]}</button>`).join("")}</div>`;
+/** Under each answer: how many records it looked at, and how many were left out. */
+function seen(m) {
+  const x = m.seen;
+  if (!x) return "";
+  const why = x.scope === "all" ? "not about this question" : `outside “${SCOPE[x.scope]}”`;
+  const parts = [x.out ? `${x.out} ${why}` : "", x.closed ? `${x.closed} of other people and teams` : ""].filter(Boolean);
+  return `<p class="seen"><span class="in">${ic("storage", "s")}${pl(x.in, "record")} included</span>${parts.length ? `<span class="out">${x.out + x.closed} excluded: ${parts.join(", ")}</span>` : ""}</p>`;
+}
 
 /** One record an answer rests on. Tasks show where they stand, the rest their first line. */
 function slip(id) {
@@ -12,11 +26,11 @@ function slip(id) {
 function message(m, i, last) {
   if (m.by === "you") return `<div class="mine"><span class="sr">You: </span>${esc(m.text)}</div>`;
   const a = m.act;
-  return `<div class="its"><p class="from">${ic(m.by === "ai" ? "ai" : "app", "s")}${m.by === "ai" ? "Written by the AI from your records" : "Looked up by the app, no AI"}</p><p>${esc(m.text)}</p>
+  return `<div class="its"><p class="from">${ic(m.by === "ai" ? "ai" : "app", "s")}${m.by === "ai" ? "Written by the AI from your records" : "Looked up by the app, no AI"}</p><p>${esc(m.text)}</p>${seen(m)}
   ${m.cards.length ? `<ul class="tied">${m.cards.map(slip).join("")}</ul>` : ""}${a && last ? `<button class="btn go" data-do="carry" data-i="${i}">${esc(a.label)}</button>` : ""}</div>`;
 }
 const thread = () => S.assistant.map((m, i) => message(m, i, i === S.assistant.length - 1)).join("") + (sentNow ? `<div class="mine">${esc(sentNow)}</div><div class="its"><p class="from" role="status">${ic("storage", "s")}Looking through the records</p></div>` : "");
-const composer = (id, ph) => `<form class="composer" data-form="ask"><div class="box"><label class="sr" for="${id}">Your question</label><textarea id="${id}" data-keep rows="1" maxlength="2000" placeholder="${esc(ph)}">${val(id)}</textarea><button class="btn go icon" aria-label="Ask">${ic("send")}</button></div></form>`;
+const composer = (id, ph) => `<form class="composer" data-form="ask">${scopes()}<div class="box"><label class="sr" for="${id}">Your question</label><textarea id="${id}" data-keep rows="1" maxlength="2000" placeholder="${esc(ph)}">${val(id)}</textarea><button class="btn go icon" aria-label="Ask">${ic("send")}</button></div></form>`;
 const starts = () => `<div class="starts">${S.starters.map(s => `<button class="btn sm" data-do="start" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
 
 VIEWS.ask = say => {
@@ -36,7 +50,7 @@ VIEWS.ask = say => {
 };
 function askPanel() {
   const r = about() && R(about());
-  return `<div id="grip" role="separator" aria-orientation="vertical" aria-label="Width of the assistant" tabindex="0"></div><div class="askhead"><div><h2>Ask</h2><p>${r ? "About " + esc(short(r.title)) : "About everything you may open"}</p></div>
+  return `<div id="grip" role="separator" aria-orientation="vertical" aria-label="Width of the assistant" tabindex="0"></div><div class="askhead"><div><h2>Ask</h2><p>${scopeNow() === "this" && r ? "About " + esc(short(r.title)) : scopeNow() === "mine" ? "Only your own work" : "Everything you may open"}</p></div>
   ${S.assistant.length ? `<button class="btn sm icon" data-do="forget" aria-label="Start over" title="Start over">${ic("clear", "s")}</button>` : ""}<button class="btn sm icon" data-do="shutask" aria-label="Close the assistant" title="Close">${ic("x", "s")}</button></div>
   <div class="thread" aria-live="polite">${thread() || `<p class="soft">Ask about what you see here, or say what should change${view === "task" && T().paras.length ? ", for example “make the repairs part shorter”" : ""}.</p>${starts()}`}</div>${composer("q2", r ? `Ask about ${short(r.title)}` : "What do you need?")}`;
 }
@@ -45,7 +59,7 @@ async function askIt(text) {
   const ctx = about();
   sentNow = text.trim(); txt.q = txt.q2 = ""; flash = null; draw();
   let j;
-  try { j = await (await fetch("/api/legal/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({who, text, about: ctx})})).json(); } catch { j = {error: "The app does not answer. Is it still running?"}; }
+  try { j = await (await fetch("/api/legal/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({who, text, about: ctx, scope: scopeNow()})})).json(); } catch { j = {error: "The app does not answer. Is it still running?"}; }
   sentNow = "";
   if (j.error) { txt[view === "ask" ? "q" : "q2"] = text; return tell("err", j.error); }
   await load();
@@ -60,6 +74,7 @@ const CARRY = {  // what the button under an answer does; the same actions as on
   new_task: a => { txt["nt-client"] = a.text; newOpen = true; go("tasks"); $("#nt-client").focus(); }};
 Object.assign(DO, {
   start: e => askIt(e.dataset.t),
+  scope: e => { scopePick = e.dataset.s; draw(); },
   carry: async e => { const a = S.assistant[+e.dataset.i]?.act; if (!a || !await post("ask_done", {}, "Starting")) return; S.assistant[+e.dataset.i].act = null; CARRY[a.do](a); },
   forget: async () => { if (await post("ask_clear", {}, "Clearing")) await load(); },
   shutask: () => { if (matchMedia("(max-width:1180px)").matches) return $("#app").classList.remove("asking"); shutAsk = true; memo.set("shut", "1"); draw(); },

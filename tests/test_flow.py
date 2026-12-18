@@ -1,8 +1,8 @@
 """Tasks on the legal desk: client file -> draft -> feedback -> send, with stages the person can change. A stand-in model, so no key is needed."""
-import base64, io, json, pathlib, sys, tempfile, unittest, zipfile
+import base64, io, json, pathlib, re, sys, tempfile, unittest, zipfile
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent.parent)]
-from core import assistant, desk, flow
+from core import assistant, desk, flow, storage
 from core.llm import LLMError
 
 FACTS = {"facts": [
@@ -382,6 +382,43 @@ class AssistantTest(unittest.TestCase):
         old = self.w.s["items"]["S5"]["text"]
         self.assertEqual(self.say("Make the skill one step")["act"]["do"], "change_skill")
         self.assertEqual(self.w.s["items"]["S5"]["text"], old)
+
+    def sent_ids(self):
+        return set(re.findall(r"^\[([A-Z]\d+)\] ", self.sent[-1], re.M))
+
+    def ask_in(self, scope, who="ira", about=None, text="Sum up the work"):
+        code, b = desk.act(self.w, "ask", {"who": who, "text": text, "about": about, "scope": scope})
+        return code, b.get("reply")
+
+    def test_this_task_sends_only_that_folder_and_its_rules(self):
+        for scope in ("this", "auto"):
+            code, m = self.ask_in(scope, about="K1")
+            got, c = self.sent_ids(), self.w.s["clients"]["K1"]
+            self.assertEqual((code, m["seen"]["scope"]), (200, "this"))
+            self.assertEqual({i for i in got if i[0] == "K"}, {"K1"})  # never another client, not even Ira's own K2
+            self.assertTrue({flow.wt(self.w, c)["skill"], *flow.policies(self.w, c)} <= got)
+            self.assertEqual(m["seen"]["in"], len(got))
+            self.assertNotIn("kestrel", self.sent[-1].lower())
+        self.assertEqual(self.ask_in("this")[0], 400)  # nothing is open
+        self.assertEqual(self.ask_in("this", about="K5")[0], 400)  # another team's client is not "open" for Ira
+
+    def test_only_my_work_and_the_counts(self):
+        code, m = self.ask_in("mine")
+        own = {r["id"] for r in storage.records(self.w, "ira") if r["mine"]}
+        self.assertEqual((code, self.sent_ids()), (200, own))
+        recs = storage.records(self.w, "ira")
+        self.assertEqual((m["seen"]["in"] + m["seen"]["out"], m["seen"]["closed"]), (len(recs), len(self.w.s["clients"]) + len(self.w.s["items"]) - len(recs)))
+
+    def test_all_stays_inside_what_may_be_opened(self):
+        for who in desk.data.PEOPLE:
+            code, m = self.ask_in("all", who=who, text="What does the deposit rule say?")
+            may = {r["id"] for r in storage.records(self.w, who)}
+            self.assertEqual(code, 200)
+            self.assertTrue(self.sent_ids() <= may, who)
+        self.ask_in("all", who="nandini", text="Sum up Bluebird")
+        got = self.sent_ids()
+        self.assertIn("K1", got)
+        self.assertLess(len({i for i in got if i[0] == "K"}), len(storage.folders(self.w, "nandini")))  # the lead's other folders stay out
 
     def test_without_the_ai_it_searches(self):
         def down(*a):
