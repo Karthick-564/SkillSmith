@@ -1,12 +1,14 @@
 """Start SkillSmith:  python run.py   then open http://127.0.0.1:8765"""
 import json, pathlib, sys, threading, traceback, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from core import agent, data, desk, engine
+from urllib.parse import parse_qsl, urlsplit
+from core import agent, data, desk, engine, work as cases
 from core.llm import VAR, LLMError, config, stats
 
 HERE = pathlib.Path(__file__).resolve().parent
 W = engine.World(VAR / "state.db")
 DESK = desk.Desk(VAR / "legal.db")  # the legal desk keeps its own state
+WORK = cases.Work(VAR / "work.db")  # cases of any kind of work, at /work
 job = {"name": "", "message": "", "error": "", "running": False, "n": 0}
 job_lock = threading.Lock()
 
@@ -157,6 +159,11 @@ def work(name, b):
 
 IMAGES = {p.name for p in (HERE / "web" / "img").glob("*.png")}  # only these files are served
 
+LEGAL = ("app.css", "core.js", "ask.js", "tasks.js", "storage.js", "flows.js", "know.js", "fonts/schibsted.woff2", "fonts/stix.woff2", "fonts/stix-italic.woff2")  # only these files are served
+PAGES = {"": ("work.html", "text/html"), **{n: ("work/" + n, "font/woff2" if n.endswith(".woff2") else "text/css" if n.endswith(".css") else "text/html" if n.endswith(".html") else "text/javascript")
+                                           for n in ("work.css", "ui.js", "app.js", "steps.js", "doc.js", "library.js", "manage.js", "appr.js", "fonts/archivo.woff2", "fonts/stix.woff2", "fonts/stix-italic.woff2", "test.html", "test.js", "fixtures.json")}}
+
+
 class Handler(BaseHTTPRequestHandler):
     def out(self, code, body, kind="application/json"):
         body = body if isinstance(body, bytes) else json.dumps(body).encode()
@@ -176,6 +183,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.out(200, (HERE / "web" / "img" / self.path[5:]).read_bytes(), "image/png")
         if self.path == "/legal":
             return self.out(200, (HERE / "web" / "legal.html").read_bytes(), "text/html")
+        u = urlsplit(self.path)
+        if u.path.removeprefix("/legal/") in LEGAL:
+            f = u.path.removeprefix("/legal/")
+            return self.out(200, (HERE / "web" / ("work/" if f.startswith("fonts/stix") else "legal/") / f).read_bytes(), "font/woff2" if f.endswith(".woff2") else "text/css" if f.endswith(".css") else "text/javascript")
+        if u.path == "/work" or u.path.startswith("/work/"):
+            f = PAGES.get(u.path[6:])
+            return self.out(200, (HERE / "web" / f[0]).read_bytes(), f[1]) if f else self.out(404, {"error": "not found"})
+        if u.path.startswith("/api/work/"):
+            return self.out(*cases.get(WORK, u.path.removeprefix("/api/work/"), dict(parse_qsl(u.query))))
         if self.path.startswith("/api/legal/state"):
             who = self.path.partition("?who=")[2]
             return self.out(200, desk.view(DESK, who)) if who in desk.data.PEOPLE else self.out(403, {"error": "Unknown person."})
@@ -193,7 +209,12 @@ class Handler(BaseHTTPRequestHandler):
         name = self.path.removeprefix("/api/")
         if not self.headers.get("Content-Type", "").startswith("application/json"):
             return self.out(415, {"error": "JSON only"})
-        b = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        size = int(self.headers.get("Content-Length", 0))
+        if size > 8_000_000:
+            return self.out(413, {"error": "That is too large."})
+        b = json.loads(self.rfile.read(size) or b"{}")
+        if name == "work/act":
+            return self.out(*cases.post(WORK, b if isinstance(b, dict) else {}))
         if name.startswith("legal/"):
             return self.out(*desk.act(DESK, name.removeprefix("legal/"), b))
         if name not in SLOW and name not in FAST and name != "fix":

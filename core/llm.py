@@ -1,5 +1,5 @@
 """Model client for any OpenAI-compatible API. Every answer is saved, so repeats are free and work offline."""
-import hashlib, json, os, pathlib, re, sqlite3, threading, time, urllib.error, urllib.request
+import functools, hashlib, json, os, pathlib, re, sqlite3, threading, time, urllib.error, urllib.request
 
 APP = pathlib.Path(__file__).resolve().parent.parent
 VAR = APP / "var"
@@ -10,6 +10,7 @@ _lock = threading.Lock()
 _slots = threading.Semaphore(4)
 _busy = {}  # model -> time it may be tried again
 stats = {"live": 0, "saved": 0, "note": ""}
+used = {}  # key -> answer, for this run
 
 
 class LLMError(Exception):
@@ -76,7 +77,24 @@ def _saved(k):
         c = _db()
         row = c.execute("select v from answers where k=?", (k,)).fetchone()
         c.close()
-    return json.loads(row[0]) if row else None
+    return json.loads(row[0]) if row else _recorded().get(k)
+
+
+RECORDED = APP / "recorded" / "answers.json"  # in Git, so the demo also runs on a fresh copy without a key
+
+
+@functools.lru_cache(1)
+def _recorded():
+    return json.loads(RECORDED.read_text("utf-8")) if RECORDED.exists() else {}
+
+
+def export(answers):
+    """Adds these answers to the recorded file. Only answers of the fictional demo belong here: the file is public."""
+    out = {**_recorded(), **answers}
+    RECORDED.parent.mkdir(exist_ok=True)
+    RECORDED.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(out.items())) + "\n}\n", "utf-8")
+    _recorded.cache_clear()
+    return len(out)
 
 
 def _save(keys, out):
@@ -98,6 +116,7 @@ def ask(role, system, user, schema, sample=0):
     out = _saved(first)
     if out:
         stats["saved"] += 1
+        used[first] = out
         return out
     if not cfg["key"]:
         raise LLMError(NO_KEY)
@@ -106,6 +125,7 @@ def ask(role, system, user, schema, sample=0):
         try:
             out = {**_call(cfg, m, system, user, schema, tries=1 if m != models[-1] else 7), "_model": m}
             _save({first, _key(m, system, user, schema, sample)}, out)
+            used[first] = out
             stats["live"] += 1
             stats["note"] = ""
             return out

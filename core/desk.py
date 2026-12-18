@@ -30,7 +30,7 @@ def new_item(i, x, at):
 
 
 def fresh():
-    return {"items": {i: new_item(i, x, "2026-12-01 09:00") for i, x in data.ITEMS.items()}, "matters": copy(data.MATTERS), "tasks": [], "pending": [], "seq": {}, "staged": [], "chat": {}, "clients": copy(flow_data.TASKS), "suggestions": {}, "worktypes": copy(flow_data.WORKTYPES), "type_changes": []}
+    return {"items": {i: new_item(i, x, "2026-12-01 09:00") for i, x in data.ITEMS.items()}, "matters": copy(data.MATTERS), "tasks": [], "pending": [], "seq": {}, "staged": [], "chat": {}, "clients": copy(flow_data.TASKS), "suggestions": {}, "worktypes": copy(flow_data.WORKTYPES), "type_changes": [], "assistant": {}}
 
 
 def migrate(s):
@@ -81,7 +81,7 @@ def can_read(who, x):
     if x["scope"] == "organisation":
         return True
     if x["scope"] == "department":
-        return x["dept"] == data.PEOPLE[who]["dept"]
+        return in_reach(who, x["dept"])
     return x["owner"] == who  # personal: not even the lead
 
 
@@ -109,9 +109,14 @@ def my_matter(w, who, i):
     return w.s["matters"][i]
 
 
-def leads(who, dept):
+def in_reach(who, dept):
+    """The person's own team; for the firm's admin, every team."""
     p = data.PEOPLE[who]
-    return p["role"] == "lead" and p["dept"] == dept
+    return p["role"] == "admin" or p["dept"] == dept
+
+
+def leads(who, dept):
+    return data.PEOPLE[who]["role"] in ("lead", "admin") and in_reach(who, dept)
 
 
 # ---------- links and "needs review" ----------
@@ -795,7 +800,7 @@ def view(w, who):
                 pend.append({**p, "new": {**p["new"], "based_on": seen}, "private_sources": len(src) - len(seen), "before": w.s["items"][p["item"]]["history"][p["base"] - 1]["text"] if p["base"] else ""})
         return copy({"firm": data.FIRM, "me": who, "people": data.PEOPLE, "teams": data.TEAMS, "examples": data.EXAMPLES, "policy_update": data.POLICY_UPDATE,
                      "items": {i: show(w, who, x) for i, x in items.items()}, "matters": {i: m for i, m in w.s["matters"].items() if m["owner"] == who},
-                     "tasks": tasks[::-1], "pending": pend[::-1], "elsewhere": other, "staged": [x for x in w.s["staged"] if x["owner"] == who][-20:][::-1], "chat": w.s["chat"].get(who, [])[-50:], "work": flow.view(w, who)})
+                     "tasks": tasks[::-1], "pending": pend[::-1], "elsewhere": other, "staged": [x for x in w.s["staged"] if x["owner"] == who][-20:][::-1], "chat": w.s["chat"].get(who, [])[-50:], "work": flow.view(w, who), "storage": storage.view(w, who), "assistant": w.s["assistant"].get(who, []), "starters": assistant.starters(w, who)})
 
 
 ACTIONS = {
@@ -822,7 +827,7 @@ def act(w, name, b):
     if who not in data.PEOPLE:
         return 403, {"error": "Unknown person."}
     if name == "reset":
-        if data.PEOPLE[who]["role"] != "lead":
+        if data.PEOPLE[who]["role"] not in ("lead", "admin"):
             return 403, {"error": "Only a lead can reset the demo."}
         w.reset()
         return 200, {"ok": True}
@@ -840,5 +845,6 @@ def act(w, name, b):
         return 400, {"error": "Something in the request is missing or wrong."}
 
 
-from . import flow  # noqa: E402  client work adds its own actions; imported last because it uses this module
+from . import assistant, flow, storage  # noqa: E402  these use this module, so they are imported last
 ACTIONS |= flow.ACTIONS
+ACTIONS |= {"ask": lambda w, who, b: {"reply": assistant.chat(w, who, b["text"], b.get("about"))}, "ask_done": lambda w, who, b: assistant.carried(w, who), "ask_clear": lambda w, who, b: assistant.clear(w, who)}

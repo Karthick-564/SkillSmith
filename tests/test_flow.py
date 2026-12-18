@@ -2,7 +2,7 @@
 import base64, io, json, pathlib, sys, tempfile, unittest, zipfile
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent.parent)]
-from core import desk, flow
+from core import assistant, desk, flow
 from core.llm import LLMError
 
 FACTS = {"facts": [
@@ -157,6 +157,10 @@ class FlowTest(unittest.TestCase):
         t = self.t()
         self.assertEqual((t["messages"][-1]["approved"], t["requests"]), (True, []))
         self.assertEqual(next(s for s in t["stages"] if s["type"] == "feedback")["state"], "done")
+        with self.assertRaisesRegex(ValueError, "insures the building"):  # a broken policy stops the final version
+            flow.send(self.w, "ira", "K1", True)
+        self.assertEqual((self.t()["status"] == "sent", self.t()["sent"]), (False, []))
+        flow.edit_para(self.w, "ira", "K1", 4, "The landlord insures the building.")
         flow.send(self.w, "ira", "K1", True)  # no feedback round needed first
         self.assertEqual(self.t()["status"], "sent")
 
@@ -204,6 +208,19 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(self.code("task_review_decide", "farid", id="K1", ok=True), 404)
         self.assertEqual(self.code("task_review_decide", "nandini", id="K1", ok=False, note="Add the guarantee."), 200)
         self.assertEqual((self.t()["review"]["status"], self.t()["review"]["note"]), ("changes", "Add the guarantee."))
+
+    def test_T14b_the_leads_yes_counts_only_for_the_text_the_lead_read(self):
+        self.drafted()
+        flow.edit_para(self.w, "ira", "K1", 4, "The landlord insures the building.")
+        flow.request_review(self.w, "ira", "K1")
+        flow.edit_para(self.w, "ira", "K1", 5, "The tenant may end the lease at year 2.")
+        self.assertEqual(self.code("task_review_decide", "nandini", id="K1", ok=True), 400)  # changed while the lead was reading
+        flow.request_review(self.w, "ira", "K1")
+        self.assertEqual(self.code("task_review_decide", "nandini", id="K1", ok=True), 200)
+        flow.edit_para(self.w, "ira", "K1", 5, "The tenant may end the lease at any time.")
+        self.assertEqual(self.t()["review"]["status"], "old")
+        with self.assertRaisesRegex(ValueError, "Ask for a review again"):
+            flow.send(self.w, "ira", "K1", True)
 
     # ---------- suggestions to the skill ----------
     def test_T15_three_clients_make_a_skill_suggestion_and_only_the_lead_decides(self):
@@ -315,6 +332,94 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(self.code("policy_toggle", "nandini", kind="lease", policy="P1"), 200)
         p1 = next(p for p in desk.view(self.w, "nandini")["work"]["all_policies"] if p["id"] == "P1")
         self.assertTrue(any(u["kind"] == "lease" for u in p1["used_by"]))
+
+
+class AssistantTest(unittest.TestCase):
+    """The assistant, the storage view and the firm's admin."""
+    def setUp(self):
+        self.real, self.w, self.sent, self.out = assistant.ask, desk.Desk(), [], {"reply": "Nothing.", "sources": [], "action": "none", "target": "", "text": ""}
+        assistant.ask = lambda role, system, user, schema: self.sent.append(user) or self.out
+
+    def tearDown(self):
+        assistant.ask = self.real
+
+    def say(self, text, who="ira", about=None):
+        code, b = desk.act(self.w, "ask", {"who": who, "text": text, "about": about})
+        self.assertEqual(code, 200)
+        return b["reply"]
+
+    def code(self, name, who, **b):
+        return desk.act(self.w, name, {"who": who, **b})[0]
+
+    def test_plain_questions_need_no_ai(self):
+        self.assertEqual(self.say("What is waiting for me?")["cards"], ["K1", "K2", "K8"])
+        m = self.say("Find the facts for Bluebird")
+        self.assertEqual((m["act"]["do"], m["act"]["target"]), ("find_facts", "K1"))
+        self.assertEqual(self.say("Write the draft for Bluebird")["act"]["do"], "find_facts")  # the facts come first
+        self.assertIn("Nandini", self.say("Who can open Bluebird?")["text"])
+        self.assertEqual(self.say("Which policies apply to the shop lease summary?")["cards"], ["P7", "P8", "S5"])
+        self.assertEqual(self.say("Start a task for Corner Shop")["act"]["text"], "Corner Shop")
+        self.assertEqual(self.sent, [])
+
+    def test_private_names_never_reach_the_ai(self):
+        self.out = {**self.out, "reply": "[K1 CLIENT] wants five years [K1].", "sources": ["K1", "K5", "X9"]}
+        m = self.say("Sum up Bluebird and the talk with maya chen")
+        self.assertEqual((m["by"], m["text"], m["cards"]), ("ai", "Bluebird Café Ltd wants five years.", ["K1"]))  # K5 belongs to another team
+        for real in ("Bluebird", "Maya", "Kestrel", "18 Harbour Road", "Riverside", "Corner Cafe", "Lakeview", "Northgate"):
+            self.assertNotIn(real.lower(), self.sent[0].lower())
+
+    def test_nothing_changes_until_the_button(self):
+        self.out = {**self.out, "reply": "I have updated the draft.", "action": "change_draft", "target": "K1", "text": "x"}
+        self.assertIsNone(self.say("Shorten the repairs")["act"])  # there is no draft yet
+        self.w.s["clients"]["K1"]["paras"] = [{"title": "Repairs", "text": "Long.", "sources": [], "unknown": []}]
+        before = json.dumps(self.w.s["clients"])
+        m = self.say("Shorten the repairs")
+        self.assertEqual((m["act"]["text"], json.dumps(self.w.s["clients"])), ("Shorten the repairs", before))
+        self.assertNotIn("updated", m["text"])
+        self.out = {**self.out, "action": "write_draft", "target": "K7"}
+        self.assertIsNone(self.say("Do the work of Joseph")["act"])
+        self.out = {**self.out, "action": "change_skill", "target": "S5", "text": "One step."}
+        old = self.w.s["items"]["S5"]["text"]
+        self.assertEqual(self.say("Make the skill one step")["act"]["do"], "change_skill")
+        self.assertEqual(self.w.s["items"]["S5"]["text"], old)
+
+    def test_without_the_ai_it_searches(self):
+        def down(*a):
+            raise LLMError("offline")
+        assistant.ask = down
+        self.assertIn("P7", self.say("Is there anything on a deposit of two months")["cards"])
+
+    def test_storage_shows_only_what_may_be_opened(self):
+        for who in desk.data.PEOPLE:
+            v = desk.view(self.w, who)["storage"]
+            for r in v["records"]:
+                self.assertIn(desk.data.PEOPLE[who]["name"], r["open_to"])
+            self.assertEqual(len(v["records"]) + v["closed"], len(self.w.s["clients"]) + len(self.w.s["items"]))
+        k1 = next(r for r in desk.view(self.w, "ira")["storage"]["records"] if r["id"] == "K1")
+        self.assertNotIn("Bluebird", k1["masked_title"] + json.dumps(k1["parts"][0]["masked"], ensure_ascii=False))
+
+    def test_admin_manages_every_team_and_opens_no_client(self):
+        v = desk.view(self.w, "asha")
+        self.assertEqual(len(v["work"]["worktypes"]), len(self.w.s["worktypes"]))
+        self.assertEqual((v["work"]["tasks"], v["work"]["clients_dir"], [r for r in v["storage"]["records"] if r["kind"] == "client"]), ({}, [], []))
+        for name in ("Bluebird", "Apex", "Northgate"):
+            self.assertNotIn(name, json.dumps(v["work"], ensure_ascii=False))
+        self.assertEqual(self.code("policy_new", "asha", team="firm", title="Dates", text="Write the year.", kinds=["lease", "credit"]), 200)
+        p = next(i for i, x in self.w.s["items"].items() if x["title"] == "Dates")
+        self.assertTrue(p in self.w.s["worktypes"]["lease"]["policies"] and p in self.w.s["worktypes"]["credit"]["policies"])
+        self.assertTrue(any(x["id"] == p for x in desk.view(self.w, "farid")["work"]["all_policies"]))
+        self.assertEqual(self.code("policy_new", "vikram", team="property", title="a", text="b"), 403)
+        self.assertEqual(self.code("policy_new", "ira", title="a", text="b"), 403)
+        self.assertEqual(self.code("skill_new", "ira", title="a", description="b", text="c"), 403)
+        self.assertEqual(self.code("skill_new", "nandini", title="Short lease", description="Leases under a year.", text="Say the last day.", kind="lease"), 200)
+        t = self.w.s["worktypes"]["lease"]
+        self.assertEqual(self.w.s["items"][t["skill"]]["title"], "Short lease")
+        self.assertTrue({"P7", "P8"} <= set(t["policies"]))  # the rules stay when the skill changes
+        self.assertEqual(self.code("worktype_skill", "nandini", kind="lease", skill="S6"), 404)
+
+    def test_a_card_cannot_be_moved_to_sent(self):
+        self.assertEqual(self.code("task_move_col", "nandini", id="K1", col="done"), 400)
+        self.assertEqual(self.w.s["clients"]["K1"]["status"], "open")
 
 
 if __name__ == "__main__":

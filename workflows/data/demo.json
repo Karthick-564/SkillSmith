@@ -1,0 +1,20 @@
+{"cases": [
+  {"id": "K1", "workflow": "supply_contract", "title": "Bluebird Bakery", "owner": "ira", "stage": "meet", "due_in": 10, "facts": {"client": "Bluebird Bakery", "other_side": "Northfield Ovens", "conflict_clear": "yes"}},
+  {"id": "K2", "workflow": "supply_contract", "title": "Harbour Books", "owner": "joseph", "stage": "screen", "due_in": 20, "facts": {}},
+  {"id": "L1", "workflow": "loan_review", "title": "Hillcrest Foods", "owner": "omar", "stage": "figures", "due_in": -2,
+   "facts": {"borrower": "Hillcrest Foods", "loan_amount": 90000000, "current_rating": 4, "last_debt": 60000000}},
+  {"id": "L2", "workflow": "loan_review", "title": "Old Quay Printing", "owner": "omar", "stage": "figures", "due_in": 4,
+   "facts": {"borrower": "Old Quay Printing", "loan_amount": 30000000, "current_rating": 3, "last_debt": 60000000}},
+  {"id": "L3", "workflow": "loan_review", "title": "Lakeside Tools", "owner": "omar", "stage": "figures", "due_in": 12,
+   "facts": {"borrower": "Lakeside Tools", "loan_amount": 20000000, "current_rating": 2, "last_debt": 15000000}},
+  {"id": "C1", "workflow": "coverage_doubt", "title": "Water damage, Elm Street", "owner": "ada", "stage": "concern", "due_in": 6, "facts": {"policyholder": "Rosa Lindt"}}],
+ "samples": {
+  "K1": {"notes": "Met Maya Chen, the owner, on 12 December\nShe wants to buy two bread ovens, type BX40\nThe price is Rs 900,000 for both\nShe pays 30 days after the invoice\nDelivery starts on 1 March 2027\nIf things go wrong, each side should pay Rs 900,000 at most\nThe law of India applies\nWe did not talk about a warranty", "who": "Maya Chen",
+         "message": "The contract looks good. Could we pay after 45 days instead? And there is a second shop now, so some of the goods may go there."},
+  "L1": {"notes": "Accounts of the borrower for this year\nTotal debt, by the definition in the agreement: Rs 84,000,000\nEarnings before interest, tax and depreciation: Rs 20,000,000\nThe agreement allows debt of 3.5 times earnings at most\nDebt means all bank loans and leases\nThe accounts were due on 31 October 2026\nThe accounts arrived on 21 November 2026", "who": "The borrower"},
+  "L2": {"notes": "Accounts of the borrower for this year\nTotal debt, by the definition in the agreement: Rs 60,000,000\nEarnings before interest, tax and depreciation: Rs 20,000,000\nThe agreement allows debt of 3.5 times earnings at most\nDebt means all bank loans\nThe accounts were due on 31 October 2026\nThe accounts arrived on 31 October 2026", "who": "The borrower"},
+  "C1": {"notes": "The neighbour says the pipe was already broken in spring\nThe plumber's bill is dated before the policy began", "who": "The neighbour"}},
+ "saved": [
+  {"id": "T1", "workflow": "supply_contract", "stage": "draft", "title": "Buyer, coffee machines", "facts": {"client": "A", "other_side": "B", "our_side": "buyer", "goods": "four coffee machines", "price": 400000, "payment_days": 30, "delivery_date": "2026-08-01", "delivery_place": "Pune", "liability_cap": 400000, "governing_law": "India", "warranty_months": 12}, "ok": true},
+  {"id": "T2", "workflow": "supply_contract", "stage": "draft", "title": "Seller, paper bags", "facts": {"client": "A", "other_side": "B", "our_side": "seller", "goods": "10,000 paper bags", "price": 50000, "payment_days": 14, "delivery_date": "2026-09-15", "delivery_place": "Chennai", "liability_cap": 50000, "governing_law": "India"}, "ok": true},
+  {"id": "T3", "workflow": "supply_contract", "stage": "draft", "title": "Buyer, paying after 7 days (must be stopped)", "facts": {"client": "A", "other_side": "B", "our_side": "buyer", "goods": "one mixer", "price": 90000, "payment_days": 7, "delivery_date": "2026-10-01", "delivery_place": "Pune", "liability_cap": 90000, "governing_law": "India", "warranty_months": 6}, "ok": false}]}

@@ -1,0 +1,13 @@
+{"asha": {"name": "Asha", "title": "Firm admin", "team": "firm", "roles": {"firm": ["admin"]}},
+ "ira": {"name": "Ira", "title": "Lawyer", "team": "commercial", "roles": {}},
+ "joseph": {"name": "Joseph", "title": "Lawyer", "team": "commercial", "roles": {}},
+ "nandini": {"name": "Nandini", "title": "Team lead, commercial", "team": "commercial", "roles": {"commercial": ["lead"]}},
+ "omar": {"name": "Omar", "title": "Credit analyst", "team": "credit", "roles": {}},
+ "lena": {"name": "Lena", "title": "Team lead, credit", "team": "credit", "roles": {"credit": ["lead"]}},
+ "grace": {"name": "Grace", "title": "Credit approver", "team": "credit", "roles": {"credit": ["credit_approver"]}},
+ "tomas": {"name": "Tomas", "title": "Independent reviewer", "team": "risk", "roles": {"credit": ["independent_reviewer"]}},
+ "ada": {"name": "Ada", "title": "Claims adjuster", "team": "claims", "roles": {}},
+ "viktor": {"name": "Viktor", "title": "Team lead, claims", "team": "claims", "roles": {"claims": ["lead"]}},
+ "ruth": {"name": "Ruth", "title": "Higher authority, claims", "team": "claims", "roles": {"claims": ["higher_authority"]}},
+ "mila": {"name": "Mila", "title": "Higher authority, claims", "team": "claims", "roles": {"claims": ["higher_authority"]}},
+ "samir": {"name": "Samir", "title": "Legal, claims", "team": "claims", "roles": {"claims": ["legal"]}}}

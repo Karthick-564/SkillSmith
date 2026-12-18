@@ -1,6 +1,6 @@
 """Fictional law firm for the legal desk. No real client, case or law appears here; the rules are the firm's own invented policies."""
 FIRM = "Tamarind Law (fictional firm)"
-TEAMS = {"property": "Property team", "employment": "Employment team", "finance": "Finance & Credit team"}
+TEAMS = {"property": "Property team", "employment": "Employment team", "finance": "Finance & Credit team", "firm": "Whole firm"}
 PEOPLE = {
     "ira": {"name": "Ira", "role": "lawyer", "dept": "property"},
     "joseph": {"name": "Joseph", "role": "lawyer", "dept": "property"},
@@ -8,7 +8,8 @@ PEOPLE = {
     "farid": {"name": "Farid", "role": "lawyer", "dept": "employment"},
     "grace": {"name": "Grace", "role": "lead", "dept": "employment"},
     "ananya": {"name": "Ananya", "role": "analyst", "dept": "finance"},
-    "vikram": {"name": "Vikram", "role": "lead", "dept": "finance"}}
+    "vikram": {"name": "Vikram", "role": "lead", "dept": "finance"},
+    "asha": {"name": "Asha", "role": "admin", "dept": "firm"}}  # looks after every team's skills and policies, but opens no client folder
 
 # "hide": the real words never go to the AI. Each one is replaced by its label, and put back in the finished draft.
 MATTERS = {

@@ -90,7 +90,10 @@ def where(c, n):
 def docx_text(raw):
     """Plain text of a Word file, with the standard library only. Tables and tracked changes are read as plain paragraphs."""
     try:
-        xml = zipfile.ZipFile(io.BytesIO(raw)).read("word/document.xml").decode("utf-8")
+        z = zipfile.ZipFile(io.BytesIO(raw))
+        if z.getinfo("word/document.xml").file_size > 20_000_000:  # a small file can unpack to a huge one
+            raise ValueError("That Word file is too large.")
+        xml = z.read("word/document.xml").decode("utf-8")
     except (zipfile.BadZipFile, KeyError):
         raise ValueError("That Word file could not be read.")
     paras = re.findall(r"<w:p[ >].*?</w:p>", xml, re.S)
@@ -558,7 +561,7 @@ def request_review(w, who, k):
         open_(c)
         if not c["paras"]:
             raise ValueError("Write the draft first.")
-        c["review"] = {"status": "waiting", "at": desk.now(), "note": "", "by": None}
+        c["review"] = {"status": "waiting", "at": desk.now(), "note": "", "by": None, "text": [p["text"] for p in c["paras"]]}
         w.save()
 
 
@@ -572,6 +575,8 @@ def decide_review(w, who, k, ok, note=""):
         note = str(note).strip()[:1000]
         if not ok and not note:
             raise ValueError("Say what should change.")
+        if ok and c["review"].get("text") != [p["text"] for p in c["paras"]]:
+            raise ValueError("The draft changed after it was sent to you. Please ask for it again.")
         c["review"].update(status="fine" if ok else "changes", note=note, by=data.PEOPLE[who]["name"], decided=desk.now())
         if ok:
             stage_done(c, "review")
@@ -590,6 +595,11 @@ def tick(w, who, k, p, done):
 
 
 # ---------- send ----------
+def still_fine(c):
+    """The lead's yes counts only for the text the lead read."""
+    return c["review"]["status"] == "fine" and c["review"].get("text") == [p["text"] for p in c["paras"]]
+
+
 def send(w, who, k, final=False):
     with lock:
         c = mine(w, who, k)
@@ -598,6 +608,12 @@ def send(w, who, k, final=False):
             raise ValueError("There is no draft yet.")
         if any(r["decision"] is None for r in c["requests"]):
             raise ValueError("Decide the open changes first.")
+        if final:
+            bad = broken(w, c, c["paras"])
+            if bad:
+                raise ValueError("Not sent. " + " ".join(b[2] for b in bad))
+            if c.get("review") and not still_fine(c):
+                raise ValueError("Not sent. The lead has not approved this text. Ask for a review again.")
         c["sent"].append({"v": len(c["sent"]) + 1, "at": desk.now(), "paras": copy(c["paras"]), "final": final})
         if final:
             c["status"] = "sent"
@@ -623,9 +639,9 @@ def checklist(w, c):
 # ---------- suggestions: what keeps coming back becomes a proposal to the lead ----------
 def asking(w, who):
     """Skill steps that 3 or more clients' accepted changes point at, across the team."""
-    team, out = data.PEOPLE[who]["dept"], []
+    out = []
     for kind, t in w.s["worktypes"].items():
-        if t["team"] != team:
+        if not desk.in_reach(who, t["team"]):
             continue
         steps = w.s["items"][t["skill"]]["text"].splitlines()
         for topic, word in t["topics"].items():
@@ -657,9 +673,9 @@ def suggest(w, who, key, text):
 
 def stage_cards(w, who):
     """Stages that 3 or more tasks of one work type added in the same place, and that the work type does not have."""
-    team, out = data.PEOPLE[who]["dept"], []
+    out = []
     for kind, t in w.s["worktypes"].items():
-        if t["team"] != team:
+        if not desk.in_reach(who, t["team"]):
             continue
         seen = {}
         for k, c in w.s["clients"].items():
@@ -689,7 +705,7 @@ def suggest_stage(w, who, kind, name):
 def decide_stage(w, who, i, yes):
     with lock:
         x = next((x for x in w.s["type_changes"] if x["id"] == i), None)
-        if not x or w.s["worktypes"][x["kind"]]["team"] != data.PEOPLE[who]["dept"]:
+        if not x or not desk.in_reach(who, w.s["worktypes"][x["kind"]]["team"]):
             raise desk.Hidden("That suggestion was not found.")
         if not desk.leads(who, w.s["worktypes"][x["kind"]]["team"]):
             raise PermissionError("Only the team's lead can change a work type.")
@@ -771,7 +787,7 @@ def show(w, c):
             "paras": paras, "uses": [{"row": r, "name": n, "quote": q, "paras": ps} for (r, n, q), ps in used.items()], "requests": reqs, "edits": edits,
             "messages": c["messages"], "sent": [{"v": s["v"], "at": s["at"], "final": s.get("final")} for s in c["sent"]], "version": len(c["sent"]) + 1,
             "stages": [{**s, "label": fd.STAGE_TYPES[s["type"]][0], "hint": fd.STAGE_TYPES[s["type"]][1]} for s in c["stages"]],
-            "checks": checklist(w, c) if c["paras"] else [], "review": c["review"], "skill": {"id": t["skill"], "title": w.s["items"][t["skill"]]["title"], "steps": steps, "own": own},
+            "checks": checklist(w, c) if c["paras"] else [], "review": {**c["review"], "status": "old"} if c["review"] and c["review"]["status"] == "fine" and not still_fine(c) else c["review"], "skill": {"id": t["skill"], "title": w.s["items"][t["skill"]]["title"], "steps": steps, "own": own},
             "policies": [{"id": p, "title": w.s["items"][p]["title"], "text": w.s["items"][p]["text"], "by_code": p in CHECKS, "ticked": bool(c["ticks"].get(p))} for p in policies(w, c)]}
 
 
@@ -815,11 +831,8 @@ def move_task_col(w, who, k, col):
         c = w.s["clients"].get(k)
         if not c or data.PEOPLE[c["owner"]]["dept"] != me["dept"]:
             raise KeyError("Task not found in your team.")
-        if col == "done":
-            c["status"] = "sent"
-            for s in c["stages"]:
-                if s["state"] == "todo":
-                    s["state"] = "done"
+        if col == "done" or c["status"] == "sent":
+            raise ValueError("Only sending the final version finishes a task: the checks and the lead's review come first.")
         else:
             c["status"] = "open"
             target = {"pushback": "ask", "draft": "draft", "lead": "review"}.get(col, "draft")
@@ -840,10 +853,10 @@ def move_task_col(w, who, k, col):
 def update_worktype_stages(w, who, kind, stages):
     with lock:
         me = data.PEOPLE[who]
-        if me["role"] != "lead":
+        if me["role"] not in ("lead", "admin"):
             raise PermissionError("Only the team lead can edit workflow stages.")
         t = w.s["worktypes"].get(kind)
-        if not t or t["team"] != me["dept"]:
+        if not t or not desk.leads(who, t["team"]):
             raise KeyError("Workflow not found in your team.")
         cleaned = []
         for s in stages:
@@ -862,8 +875,11 @@ def update_worktype_stages(w, who, kind, stages):
 def create_worktype(w, who, b):
     with lock:
         me = data.PEOPLE[who]
-        if me["role"] != "lead":
+        if me["role"] not in ("lead", "admin"):
             raise PermissionError("Only the team lead can create a workflow.")
+        team = me["dept"] if me["role"] == "lead" else str(b.get("team", ""))
+        if team not in {p["dept"] for p in data.PEOPLE.values() if p["role"] == "lead"}:
+            raise ValueError("Choose the team that does this work.")
         tpl = fd.WORKFLOW_TEMPLATES.get(b.get("template", ""))
         title = str(b.get("title") or (tpl["title"] if tpl else "")).strip()
         if not title:
@@ -883,12 +899,12 @@ def create_worktype(w, who, b):
         sid = f"S{max([int(k[1:]) for k in w.s['items'] if k.startswith('S') and k[1:].isdigit()] or [10]) + 1}"
         w.s["items"][sid] = {
             "id": sid, "type": "skill", "title": title, "description": f"Playbook for {title}.",
-            "scope": "department", "owner": who, "dept": me["dept"], "flow": True, "text": steps,
+            "scope": "department", "owner": who, "dept": team, "flow": True, "text": steps,
             "inputs": [], "uses": [], "based_on": [], "v": 1, "matter": None, "approved_by": who, "checked": {},
             "contributors": [{"who": who, "what": "Created", "v": 1, "at": desk.now()}],
             "history": [{"v": 1, "text": steps, "by": who, "at": desk.now()}],
         }
-        w.s["worktypes"][kind] = {"title": title, "domain": domain, "team": me["dept"], "skill": sid, "policies": [], "doc": doc, "needed": needed_list, "stages": stages, "topics": {}}
+        w.s["worktypes"][kind] = {"title": title, "domain": domain, "team": team, "skill": sid, "policies": [], "doc": doc, "needed": needed_list, "stages": stages, "topics": {}}
         w.save()
         return kind
 
@@ -896,10 +912,10 @@ def create_worktype(w, who, b):
 def skill_meta(w, who, sid, description, scope="", tags=()):
     with lock:
         me = data.PEOPLE[who]
-        if me["role"] != "lead":
+        if me["role"] not in ("lead", "admin"):
             raise PermissionError("Only the team lead can edit skill details.")
         sk = w.s["items"].get(sid)
-        if not sk or sk["type"] != "skill" or sk["dept"] != me["dept"]:
+        if not sk or sk["type"] != "skill" or not desk.leads(who, sk["dept"]):
             raise KeyError("Skill not found in your team.")
         sk["description"] = str(description or "").strip()
         if scope in ("department", "organisation"):
@@ -912,10 +928,10 @@ def skill_meta(w, who, sid, description, scope="", tags=()):
 def policy_toggle(w, who, kind, pid):
     with lock:
         me = data.PEOPLE[who]
-        if me["role"] != "lead":
+        if me["role"] not in ("lead", "admin"):
             raise PermissionError("Only the team lead can link or unlink policies.")
         t = w.s["worktypes"].get(kind)
-        if not t or t["team"] != me["dept"]:
+        if not t or not desk.leads(who, t["team"]):
             raise KeyError("Workflow not found in your team.")
         p = w.s["items"].get(pid)
         if not p or p["type"] != "policy":
@@ -926,6 +942,60 @@ def policy_toggle(w, who, kind, pid):
             t["policies"] = [x for x in t["policies"] if x != pid]
         else:
             t["policies"].append(pid)
+        w.save()
+
+
+def new_policy(w, who, b):
+    """A policy for one team, or for the whole firm if the admin says so, linked to the workflows named."""
+    with lock:
+        team = str(b.get("team") or data.PEOPLE[who]["dept"])
+        if not desk.leads(who, team) or team not in data.TEAMS:
+            raise PermissionError("Only a team's lead, or the admin, can add a policy.")
+        title, text = str(b.get("title", "")).strip()[:80], str(b.get("text", "")).strip()
+        if not title or not text or len(text) > 4000:
+            raise ValueError("A policy needs a title and a text of up to 4,000 characters.")
+        i = w.new_id("P")
+        w.s["items"][i] = desk.new_item(i, {"type": "policy", "title": title, "text": text, "scope": "organisation" if team == "firm" else "department", "owner": who, "dept": team, "flow": True}, desk.now())
+        for k in b.get("kinds") or []:
+            t = w.s["worktypes"].get(k)
+            if t and desk.leads(who, t["team"]) and team in ("firm", t["team"]):
+                t["policies"].append(i)
+        w.save()
+        return i
+
+
+def new_skill(w, who, b):
+    """A skill from the lead or the admin. If a workflow is named, its next drafts follow this skill."""
+    with lock:
+        t = w.s["worktypes"].get(str(b.get("kind") or ""))
+        team = t["team"] if t else str(b.get("team") or data.PEOPLE[who]["dept"])
+        if not desk.leads(who, team):
+            raise PermissionError("Only the team's lead, or the admin, can add a skill.")
+        if team == "firm" or team not in data.TEAMS:
+            raise ValueError("Choose the team that uses this skill.")
+        title, desc, text = (str(b.get(x, "")).strip() for x in ("title", "description", "text"))
+        if not title or not desc or not text or len(text) > 8000:
+            raise ValueError("A skill needs a name, when to use it, and its steps (up to 8,000 characters).")
+        found = desk.leaks(w, who, "\n".join([title, desc, text]))
+        if found:
+            raise ValueError("Not saved. It would reveal private information: " + "; ".join(found) + ".")
+        i = w.new_id("S")
+        w.s["items"][i] = desk.new_item(i, {"type": "skill", "title": title[:80], "description": desc, "text": text, "scope": "department", "owner": who, "dept": team, "flow": True}, desk.now())
+        if t:
+            use_skill(w, who, b["kind"], i)
+        w.save()
+        return i
+
+
+def use_skill(w, who, kind, sid):
+    with lock:
+        t, x = w.s["worktypes"].get(kind), w.s["items"].get(sid)
+        if not t or not desk.leads(who, t["team"]):
+            raise PermissionError("Only the team's lead, or the admin, can choose the skill.")
+        if not x or x["type"] != "skill" or not (x["scope"] == "organisation" or x["dept"] == t["team"]):
+            raise desk.Hidden("That skill was not found in this team.")
+        t["policies"] = list(dict.fromkeys([*w.s["items"][t["skill"]]["uses"], *t["policies"]]))  # the rules stay when the skill changes
+        t["skill"] = sid
         w.save()
 
 
@@ -950,11 +1020,11 @@ def client_update(w, who, k, contact=None, hide=None, tags=None):
 def view(w, who):
     with lock:
         items, me = w.s["items"], data.PEOPLE[who]
-        types = {k: t for k, t in w.s["worktypes"].items() if t["team"] == me["dept"]}
+        types = {k: t for k, t in w.s["worktypes"].items() if desk.in_reach(who, t["team"])}
         skills = {t["skill"] for t in types.values()}
         appr = []
         for p in w.s["pending"]:
-            if p["item"] in skills and (p["by"] == who or desk.leads(who, p["dept"])):
+            if p["item"] and desk.can_read(who, items[p["item"]]) and (p["by"] == who or desk.leads(who, p["dept"])):
                 why = next((s for s in w.s["suggestions"].values() if s["pending"] == p["id"]), None)
                 before = items[p["item"]]["history"][p["base"] - 1]["text"] if p["base"] else ""
                 appr.append({"kind": "skill", "id": p["id"], "title": items[p["item"]]["title"], "by": data.PEOPLE[p["by"]]["name"], "at": p["at"], "status": p["status"], "diff": desk.diff(before, p["new"]["text"]),
@@ -966,12 +1036,12 @@ def view(w, who):
                              "stages": [s["name"] for s in types[x["kind"]]["stages"]], "add": x["name"]})
         reviews = [{"id": k, "title": c["title"], "by": data.PEOPLE[c["owner"]]["name"], "at": c["review"]["at"], "doc": w.s["worktypes"][c["type"]]["doc"],
                     "paras": [{"n": i + 1, "title": p["title"], "text": p["text"]} for i, p in enumerate(c["paras"])]}
-                   for k, c in w.s["clients"].items() if c.get("review") and c["review"]["status"] == "waiting" and desk.leads(who, data.PEOPLE[c["owner"]]["dept"]) and c["owner"] != who]
+                   for k, c in w.s["clients"].items() if c.get("review") and c["review"]["status"] == "waiting" and data.PEOPLE[c["owner"]]["dept"] == me["dept"] and desk.leads(who, me["dept"]) and c["owner"] != who]
         lib = []
         for k, t in types.items():
             sk = items[t["skill"]]
             own = next((o for o in items.values() if o["type"] == "override" and o["owner"] == who and o.get("of") == t["skill"]), None)
-            lib.append({"kind": k, "title": t["title"], "domain": t.get("domain", "Legal"), "doc": t["doc"], "stages": [s["name"] for s in t["stages"]],
+            lib.append({"kind": k, "title": t["title"], "team": t["team"], "may": desk.leads(who, t["team"]), "lead": ", ".join(desk.lead_names(t["team"])), "now": now_at(w, who, k), "domain": t.get("domain", "Legal"), "doc": t["doc"], "stages": [s["name"] for s in t["stages"]],
                         "stage_defs": [{"type": s["type"], "name": s["name"], "gate": s.get("gate", "lead" if s["type"] == "review" else "auto")} for s in t["stages"]],
                         "needed": [n[0] for n in t["needed"]],
                         "skill": {"id": sk["id"], "title": sk["title"], "description": sk.get("description", ""), "scope": sk.get("scope", "department"),
@@ -981,9 +1051,9 @@ def view(w, who):
                         "policies": [{"id": p, "title": items[p]["title"], "text": items[p]["text"], "v": items[p]["v"], "by_code": p in CHECKS} for p in dict.fromkeys(sk["uses"] + t["policies"])]})
         all_policies = []
         for pid, p in items.items():
-            if p["type"] == "policy" and (p["scope"] == "organisation" or p["dept"] == me["dept"]):
+            if p["type"] == "policy" and desk.can_read(who, p):
                 used_by = [{"kind": tk, "title": tv["title"]} for tk, tv in types.items() if pid in items[tv["skill"]]["uses"] or pid in tv["policies"]]
-                all_policies.append({"id": pid, "title": p["title"], "text": p["text"], "scope": p["scope"], "v": p["v"],
+                all_policies.append({"id": pid, "title": p["title"], "text": p["text"], "scope": p["scope"], "v": p["v"], "team": p["dept"], "may": desk.leads(who, p["dept"]),
                                      "owner_name": data.PEOPLE.get(p.get("owner", ""), {}).get("name", p.get("owner", "")),
                                      "by_code": pid in CHECKS, "used_by": used_by})
         clients_dir = []
@@ -1001,6 +1071,15 @@ def view(w, who):
                     "files": [f["name"] for f in c.get("files", [])], "notes": c.get("notes", ""), "facts_count": len(c.get("facts", [])),
                 })
         team_members, team_tasks = [], []
+        skills_all = [{"id": i, "title": x["title"], "description": x["description"], "team": x["dept"], "scope": x["scope"], "v": x["v"], "steps": x["text"].splitlines(), "may": desk.leads(who, x["dept"]), "owner_name": data.PEOPLE[x["owner"]]["name"],
+                       "outdated": [items[p]["title"] for p in desk.outdated(w, x)], "used_by": [k for k, t in types.items() if t["skill"] == i],
+                       "mine": next(({"id": o["id"], "text": o["text"]} for o in items.values() if o["type"] == "override" and o["owner"] == who and o.get("of") == i), None),
+                       "history": [{"v": h["v"], "who": data.PEOPLE[h["who"]]["name"], "what": h["what"], "at": h["at"]} for h in x["contributors"]][::-1]}
+                      for i, x in items.items() if x["type"] == "skill" and desk.can_read(who, x)]
+        teams = [{"id": d, "title": data.TEAMS[d], "lead": ", ".join(desk.lead_names(d)), "people": [p["name"] for p in data.PEOPLE.values() if p["dept"] == d],
+                  "skills": sum(x["type"] == "skill" and x["dept"] == d for x in items.values()), "policies": sum(x["type"] == "policy" and x["dept"] == d for x in items.values()), "workflows": sum(t["team"] == d for t in w.s["worktypes"].values()),
+                  "open": sum(data.PEOPLE[c["owner"]]["dept"] == d and c["status"] != "sent" for c in w.s["clients"].values()), "own": sum(x["type"] == "override" and x["dept"] == d for x in items.values())}
+                 for d in data.TEAMS if d != "firm"] if me["role"] == "admin" else []
         if me["role"] == "lead":
             dept_people = [(pid, p) for pid, p in data.PEOPLE.items() if p["dept"] == me["dept"] and pid != who]
             dept_clients = [(cid, c) for cid, c in w.s["clients"].items() if data.PEOPLE[c["owner"]]["dept"] == me["dept"]]
@@ -1018,10 +1097,21 @@ def view(w, who):
         return copy({
             "tasks": {k: show(w, c) for k, c in w.s["clients"].items() if c["owner"] == who},
             "others": sum(c["owner"] != who and data.PEOPLE[c["owner"]]["dept"] == me["dept"] for c in w.s["clients"].values()),
-            "team_members": team_members, "team_tasks": team_tasks, "all_policies": all_policies, "clients_dir": clients_dir,
+            "skills_all": skills_all, "teams": teams, "team_members": team_members, "team_tasks": team_tasks, "all_policies": all_policies, "clients_dir": clients_dir,
             "templates": [{"id": k, "title": v["title"], "domain": v["domain"], "doc": v["doc"]} for k, v in fd.WORKFLOW_TEMPLATES.items()],
             "asking": asking(w, who), "stage_cards": stage_cards(w, who), "approvals": appr[::-1], "reviews": reviews, "is_lead": me["role"] == "lead",
             "lead": ", ".join(desk.lead_names(me["dept"])), "worktypes": lib, "stage_types": {k: {"label": a, "hint": b} for k, (a, b) in fd.STAGE_TYPES.items()}})
+
+
+def now_at(w, who, kind):
+    """The running tasks of one workflow and the stage each stands at. Client names only for tasks this person may open."""
+    out, me = [], data.PEOPLE[who]
+    for k, c in w.s["clients"].items():
+        if c["type"] == kind and c["status"] != "sent":
+            s, owner = next((s for s in c["stages"] if s["state"] == "todo"), c["stages"][-1]), data.PEOPLE[c["owner"]]
+            see = c["owner"] == who or (me["role"] == "lead" and me["dept"] == owner["dept"])
+            out.append({"id": k if see else "", "type": s["type"], "stage": s["name"], "title": c["title"].split(" – ")[0] if see else f"A task of {owner['name']}", "mine": c["owner"] == who})
+    return out
 
 
 def _decide(w, who, b):
@@ -1057,5 +1147,8 @@ ACTIONS = {
     "worktype_new": lambda w, who, b: {"kind": create_worktype(w, who, b)},
     "skill_meta": lambda w, who, b: skill_meta(w, who, str(b["id"]), b.get("description", ""), b.get("scope", ""), b.get("tags")),
     "policy_toggle": lambda w, who, b: policy_toggle(w, who, str(b["kind"]), str(b["policy"])),
+    "policy_new": lambda w, who, b: {"id": new_policy(w, who, b)},
+    "skill_new": lambda w, who, b: {"id": new_skill(w, who, b)},
+    "worktype_skill": lambda w, who, b: use_skill(w, who, str(b["kind"]), str(b["skill"])),
     "client_update": lambda w, who, b: client_update(w, who, str(b["id"]), b.get("contact"), b.get("hide"), b.get("tags")),
     "review_decide": _decide}
